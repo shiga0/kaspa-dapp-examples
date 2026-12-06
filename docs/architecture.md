@@ -59,3 +59,7 @@ Voting は Counter の状態 Covenant 共通処理を使い、初期化のウォ
 ## Security / Timelock
 
 Timelock は既存 Wallet と Faucet を利用し、送金の出力検証、署名、送信を通常の Transfer と共有します。Python SDK 2.1.0 は固定ソースを公開鍵と絶対 DAA でコンパイルし、ローカル検証では公開データの合成取引を実行します。WASM SDK 2.1.0 は回収取引を構築し、正規所有者の署名と redeem script を入力に組み込みます。P2SH の CLTV と署名検証はノードが強制します。既存の REST／wRPC で入金と回収の承認および outpoint を照合します。 [Timelock README](../examples/06-security/timelock/README.md)
+
+## Security / Multisig
+
+既存 Wallet を資金元として P2SH に 10 KAS を送ります。同じセッションで生成した三つの独立鍵の公開部分を Python SDK 2.1.0 に渡し、Silverscript と呼び出し ABI を生成します。WASM SDK が提案を組み立て、入力・宛先・金額・手数料に対応する SIGHASH ALL を個別に署名します。署名は提案と枠番号に紐づき、再提案で破棄します。送信時は登録順の二つの署名を ABI と redeem script に組み込みます。REST と wRPC で承認・消費・着金を照合し、追加インフラを使わず既存 Devnet を利用します。 [Multisig README](../examples/06-security/multisig/README.md)

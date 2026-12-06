@@ -1,0 +1,16 @@
+pragma silverscript ^0.1.0;
+
+contract TwoOfThree(pubkey alice, pubkey bob, pubkey carol) {
+    entry spend(sig first, sig second, int first_index, int second_index) {
+        require(alice != bob);
+        require(alice != carol);
+        require(bob != carol);
+        require(first_index >= 0);
+        require(first_index < second_index);
+        require(second_index <= 2);
+        pubkey first_key = first_index == 0 ? alice : bob;
+        pubkey second_key = second_index == 1 ? bob : carol;
+        require(checkSig(first, first_key));
+        require(checkSig(second, second_key));
+    }
+}

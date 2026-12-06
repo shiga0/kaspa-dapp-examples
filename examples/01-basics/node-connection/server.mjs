@@ -41,6 +41,7 @@ const assets = new Map([
   ['/counter', ['counter/index.html', 'text/html']],
   ['/voting', ['05-governance/voting/index.html', 'text/html']],
   ['/timelock', ['06-security/timelock/index.html', 'text/html']],
+  ['/multisig', ['06-security/multisig/index.html', 'text/html']],
   ['/basics.js', ['basics.js', 'text/javascript']],
   ['/browser.js', ['node-connection/browser.js', 'text/javascript']],
   ['/style.css', ['node-connection/style.css', 'text/css']],

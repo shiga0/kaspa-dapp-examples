@@ -31,3 +31,4 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Counter | [カウンターを作成して 0 → 1 に更新](examples/01-basics/counter/USAGE.md) |
 | Governance · Voting | [投票を作成し、Vote Yes / Vote No で投票](examples/05-governance/voting/USAGE.md) |
 | Security · Timelock | [指定した DAA まで KAS をロック・回収](examples/06-security/timelock/USAGE.md) |
+| Security · Multisig | [異なる二人の署名で 10 KAS のロックを支出](examples/06-security/multisig/USAGE.md) |

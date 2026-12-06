@@ -1,3 +1,4 @@
+import { createMultisig } from '../06-security/multisig/scripts/multisig.mjs';
 import { createTimelock } from '../06-security/timelock/scripts/timelock.mjs';
 import { randomBytes } from 'node:crypto';
 import { loadFaucetWallet } from '../faucet/key.mjs';
@@ -143,6 +144,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       if (wallet.draft?.expires <= now) discardDraft(wallet);
       if (wallet.expires <= now) {
         wallet.key.free();
+        for (const signer of wallet.multisig?.signers ?? []) signer.key.free();
         sessions.delete(id);
       }
     }
@@ -324,6 +326,8 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runCounter = createCounter(covenantDependencies);
   const runVoting = createStateCovenant(covenantDependencies, voting);
   const runTimelock = createTimelock({ ...covenantDependencies, preview, updateDraft, discardDraft });
+  const runMultisig = createMultisig({ ...covenantDependencies, preview, updateDraft, discardDraft,
+    makeWallet, address, parseAmount });
 
   return async function handle(request, response, route) {
     function send(status, data) {
@@ -346,10 +350,15 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
 
-      const timelockAction = /^\/api\/devnet\/timelock\/(status|compile|create|test|unlock)$/.exec(path)?.[1];
-      if (timelockAction) {
-        if (!localRpc) throw new RequestError(403, 'Timelock requires the local Devnet endpoint.');
-        const readOnly = timelockAction === 'status';
+      const securityRoute = /^\/api\/devnet\/(timelock|multisig)\/([a-z]+)$/.exec(path);
+      if (securityRoute) {
+        const [, sample, action] = securityRoute;
+        const timelock = sample === 'timelock';
+        const actions = timelock ? ['status', 'compile', 'create', 'test', 'unlock']
+          : ['status', 'generate', 'compile', 'create', 'propose', 'sign', 'submit', 'test'];
+        if (!actions.includes(action)) throw new RequestError(404, 'Unknown security sample action.');
+        if (!localRpc) throw new RequestError(403, 'This sample requires the local Devnet endpoint.');
+        const readOnly = action === 'status';
         if (method !== (readOnly ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
         let body;
         if (!readOnly) {
@@ -359,8 +368,8 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           locked = wallet;
           body = await readBody(request);
         }
-        return send(200, await withNode((rpc, info, signal) =>
-          runTimelock({ action: timelockAction, rpc, info, signal, wallet, body })));
+        const run = timelock ? runTimelock : runMultisig;
+        return send(200, await withNode((rpc, info, signal) => run({ action, rpc, info, signal, wallet, body })));
       }
 
       const covenantRoute = /^\/api\/devnet\/(counter|voting)\/(status|compile|create|add|vote|check)$/.exec(path);

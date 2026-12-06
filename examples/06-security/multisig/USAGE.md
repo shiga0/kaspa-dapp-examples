@@ -1,0 +1,13 @@
+# Multisig の使い方
+
+1. 既存 Devnet とアプリを起動し、**Wallet** を生成して **Faucet** から 10 KAS とロック手数料を超える KAS を受け取ります。3 ペアを続けて試す場合は 40 KAS が目安です。
+2. **Security → Multisig → Generate Signers** を押します。Alice、Bob、Carol の三つの公開鍵と各アドレスが表示されます。**Compile** で bytecode と Multisig アドレスを確認できます。
+3. **Create Multisig · lock 10 KAS** を押し、**Refresh** で入金の承認とロック outpoint を確認します。
+4. 受取人の Devnet アドレスを入力し、**Create Transaction** を押します。Level 1 は単一 UTXO を全額消費します。**Amount** を空欄にすると手数料差引後の最大額が入ります。手入力する場合は表示された手数料差引後の額を指定します。提案に表示される受取先・金額・手数料・入力を確認します。
+5. **Sign as Alice** など、異なる二人を選びます。例えば Bob を先に押しても、実際の署名スクリプトは登録順です。送金先を変えたい場合は **Create Transaction** で提案を作り直し、再署名します。
+6. **Submit Transaction** を押し、**Refresh** で承認を確認します。**Balance** と **UTXO Management** から受取額、新しい outpoint、元の UTXO の消費を確認できます。
+7. 別ペアを試す場合は、送金の承認後にもう一度 **Create Multisig** を押して、同じ三つの公開鍵でも別の 10 KAS UTXO を作ります。
+
+**Test Invalid Signature** は、提案があり、ロック出力が未使用の間に実行できます。ローカル検証と Devnet ノードでの拒否を分けて表示します。テストでは提案の署名カウントを変更しません。
+
+一時鍵と履歴はセッション内だけで保持されます。アプリ再起動やウォレットの期限切れで失われるため、ロックしたテスト KAS の支出が承認されるまで同じセッションを維持してください。

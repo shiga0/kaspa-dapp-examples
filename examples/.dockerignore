@@ -42,3 +42,10 @@
 !06-security/timelock/scripts/
 !06-security/timelock/scripts/timelock.mjs
 !06-security/timelock/scripts/silverscript.py
+!06-security/multisig/
+!06-security/multisig/index.html
+!06-security/multisig/contracts/
+!06-security/multisig/contracts/multisig.sil
+!06-security/multisig/scripts/
+!06-security/multisig/scripts/multisig.mjs
+!06-security/multisig/scripts/silverscript.py

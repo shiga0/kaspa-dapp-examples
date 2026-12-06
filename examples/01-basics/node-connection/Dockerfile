@@ -30,5 +30,8 @@ COPY 05-governance/voting/scripts/voting.mjs 05-governance/voting/scripts/silver
 COPY 06-security/timelock/index.html ./06-security/timelock/
 COPY 06-security/timelock/contracts/timelock.sil ./06-security/timelock/contracts/
 COPY 06-security/timelock/scripts/timelock.mjs 06-security/timelock/scripts/silverscript.py ./06-security/timelock/scripts/
+COPY 06-security/multisig/index.html ./06-security/multisig/
+COPY 06-security/multisig/contracts/multisig.sil ./06-security/multisig/contracts/
+COPY 06-security/multisig/scripts/multisig.mjs 06-security/multisig/scripts/silverscript.py ./06-security/multisig/scripts/
 USER node
 CMD ["node", "server.mjs"]

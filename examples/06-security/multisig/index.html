@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multisig · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+    <h1>2-of-3 Multisig</h1>
+    <p>Devnet learning simulation. The three signers have separate keys in this app session. Keep it open until the spend is confirmed. A restart or session expiration discards the keys.</p>
+    <p><a id="multisig-setup" href="/wallet">Create the funding wallet</a></p>
+    <dl>
+      <div><dt>Required signatures</dt><dd>2 of 3</dd></div>
+      <div><dt>Locked KAS</dt><dd id="multisig-locked">—</dd></div>
+      <div class="hashes"><dt>Multisig address</dt><dd id="multisig-address">—</dd></div>
+      <div class="hashes"><dt>Lock outpoint</dt><dd id="multisig-outpoint">—</dd></div>
+    </dl>
+    <p id="multisig-state" role="status"></p>
+    <div class="sample-actions">
+      <button id="multisig-generate" type="button" disabled>Generate Signers</button>
+      <button id="multisig-compile" type="button" disabled>Compile</button>
+      <button id="multisig-create" type="button" disabled>Create Multisig · lock 10 KAS</button>
+      <button id="multisig-refresh" type="button">Refresh</button>
+    </div>
+    <section>
+      <h2>Signers</h2>
+      <dl id="multisig-signers"></dl>
+    </section>
+    <section>
+      <h2>Spending proposal</h2>
+      <form id="multisig-form">
+        <label for="multisig-recipient">Recipient Devnet address</label>
+        <input id="multisig-recipient" placeholder="kaspadev:…" required spellcheck="false">
+        <label for="multisig-amount">Amount (KAS, blank to spend all after fees)</label>
+        <input id="multisig-amount" inputmode="decimal">
+        <button id="multisig-propose" disabled>Create Transaction</button>
+      </form>
+      <p id="multisig-proposal" class="hashes"></p>
+      <div class="sample-actions">
+        <button id="multisig-sign-alice" type="button" disabled>Sign as Alice</button>
+        <button id="multisig-sign-bob" type="button" disabled>Sign as Bob</button>
+        <button id="multisig-sign-carol" type="button" disabled>Sign as Carol</button>
+        <button id="multisig-submit" type="button" disabled>Submit Transaction</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+    <details>
+      <summary>Silverscript source and compiler output</summary>
+      <pre id="multisig-source"></pre>
+      <pre id="multisig-bytecode"></pre>
+    </details>
+    <section id="multisig-transactions" hidden>
+      <h2>Transaction history</h2>
+      <div id="multisig-history"></div>
+    </section>
+    <section>
+      <h2>Invalid signature tests</h2>
+      <button id="multisig-test" type="button" disabled>Test Invalid Signature</button>
+      <p id="multisig-test-results" class="hashes" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

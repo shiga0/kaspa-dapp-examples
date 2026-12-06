@@ -448,12 +448,139 @@ async function initializeTimelock(wallet) {
   await refresh();
 }
 
+async function initializeMultisig(wallet) {
+  let data;
+  let busy = false;
+  let edited = false;
+  const setup = $('multisig-setup');
+  if (wallet) {
+    setup.href = '/faucet?' + new URLSearchParams({ address: wallet.address });
+    setup.textContent = 'Fund this session with Faucet';
+  }
+
+  function controls() {
+    const lock = data?.lock;
+    const signers = data?.signers ?? [];
+    const proposal = data?.proposal;
+    const canPropose = Boolean(data?.unspent && !lock?.spend);
+    const active = canPropose && proposal && !edited;
+    const available = [
+      ['multisig-generate', Boolean(wallet && !signers.length)],
+      ['multisig-compile', Boolean(signers.length)],
+      ['multisig-create', Boolean(signers.length && (!lock ||
+        (!data.unspent && lock.spend?.confirmation?.state === 'accepted')))],
+      ['multisig-propose', canPropose],
+      ['multisig-test', Boolean(active)],
+      ['multisig-submit', Boolean(active && proposal.signed.length >= data.threshold)],
+      ['multisig-refresh', true],
+      ...signers.map(({ label }) => [
+        'multisig-sign-' + label.toLowerCase(), Boolean(active && !proposal.signed.includes(label)),
+      ]),
+    ];
+    for (const [id, enabled] of available) {
+      $(id).dataset.available = String(enabled && !busy);
+      $(id).disabled = !enabled || busy;
+    }
+  }
+
+  function render() {
+    const { lock, proposal, signers, history } = data;
+    $('multisig-source').textContent = data.source;
+    $('multisig-bytecode').textContent = data.bytecode ? `${data.bytecode.length / 2} bytes\n${data.bytecode}` : '';
+    $('multisig-locked').textContent = lock && data.unspent ? kas(lock.amount) : lock ? '—' : '0 KAS';
+    $('multisig-address').textContent = data.address ?? '—';
+    $('multisig-outpoint').textContent = lock?.outpoint ?? '—';
+    $('multisig-state').textContent = lock
+      ? lock.spend ? acceptanceText(lock.spend.confirmation) : acceptanceText(lock.confirmation)
+      : signers.length ? 'Lock 10 KAS from the funded wallet.' : 'Generate the three signers to begin.';
+
+    $('multisig-signers').replaceChildren(...signers.map(signer => {
+      const group = document.createElement('div');
+      group.className = 'hashes';
+      const name = document.createElement('dt');
+      name.textContent = signer.label + (proposal?.signed.includes(signer.label) && !edited ? ' · Signed' : ' · Unsigned');
+      const value = document.createElement('dd');
+      value.textContent = `Public key: ${signer.publicKey}\nAddress: ${signer.address}`;
+      group.append(name, value);
+      return group;
+    }));
+
+    $('multisig-proposal').textContent = !proposal ? '' : edited
+      ? 'Create a new transaction to apply the edits and collect new signatures.'
+      : `UTXO: ${proposal.outpoint}\nRecipient: ${proposal.destination}\nAmount: ${kas(proposal.amount)}\n`
+        + `Fee: ${kas(proposal.fee)}\nTXID: ${proposal.txid}\nSignatures: ${proposal.signed.length}/${data.threshold} required`;
+    $('multisig-transactions').hidden = !lock && !history.length;
+    $('multisig-history').replaceChildren(...[...history, ...(lock ? [lock] : [])].toReversed().map(round => {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'hashes';
+      paragraph.textContent = `Lock: ${round.outpoint} · ${kas(round.amount)} · fee ${kas(round.fee)}\n`
+        + (round.confirmation ? acceptanceText(round.confirmation) : 'Submitted')
+        + (round.spend ? `\nSpend: ${round.spend.txid} · ${round.spend.pair.join(' + ')}\n`
+          + `Output: ${round.spend.output} → ${round.spend.destination} · ${kas(round.spend.amount)} · fee ${kas(round.spend.fee)}\n`
+          + (round.spend.confirmation ? acceptanceText(round.spend.confirmation) : 'Submitted') : '');
+      return paragraph;
+    }));
+    controls();
+  }
+
+  async function refresh() {
+    data = await api('multisig/status');
+    render();
+  }
+
+  async function mutate(path, body = {}) {
+    busy = true;
+    controls();
+    try {
+      return await api('multisig/' + path, body);
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+
+  for (const [id, operation] of [['generate', 'generate'], ['compile', 'compile'], ['create', 'create']]) {
+    $('multisig-' + id).onclick = event => perform(event, async () => {
+      await mutate(operation);
+      await refresh();
+    });
+  }
+  $('multisig-refresh').onclick = event => perform(event, refresh);
+  $('multisig-form').oninput = () => {
+    edited = true;
+    render();
+  };
+  $('multisig-form').onsubmit = event => perform(event, async () => {
+    await mutate('propose', { destination: $('multisig-recipient').value.trim(), amount: $('multisig-amount').value.trim() });
+    edited = false;
+    $('multisig-test-results').textContent = '';
+    await refresh();
+  });
+  for (const signer of ['Alice', 'Bob', 'Carol']) {
+    $('multisig-sign-' + signer.toLowerCase()).onclick = event => perform(event, async () => {
+      await mutate('sign', { id: data.proposal.id, signer });
+      await refresh();
+    });
+  }
+  $('multisig-submit').onclick = event => perform(event, async () => {
+    await mutate('submit', { id: data.proposal.id });
+    await refresh();
+  });
+  $('multisig-test').onclick = event => perform(event, async () => {
+    const result = await mutate('test', { id: data.proposal.id });
+    $('multisig-test-results').textContent = `Local script · duplicate signer: ${result.local.detail}\n`
+      + result.results.map(test => `Devnet rejected ${test.scenario}: ${test.reason}`).join('\n');
+  });
+  await refresh();
+}
+
 async function initialize() {
   const wallet = await api('wallet');
   if ($('faucet-form')) return initializeFaucet(wallet);
   if ($('counter-current')) return initializeCounter(wallet);
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
+  if ($('multisig-form')) return initializeMultisig(wallet);
   if ($('generate')) {
     showWallet(wallet);
     $('generate').disabled = false;
