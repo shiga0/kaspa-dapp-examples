@@ -67,3 +67,7 @@ Timelock は既存 Wallet と Faucet を利用し、送金の出力検証、署�
 ## Security / Basic Vault
 
 既存アプリ内で、Python SDK が同一契約から Vaulted と Pending の P2SH をコンパイルし、WASM SDK が資金元の初期化署名と、遷移の各入力の署名を生成します。Vaulted → Pending は Silverscript の認証 Covenant が Covenant ID と後続 Script を維持します。Pending の通常出金は CSV、緊急回収は独立した Recovery Key と固定 Cold アドレスを使います。遷移の元本金額は Script で固定し、入力 1 が費用を負担します。終端出力は通常の P2PK です。REST の承認と wRPC の UTXO・Covenant ID を照合して画面に反映し、一時鍵と履歴は既存ウォレットのセッションに紐づけます。 [Vault README](../examples/06-security/vault/README.md)
+
+## Payments / Basic Escrow
+
+既存 Wallet を Buyer として使い、同一セッション内に Seller と Arbiter の独立鍵を作ります。Python SDK は固定 Silverscript を3公開鍵と10 KASでコンパイルします。WASM SDK は4経路の提案と SIGHASH ALL 署名を扱います。決済取引では Vault と同じ二入力モデルを使い、契約が入力0の元本と出力0の固定額・固定受取先を検証します。Buyer の別 UTXO が手数料を賄います。アプリは wRPC の UTXO と REST・wRPC の承認照合を使い、商品説明、提案、署名、履歴はセッションに保持します。 [Escrow README](../examples/02-payments/escrow/README.md)

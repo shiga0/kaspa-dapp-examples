@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('escrow-create')) return initializeEscrow(wallet);
   if ($('vault-create')) return initializeVault(wallet);
   if ($('generate')) {
     showWallet(wallet);
@@ -738,3 +739,78 @@ async function initialize() {
 }
 
 perform(null, initialize);
+
+async function initializeEscrow(wallet) {
+  let data;
+  const actions = ['release', 'refund', 'arbitrate_buyer', 'arbitrate_seller'];
+  const element = id => $('escrow-' + id);
+  const enable = (id, allowed) => {
+    element(id).dataset.available = String(Boolean(allowed));
+    element(id).disabled = !allowed;
+  };
+  function render() {
+    const latest = data.history.at(-1);
+    const accepted = latest?.confirmation?.state === 'accepted';
+    const settled = accepted && latest.stage !== 'Funded';
+    const proposal = data.proposal;
+    const active = Boolean(data.unspent);
+    const role = element('role').value;
+    enable('generate', wallet && !data.roles);
+    enable('compile', data.roles);
+    enable('create', data.roles && (!latest || settled));
+    enable('deposit', data.ready && (!latest || settled));
+    for (const action of actions) enable(action, active);
+    enable('sign', active && proposal?.required.includes(role) && !proposal.signed.includes(role));
+    enable('approve', active && proposal?.route === 'refund' && !proposal.signed.includes('seller'));
+    enable('submit', active && proposal && proposal.signed.length === proposal.required.length);
+    enable('test', active);
+    enable('buyer', settled);
+    enable('seller', settled);
+    element('wallet').textContent = wallet ? `Buyer wallet expires at ${wallet.expiresAt}.` : 'Create a Wallet, then fund Buyer from Faucet.';
+    if (data.buyer) element('faucet').href = '/faucet?' + new URLSearchParams({ address: data.buyer });
+    element('participants').innerText = Object.entries(data.roles ?? {}).map(([name, role]) =>
+      `${name}: ${role.address}\nPublic key: ${role.publicKey}`).join('\n');
+    element('source').textContent = data.source;
+    if (data.artifact && !element('bytecode').textContent) element('bytecode').textContent = data.artifact.bytecode;
+    element('state').textContent = latest
+      ? `${accepted ? latest.stage : 'Awaiting confirmation'} · ${latest.confirmation ? acceptanceText(latest.confirmation) : 'Submitted'}`
+      : 'No deposit.';
+    element('proposal').textContent = proposal ? [
+      `Route: ${proposal.route}`, `Recipient: ${proposal.destination}`,
+      `Required: ${proposal.required.join(', ')} · Signed: ${proposal.signed.join(', ') || '—'}`,
+      `Inputs: ${proposal.outpoint}, ${proposal.feeInput}`,
+      `Outputs: ${kas(proposal.amount)} to ${proposal.recipient}; ${kas(proposal.change)} to Buyer`,
+      `Fee: ${kas(proposal.fee)}`,
+    ].join('\n') : '';
+    element('history').textContent = [...data.history, ...data.sweeps].toReversed().map(row => [
+      row.confirmation?.state === 'accepted' ? row.stage : row.confirmation ? acceptanceText(row.confirmation) : row.state,
+      row.description, row.route, row.txid, `Output: ${row.outpoint} → ${row.address} · ${kas(row.amount)}`,
+      row.covenantId && `Covenant: ${row.covenantId}`,
+      `Inputs: ${row.spent ?? '—'} ${row.feeInput ?? '—'} · Fee: ${kas(row.fee)}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+  }
+  async function refresh() {
+    data = await api('escrow/status');
+    render();
+  }
+  function bind(id, action, params = () => ({})) {
+    element(id).onclick = event => perform(event, async () => {
+      const result = await api('escrow/' + action, {
+        outpoint: data.history.at(-1)?.outpoint, proposal: data.proposal?.id, ...params(),
+      });
+      if (result.bytecode) element('bytecode').textContent = result.bytecode;
+      if (action === 'test') element('results').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+      await refresh();
+    });
+  }
+  for (const action of ['generate', 'compile', 'deposit', 'submit']) bind(action, action);
+  bind('create', 'create', () => ({ description: element('description').value }));
+  for (const route of actions) bind(route, 'propose', () => ({ route }));
+  bind('approve', 'sign', () => ({ role: 'seller' }));
+  bind('sign', 'sign', () => ({ role: element('role').value }));
+  bind('test', 'test', () => ({ route: 'release' }));
+  for (const role of ['buyer', 'seller']) bind(role, 'sweep', () => ({ role }));
+  element('role').onchange = render;
+  element('refresh').onclick = event => perform(event, refresh);
+  await refresh();
+}

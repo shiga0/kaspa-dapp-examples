@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Basic Escrow · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a id="escrow-faucet" href="/faucet">Faucet</a></nav>
+    <h1>Basic Escrow</h1>
+    <p>Local Devnet simulation. The three keys are managed by this app. Temporary keys expire with the wallet session and disappear on app restart. Settle and return test funds before either occurs.</p>
+    <p id="escrow-wallet"></p>
+    <p id="escrow-participants" class="hashes"></p>
+    <label for="escrow-description">Trade description (off-chain)</label>
+    <input id="escrow-description" maxlength="120">
+    <p>Deposit: 10 KAS. Buyer pays fees with a separate UTXO when settling.</p>
+    <div class="sample-actions">
+      <button id="escrow-generate" disabled>Generate Participants</button>
+      <button id="escrow-compile" disabled>Compile</button>
+      <button id="escrow-create" disabled>Create Escrow</button>
+      <button id="escrow-deposit" disabled>Deposit</button>
+      <button id="escrow-refresh">Refresh</button>
+    </div>
+    <h2>Settlement</h2>
+    <p id="escrow-state"></p>
+    <div class="sample-actions">
+      <button id="escrow-release" disabled>Release Payment</button>
+      <button id="escrow-refund" disabled>Request Refund</button>
+      <button id="escrow-approve" disabled>Approve Refund as Seller</button>
+      <button id="escrow-arbitrate_buyer" disabled>Arbitrate to Buyer</button>
+      <button id="escrow-arbitrate_seller" disabled>Arbitrate to Seller</button>
+    </div>
+    <label for="escrow-role">Sign as</label>
+    <select id="escrow-role"><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="arbiter">Arbiter</option></select>
+    <button id="escrow-sign" disabled>Sign Transaction</button>
+    <button id="escrow-submit" disabled>Submit Transaction</button>
+    <pre id="escrow-proposal"></pre>
+    <details><summary>Silverscript source and bytecode</summary><pre id="escrow-source"></pre><pre id="escrow-bytecode"></pre></details>
+    <h2>Transaction history</h2>
+    <pre id="escrow-history"></pre>
+    <h2>Verification and fund return</h2>
+    <button id="escrow-test" disabled>Test Unauthorized Spend</button>
+    <button id="escrow-buyer" disabled>Return Buyer Funds</button>
+    <button id="escrow-seller" disabled>Return Seller Funds</button>
+    <pre id="escrow-results"></pre>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

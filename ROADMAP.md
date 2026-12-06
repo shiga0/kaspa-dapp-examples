@@ -9,6 +9,7 @@
 | 4 | Timelock Level 1。絶対 DAA と所有者署名を使ったロック・回収を [Devnet で検証済み](docs/phase-4-timelock-verification.md) |
 | 5 | Multisig Level 1。2-of-3 の全3ペアと UTXO の支出を [Devnet で検証済み](docs/phase-5-multisig-verification.md) |
 | 6 | Basic Vault。相対 DAA による正常出金と Cold 回収を [Devnet で検証済み](docs/phase-6-vault-verification.md) |
+| 7 | Basic Escrow。4つの決済経路と [Devnet 検証記録](docs/phase-7-escrow-verification.md) |
 | 将来 | Token、NFT、Marketplace、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
 
 学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。

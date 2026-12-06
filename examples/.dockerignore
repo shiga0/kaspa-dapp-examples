@@ -56,3 +56,12 @@
 !06-security/vault/scripts/
 !06-security/vault/scripts/vault.mjs
 !06-security/vault/scripts/silverscript.py
+
+!02-payments/
+!02-payments/escrow/
+!02-payments/escrow/index.html
+!02-payments/escrow/contracts/
+!02-payments/escrow/contracts/escrow.sil
+!02-payments/escrow/scripts/
+!02-payments/escrow/scripts/escrow.mjs
+!02-payments/escrow/scripts/silverscript.py
