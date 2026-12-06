@@ -65,3 +65,11 @@
 !02-payments/escrow/scripts/
 !02-payments/escrow/scripts/escrow.mjs
 !02-payments/escrow/scripts/silverscript.py
+
+!02-payments/crowdfunding/
+!02-payments/crowdfunding/index.html
+!02-payments/crowdfunding/contracts/
+!02-payments/crowdfunding/contracts/crowdfunding.sil
+!02-payments/crowdfunding/scripts/
+!02-payments/crowdfunding/scripts/crowdfunding.mjs
+!02-payments/crowdfunding/scripts/compile.py

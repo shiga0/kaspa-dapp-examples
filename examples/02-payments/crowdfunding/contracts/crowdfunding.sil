@@ -1,0 +1,177 @@
+pragma silverscript ^0.1.0;
+
+contract BasicCrowdfunding(pubkey creator, pubkey alice, pubkey bob, pubkey carol,
+                           int goal, int deadline, int initial_alice, int initial_bob,
+                           int initial_carol, int initial_refunding) {
+    int alice_amount = initial_alice;
+    int bob_amount = initial_bob;
+    int carol_amount = initial_carol;
+    int refunding = initial_refunding;
+
+    entry contribute_alice(sig approval, int amount) {
+        int total = alice_amount + bob_amount + carol_amount;
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(refunding == 0);
+        require(total < goal);
+        require(amount > 0);
+        require(amount <= goal - total);
+        require(tx.inputs[0].value == total + 100000000);
+        require(tx.outputs[0].value == tx.inputs[0].value + amount);
+        require(tx.inputs[1].value >= tx.outputs[1].value + amount);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(alice)));
+        require(checkSig(approval, alice));
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        validateOutputState(0, State { alice_amount: alice_amount + amount, bob_amount: bob_amount, carol_amount: carol_amount, refunding: 0 });
+    }
+
+    entry contribute_bob(sig approval, int amount) {
+        int total = alice_amount + bob_amount + carol_amount;
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(refunding == 0);
+        require(total < goal);
+        require(amount > 0);
+        require(amount <= goal - total);
+        require(tx.inputs[0].value == total + 100000000);
+        require(tx.outputs[0].value == tx.inputs[0].value + amount);
+        require(tx.inputs[1].value >= tx.outputs[1].value + amount);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(bob)));
+        require(checkSig(approval, bob));
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        validateOutputState(0, State { alice_amount: alice_amount, bob_amount: bob_amount + amount, carol_amount: carol_amount, refunding: 0 });
+    }
+
+    entry contribute_carol(sig approval, int amount) {
+        int total = alice_amount + bob_amount + carol_amount;
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(refunding == 0);
+        require(total < goal);
+        require(amount > 0);
+        require(amount <= goal - total);
+        require(tx.inputs[0].value == total + 100000000);
+        require(tx.outputs[0].value == tx.inputs[0].value + amount);
+        require(tx.inputs[1].value >= tx.outputs[1].value + amount);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(carol)));
+        require(checkSig(approval, carol));
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        validateOutputState(0, State { alice_amount: alice_amount, bob_amount: bob_amount, carol_amount: carol_amount + amount, refunding: 0 });
+    }
+
+    entry claim(sig approval) {
+        require(OpAuthOutputCount(0) == 0);
+        int total = alice_amount + bob_amount + carol_amount;
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        require(refunding == 0);
+        require(total == goal);
+        require(tx.inputs[0].value == total + 100000000);
+        require(tx.outputs[0].value == total);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        require(tx.outputs[1].value == 100000000);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        require(tx.outputs[2].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        require(checkSig(approval, creator));
+    }
+
+    entry refund_alice(sig approval) {
+        int total = alice_amount + bob_amount + carol_amount;
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        require(tx.daa >= deadline);
+        require(total < goal);
+        require(alice_amount > 0);
+        require(tx.inputs[0].value == total + 100000000);
+        require(tx.outputs[0].value == tx.inputs[0].value - alice_amount);
+        require(tx.outputs[1].value == alice_amount);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(alice)));
+        require(tx.outputs[2].scriptPubKey == byte[](new ScriptPubKeyP2PK(alice)));
+        require(checkSig(approval, alice));
+        if (total == alice_amount) {
+            require(OpAuthOutputCount(0) == 0);
+            require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        } else {
+            require(OpAuthOutputCount(0) == 1);
+            require(OpAuthOutputIdx(0, 0) == 0);
+            require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+            validateOutputState(0, State { alice_amount: 0, bob_amount: bob_amount, carol_amount: carol_amount, refunding: 1 });
+        }
+    }
+
+    entry refund_bob(sig approval) {
+        int total = alice_amount + bob_amount + carol_amount;
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        require(tx.daa >= deadline);
+        require(total < goal);
+        require(bob_amount > 0);
+        require(tx.inputs[0].value == total + 100000000);
+        require(tx.outputs[0].value == tx.inputs[0].value - bob_amount);
+        require(tx.outputs[1].value == bob_amount);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(bob)));
+        require(tx.outputs[2].scriptPubKey == byte[](new ScriptPubKeyP2PK(bob)));
+        require(checkSig(approval, bob));
+        if (total == bob_amount) {
+            require(OpAuthOutputCount(0) == 0);
+            require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        } else {
+            require(OpAuthOutputCount(0) == 1);
+            require(OpAuthOutputIdx(0, 0) == 0);
+            require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+            validateOutputState(0, State { alice_amount: alice_amount, bob_amount: 0, carol_amount: carol_amount, refunding: 1 });
+        }
+    }
+
+    entry refund_carol(sig approval) {
+        int total = alice_amount + bob_amount + carol_amount;
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        require(tx.daa >= deadline);
+        require(total < goal);
+        require(carol_amount > 0);
+        require(tx.inputs[0].value == total + 100000000);
+        require(tx.outputs[0].value == tx.inputs[0].value - carol_amount);
+        require(tx.outputs[1].value == carol_amount);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(carol)));
+        require(tx.outputs[2].scriptPubKey == byte[](new ScriptPubKeyP2PK(carol)));
+        require(checkSig(approval, carol));
+        if (total == carol_amount) {
+            require(OpAuthOutputCount(0) == 0);
+            require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        } else {
+            require(OpAuthOutputCount(0) == 1);
+            require(OpAuthOutputIdx(0, 0) == 0);
+            require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+            validateOutputState(0, State { alice_amount: alice_amount, bob_amount: bob_amount, carol_amount: 0, refunding: 1 });
+        }
+    }
+
+    entry cancel_empty(sig approval) {
+        require(OpAuthOutputCount(0) == 0);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(alice_amount == 0);
+        require(bob_amount == 0);
+        require(carol_amount == 0);
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(creator)));
+        require(checkSig(approval, creator));
+    }
+}

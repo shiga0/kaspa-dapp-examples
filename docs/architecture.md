@@ -71,3 +71,7 @@ Timelock は既存 Wallet と Faucet を利用し、送金の出力検証、署�
 ## Payments / Basic Escrow
 
 既存 Wallet を Buyer として使い、同一セッション内に Seller と Arbiter の独立鍵を作ります。Python SDK は固定 Silverscript を3公開鍵と10 KASでコンパイルします。WASM SDK は4経路の提案と SIGHASH ALL 署名を扱います。決済取引では Vault と同じ二入力モデルを使い、契約が入力0の元本と出力0の固定額・固定受取先を検証します。Buyer の別 UTXO が手数料を賄います。アプリは wRPC の UTXO と REST・wRPC の承認照合を使い、商品説明、提案、署名、履歴はセッションに保持します。 [Escrow README](../examples/02-payments/escrow/README.md)
+
+## Payments / Basic Crowdfunding
+
+既存 Wallet を Creator に使い、同じセッションで参加者3人の独立鍵を管理します。Python SDK が、公開鍵、目標、期限、各参加額から Silverscript をコンパイルします。WASM SDK が取引 v1 の genesis、状態継続、署名、送信を扱います。1 KAS の状態預託と拠出を一つの状態 UTXO にまとめ、別入力が手数料を負担します。REST と wRPC の承認、新しい outpoint と Covenant ID を照合します。Script は返金開始の絶対 DAA 下限を、アプリは拠出受付の上限を適用します。 [Crowdfunding README](../examples/02-payments/crowdfunding/README.md)

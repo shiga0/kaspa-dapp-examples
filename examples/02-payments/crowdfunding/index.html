@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crowdfunding · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+    <h1>Basic Crowdfunding</h1>
+    <p>Local Devnet prototype. One app session manages all four keys. Keep it open until you settle the campaign and return test funds.</p>
+    <p>The app stops accepting contributions after the deadline. The covenant enforces the earliest refund DAA and closes contributions after the first refund. A direct contribution may still race that first refund.</p>
+    <p id="crowd-wallet"></p>
+    <button id="crowd-generate" disabled>Generate Participants</button>
+    <ul id="crowd-roles"></ul>
+    <label for="crowd-name">Campaign name</label>
+    <input id="crowd-name" maxlength="80" value="Devnet campaign">
+    <label for="crowd-description">Description (off-chain)</label>
+    <input id="crowd-description" maxlength="250">
+    <label for="crowd-goal">Goal (KAS)</label>
+    <input id="crowd-goal" inputmode="decimal" value="100">
+    <label for="crowd-delay">Refund delay from creation (DAA units)</label>
+    <input id="crowd-delay" inputmode="numeric" value="1800">
+    <p>Creator supplies a refundable 1 KAS state deposit and the creation fee.</p>
+    <div class="sample-actions">
+      <button id="crowd-compile" disabled>Compile</button>
+      <button id="crowd-create" disabled>Create Campaign</button>
+      <button id="crowd-refresh">Refresh</button>
+    </div>
+    <h2>Campaign</h2>
+    <pre id="crowd-summary"></pre>
+    <label for="crowd-role">Act as</label>
+    <select id="crowd-role">
+      <option value="alice">Alice</option><option value="bob">Bob</option><option value="carol">Carol</option>
+      <option value="creator">Creator</option>
+    </select>
+    <label for="crowd-amount">Contribution (KAS)</label>
+    <input id="crowd-amount" inputmode="decimal" value="30">
+    <div class="sample-actions">
+      <button id="crowd-contribute" disabled>Contribute</button>
+      <button id="crowd-claim" disabled>Claim Funds</button>
+      <button id="crowd-refund" disabled>Refund</button>
+      <button id="crowd-cancel" disabled>Cancel Empty Campaign</button>
+      <button id="crowd-sweep" disabled>Return Selected Wallet Funds</button>
+    </div>
+    <details><summary>Silverscript source and bytecode</summary><pre id="crowd-source"></pre><pre id="crowd-bytecode"></pre></details>
+    <h2>Transaction history</h2>
+    <pre id="crowd-history"></pre>
+    <h2>Verification</h2>
+    <button id="crowd-testclaim" disabled>Test Unauthorized Claim</button>
+    <button id="crowd-testrefund" disabled>Test Invalid Refund</button>
+    <pre id="crowd-test"></pre>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

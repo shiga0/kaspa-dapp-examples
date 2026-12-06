@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('crowd-create')) return initializeCrowdfunding(wallet);
   if ($('escrow-create')) return initializeEscrow(wallet);
   if ($('vault-create')) return initializeVault(wallet);
   if ($('generate')) {
@@ -811,6 +812,85 @@ async function initializeEscrow(wallet) {
   bind('test', 'test', () => ({ route: 'release' }));
   for (const role of ['buyer', 'seller']) bind(role, 'sweep', () => ({ role }));
   element('role').onchange = render;
+  element('refresh').onclick = event => perform(event, refresh);
+  await refresh();
+}
+
+async function initializeCrowdfunding(wallet) {
+  let data;
+  const roles = ['alice', 'bob', 'carol'];
+  const element = id => $('crowd-' + id);
+  const enable = (id, allowed) => {
+    element(id).dataset.available = String(Boolean(allowed));
+    element(id).disabled = !allowed;
+  };
+  function render() {
+    const { summary, history, unspent } = data;
+    const latest = history.at(-1);
+    const amounts = latest?.amounts ?? ['0', '0', '0'];
+    const role = element('role').value;
+    const eligible = roles.includes(role);
+    const balance = BigInt(amounts[roles.indexOf(role)] ?? '0');
+    const total = BigInt(data.total);
+    const now = BigInt(data.now);
+    const remaining = summary ? BigInt(summary.deadline) - now : 0n;
+    enable('generate', wallet && !data.roles);
+    enable('compile', data.roles);
+    enable('create', data.roles && (!latest || (latest.terminal && latest.confirmation?.state === 'accepted')));
+    enable('contribute', unspent && eligible && data.stage === 'Open');
+    enable('claim', unspent && role === 'creator' && data.stage === 'Funded');
+    enable('refund', unspent && eligible && balance && ['Expired', 'Refunding'].includes(data.stage));
+    enable('cancel', unspent && role === 'creator' && total === 0n);
+    enable('sweep', data.roles && (!latest || latest.terminal));
+    enable('testclaim', unspent);
+    enable('testrefund', unspent && balance);
+    element('wallet').textContent = wallet ? `Creator session expires at ${wallet.expiresAt}.` : 'Create the Creator wallet first.';
+    element('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([name, entry]) => {
+      const item = document.createElement('li');
+      item.className = 'hashes';
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: entry.address });
+      link.textContent = 'Fund ' + name;
+      item.append(`${name} · ${entry.address} · `, link);
+      return item;
+    }));
+    element('source').textContent = data.source;
+    element('summary').textContent = summary ? [
+      summary.name, summary.description, data.stage,
+      `${kas(total)} / ${kas(summary.goal)} · ${total * 100n / BigInt(summary.goal)}%`,
+      `Contributors with a recorded balance: ${amounts.filter(value => BigInt(value) > 0n).length}`,
+      ...roles.map((name, index) => `${name}: ${kas(amounts[index])}`),
+      `Current DAA ${now} · Refund threshold ${summary.deadline} · Remaining ${remaining > 0n ? remaining : 0n}`,
+      `Campaign ID: ${summary.id ?? '—'}`,
+      `State UTXO: ${unspent?.outpoint ?? '—'}`,
+    ].filter(Boolean).join('\n') : 'No campaign';
+    element('history').textContent = [...history, ...data.sweeps].toReversed().map(row => [
+      `${row.action ?? 'Return funds'} ${row.role ?? ''} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
+      row.txid, `Output: ${row.outpoint} · ${kas(row.amount)}`,
+      row.contribution && `Contribution or refund: ${kas(row.contribution)}`,
+      `Inputs: ${row.spent ?? ''} ${row.feeInput ?? ''} · Fee: ${kas(row.fee)}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+  }
+  async function refresh() {
+    data = await api('crowdfunding/status');
+    render();
+  }
+  for (const action of ['generate', 'compile', 'create', 'contribute', 'claim', 'refund', 'cancel', 'testclaim', 'testrefund', 'sweep']) {
+    element(action).onclick = event => perform(event, async () => {
+      const role = element('role').value;
+      const result = await api('crowdfunding/' + action, { name: element('name').value, description: element('description').value,
+        goal: element('goal').value, delay: element('delay').value, role, amount: element('amount').value,
+        outpoint: data.history.at(-1)?.outpoint });
+      if (result.bytecode) element('bytecode').textContent = result.bytecode;
+      if (result.reason) element('test').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+      await refresh();
+    });
+  }
+  element('role').onchange = () => {
+    const value = { alice: '30', bob: '50', carol: '20' }[element('role').value];
+    if (value) element('amount').value = value;
+    render();
+  };
   element('refresh').onclick = event => perform(event, refresh);
   await refresh();
 }

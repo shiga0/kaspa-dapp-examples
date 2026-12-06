@@ -33,6 +33,9 @@ COPY 06-security/timelock/scripts/timelock.mjs 06-security/timelock/scripts/silv
 COPY 06-security/multisig/index.html ./06-security/multisig/
 COPY 06-security/multisig/contracts/multisig.sil ./06-security/multisig/contracts/
 COPY 06-security/multisig/scripts/multisig.mjs 06-security/multisig/scripts/silverscript.py ./06-security/multisig/scripts/
+COPY 02-payments/crowdfunding/index.html ./02-payments/crowdfunding/
+COPY 02-payments/crowdfunding/contracts/crowdfunding.sil ./02-payments/crowdfunding/contracts/
+COPY 02-payments/crowdfunding/scripts/crowdfunding.mjs 02-payments/crowdfunding/scripts/compile.py ./02-payments/crowdfunding/scripts/
 COPY 02-payments/escrow/index.html ./02-payments/escrow/
 COPY 02-payments/escrow/contracts/escrow.sil ./02-payments/escrow/contracts/
 COPY 02-payments/escrow/scripts/escrow.mjs 02-payments/escrow/scripts/silverscript.py ./02-payments/escrow/scripts/

@@ -30,6 +30,7 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Transfer | [送金を作成・署名して承認を確認](examples/01-basics/transfer/USAGE.md) |
 | Counter | [カウンターを作成して 0 → 1 に更新](examples/01-basics/counter/USAGE.md) |
 | Governance · Voting | [投票を作成し、Vote Yes / Vote No で投票](examples/05-governance/voting/USAGE.md) |
+| Payments · Crowdfunding | [拠出、目標達成、個別返金](examples/02-payments/crowdfunding/USAGE.md) |
 | Payments · Escrow | [条件付き決済、返金、仲裁](examples/02-payments/escrow/USAGE.md) |
 | Security · Timelock | [指定した DAA まで KAS をロック・回収](examples/06-security/timelock/USAGE.md) |
 | Security · Multisig | [異なる二人の署名で 10 KAS のロックを支出](examples/06-security/multisig/USAGE.md) |
