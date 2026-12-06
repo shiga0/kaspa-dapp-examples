@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Ticket · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Kaspa Devnet Conference</h1>
+  <p>General Admission · #001 · Local Devnet</p>
+  <img src="/nft/crystal.png" width="180" height="180" alt="Teal crystal on the sample ticket">
+  <p id="ticket-wallet"></p>
+  <ul id="ticket-roles"></ul>
+  <div class="sample-actions">
+    <button id="ticket-generate" disabled>Generate Participants</button>
+    <button id="ticket-create" disabled>Create Event</button>
+    <button id="ticket-compile" disabled>Compile</button>
+    <button id="ticket-issue" disabled>Issue Ticket</button>
+    <button id="ticket-refresh">Refresh</button>
+  </div>
+  <h2>Tickets</h2>
+  <label for="ticket-asset">Ticket</label><select id="ticket-asset"></select>
+  <label for="ticket-role">Transfer recipient or wallet for KAS return</label>
+  <select id="ticket-role"><option value="alice">Alice</option><option value="bob">Bob</option><option value="organizer">Organizer</option><option value="validator">Validator</option></select>
+  <div class="sample-actions">
+    <button id="ticket-transfer" disabled>Transfer Ticket</button>
+    <button id="ticket-verify" disabled>Verify Ticket</button>
+    <button id="ticket-signowner" disabled>Sign as Owner</button>
+    <button id="ticket-signvalidator" disabled>Sign as Validator</button>
+    <button id="ticket-redeem" disabled>Redeem Ticket</button>
+    <button id="ticket-sweep" disabled>Return Selected Wallet KAS</button>
+  </div>
+  <pre id="ticket-summary"></pre>
+  <details><summary>Silverscript source and bytecode</summary><pre id="ticket-source"></pre><pre id="ticket-code"></pre></details>
+  <h2>Ticket history</h2><pre id="ticket-history"></pre>
+  <h2>Verification</h2>
+  <button id="ticket-unauthorized" disabled>Test Unauthorized Redemption</button>
+  <button id="ticket-double" disabled>Test Double Redemption</button>
+  <pre id="ticket-tests"></pre>
+  <p id="status" role="status"></p>
+</main>
+</body>
+</html>

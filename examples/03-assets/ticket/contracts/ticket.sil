@@ -1,0 +1,41 @@
+pragma silverscript ^0.1.0;
+
+contract AdmissionTicket(pubkey initial_owner, pubkey initial_validator, byte[32] initial_event,
+                         byte[32] initial_metadata, int initial_used) {
+    pubkey owner = initial_owner;
+    pubkey validator = initial_validator;
+    byte[32] event_id = initial_event;
+    byte[32] metadata = initial_metadata;
+    int used = initial_used;
+
+    entry transfer(pubkey recipient, sig approval) {
+        require(used == 0);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { owner: recipient, validator: validator, event_id: event_id, metadata: metadata, used: 0 });
+    }
+
+    entry redeem(sig approval, sig admission) {
+        require(used == 0);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000);
+        require(checkSig(approval, owner));
+        require(checkSig(admission, validator));
+        validateOutputState(0, State { owner: owner, validator: validator, event_id: event_id, metadata: metadata, used: 1 });
+    }
+}

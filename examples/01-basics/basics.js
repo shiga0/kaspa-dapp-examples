@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('ticket-issue')) return initializeTicket(wallet);
   if ($('market-mint')) return initializeMarketplace(wallet);
   if ($('nft-mint')) return initializeNft(wallet);
   if ($('ket-deploy')) return initializeToken(wallet);
@@ -1147,6 +1148,89 @@ async function initializeMarketplace(wallet) {
   }
   el('asset').onchange = render;
   el('role').onchange = render;
+  el('verify').onclick = event => perform(event, () => refresh(true));
+  el('refresh').onclick = event => perform(event, () => refresh());
+  await refresh();
+}
+
+async function initializeTicket(wallet) {
+  const el = id => $('ticket-' + id);
+  let data;
+  let metadataVerified;
+  const selected = () => data.assets.find(asset => asset.id === el('asset').value);
+  function enable(id, value) {
+    el(id).disabled = !value;
+    el(id).dataset.available = String(Boolean(value));
+  }
+  function render() {
+    const asset = selected();
+    const row = asset?.history.at(-1);
+    const unused = asset?.live && !row.used;
+    const draft = data.draft?.outpoint === row?.outpoint ? data.draft : null;
+    for (const id of ['transfer', 'signowner', 'signvalidator', 'unauthorized']) enable(id, unused);
+    enable('redeem', unused && draft?.owner && draft.validator);
+    enable('verify', asset?.live);
+    enable('double', asset?.live && row.used);
+    el('summary').textContent = [
+      data.event && `Event ID: ${data.event}`,
+      asset && `Ticket / Covenant ID: ${asset.id}`,
+      asset && `Genesis TXID: ${asset.history[0].txid}`,
+      row && `Organizer: ${data.roles.organizer.publicKey}\nValidator: ${data.roles.validator.publicKey}\nOwner: ${row.role} · ${row.owner}`,
+      row && `Status: ${asset.live ? row.used ? 'Used' : 'Unused' : 'Awaiting live output'}`,
+      row && `Current UTXO: ${row.outpoint} · ${kas(row.kas)}`,
+      row && `Metadata SHA-256: ${row.metadataHash}`,
+      asset?.verified && metadataVerified && 'Genesis, live covenant and metadata verified.',
+      draft && `Approval for ${draft.txid}\nOwner: ${draft.owner ? 'signed' : 'waiting'} · Validator: ${draft.validator ? 'signed' : 'waiting'}`,
+    ].filter(Boolean).join('\n');
+  }
+  async function refresh(verify = false) {
+    data = await api('ticket/' + (verify ? 'verify' : 'status'));
+    if (verify) {
+      const response = await fetch('/ticket/metadata.json');
+      if (!response.ok) throw new Error('Metadata unavailable.');
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.arrayBuffer()));
+      metadataVerified = [...digest].map(value => value.toString(16).padStart(2, '0')).join('') === data.metadataHash;
+    }
+    el('wallet').textContent = wallet ? `Wallet expires at ${wallet.expiresAt}.` : 'Create the Organizer wallet first.';
+    el('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, item]) => {
+      const line = document.createElement('li');
+      line.className = 'hashes';
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: item.address });
+      link.textContent = 'Fund ' + role;
+      line.append(role + ' · ' + item.address + ' · ', link);
+      return line;
+    }));
+    const previous = el('asset').value;
+    el('asset').replaceChildren(...data.assets.map(asset => {
+      const row = asset.history.at(-1);
+      return new Option(`${row.used ? 'Used' : 'Unused'} · ${row.role} · ${asset.id}`, asset.id);
+    }));
+    if (data.assets.some(asset => asset.id === previous)) el('asset').value = previous;
+    el('source').textContent = data.source;
+    el('history').textContent = [...data.assets.flatMap(asset => asset.history), ...data.sweeps].toReversed().map(row => [
+      `${row.action ?? 'Return KAS'} · ${row.role} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
+      row.txid, `Output: ${row.outpoint} · Fee: ${kas(row.fee)} · Mass: ${row.mass}`,
+    ].join('\n')).join('\n\n');
+    enable('generate', wallet && !data.roles);
+    enable('create', data.roles && !data.event);
+    enable('compile', data.event);
+    enable('issue', data.event && data.assets.length < 3);
+    enable('sweep', data.event);
+    render();
+  }
+  for (const id of ['generate', 'create', 'compile', 'issue', 'transfer', 'signowner', 'signvalidator', 'redeem', 'unauthorized', 'double', 'sweep']) {
+    el(id).onclick = event => perform(event, async () => {
+      const asset = selected();
+      const scenario = id === 'unauthorized' ? 'owner-only' : id === 'double' ? 'rollback' : undefined;
+      const result = await api('ticket/' + (scenario ? 'test' : id), { asset: asset?.id,
+        outpoint: asset?.history.at(-1)?.outpoint, role: el('role').value, scenario });
+      if (result.bytecode) el('code').textContent = result.bytecode;
+      if (result.state === 'node-rejected') el('tests').textContent = `Devnet rejected ${scenario} · ${result.txid}`;
+      await refresh();
+    });
+  }
+  el('asset').onchange = render;
   el('verify').onclick = event => perform(event, () => refresh(true));
   el('refresh').onclick = event => perform(event, () => refresh());
   await refresh();

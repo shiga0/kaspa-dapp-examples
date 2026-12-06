@@ -13,6 +13,7 @@
 | 8 | Basic Crowdfunding。受取・個別返金を Devnet で検証済み。契約での拠出期限上限は [未達](docs/phase-8-crowdfunding-verification.md) |
 | 9 | Native Fixed Supply Token。 [検証記録](docs/phase-9-token-verification.md) |
 | 10 | Native NFT。単一資産の発行・移転・検証。 [検証記録](docs/phase-10-nft-verification.md) |
+| 11 | Native Ticket。 [検証記録](docs/phase-11-ticket-verification.md) |
 | 12 | Native Fixed Price NFT Marketplace。 [検証記録](docs/phase-12-marketplace-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
 

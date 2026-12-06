@@ -34,6 +34,9 @@ COPY 06-security/multisig/index.html ./06-security/multisig/
 COPY 06-security/multisig/contracts/multisig.sil ./06-security/multisig/contracts/
 COPY 06-security/multisig/scripts/multisig.mjs 06-security/multisig/scripts/silverscript.py ./06-security/multisig/scripts/
 COPY 03-assets/shared/transactions.mjs ./03-assets/shared/
+COPY 03-assets/ticket/index.html 03-assets/ticket/metadata.json ./03-assets/ticket/
+COPY 03-assets/ticket/contracts/ticket.sil ./03-assets/ticket/contracts/
+COPY 03-assets/ticket/scripts/ticket.mjs 03-assets/ticket/scripts/compile.py ./03-assets/ticket/scripts/
 COPY 03-assets/marketplace/index.html ./03-assets/marketplace/
 COPY 03-assets/marketplace/contracts/listing.sil ./03-assets/marketplace/contracts/
 COPY 03-assets/marketplace/scripts/marketplace.mjs 03-assets/marketplace/scripts/compile.py ./03-assets/marketplace/scripts/

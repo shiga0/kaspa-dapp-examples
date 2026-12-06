@@ -103,3 +103,12 @@
 !03-assets/marketplace/scripts/
 !03-assets/marketplace/scripts/marketplace.mjs
 !03-assets/marketplace/scripts/compile.py
+
+!03-assets/ticket/
+!03-assets/ticket/index.html
+!03-assets/ticket/metadata.json
+!03-assets/ticket/contracts/
+!03-assets/ticket/contracts/ticket.sil
+!03-assets/ticket/scripts/
+!03-assets/ticket/scripts/ticket.mjs
+!03-assets/ticket/scripts/compile.py

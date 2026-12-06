@@ -87,3 +87,7 @@ Token と NFT は SDK の取引・Covenant genesis・UTXO 照合処理を共有�
 ## Assets / Native NFT Marketplace
 
 NFT と共通の公開メタデータ、SHA-256、Python SDK、WASM 取引・署名ヘルパーを使います。Marketplace 専用の NFT state は所有者・metadata hash・販売価格を持ちます。出品は NFT の 1:1 遷移で、購入は同じ取引に Buyer NFT と固定額の Seller 支払いを要求します。取消は Seller の署名を要求します。Phase 10 契約は同一テンプレート継承を強制するため、専用テンプレートで新規発行します。 [Marketplace README](../examples/03-assets/marketplace/README.md)
+
+## Assets / Native Ticket
+
+KIP-20 の genesis ID を Ticket ID とします。Ticket contract は所有者、Validator、Event ID、metadata hash、Used フラグを持ち、利用には所有者と Validator の署名を要求します。Used の状態 UTXO は終端です。入力・出力と KAS の照合は既存の asset SDK ヘルパー、競合試験は Marketplace と同様に独立 wRPC 接続を利用します。検証ランナーは読み取りだけを期限付きで再試行し、公開の操作記録を保存して、アプリと Chrome から独立して再開できます。 [Ticket README](../examples/03-assets/ticket/README.md)
