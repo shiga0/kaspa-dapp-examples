@@ -32,6 +32,7 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Governance · Voting | [投票を作成し、Vote Yes / Vote No で投票](examples/05-governance/voting/USAGE.md) |
 | Payments · Crowdfunding | [拠出、目標達成、個別返金を Devnet で検証。契約による拠出期限上限は未達](examples/02-payments/crowdfunding/USAGE.md) |
 | Assets · Native Token | [固定供給トークンの発行、移転、分割、結合](examples/03-assets/token/USAGE.md) |
+| Assets · Native NFT | [NFT の発行、所有権移転、メタデータ検証](examples/03-assets/nft/USAGE.md) |
 | Payments · Escrow | [条件付き決済、返金、仲裁](examples/02-payments/escrow/USAGE.md) |
 | Security · Timelock | [指定した DAA まで KAS をロック・回収](examples/06-security/timelock/USAGE.md) |
 | Security · Multisig | [異なる二人の署名で 10 KAS のロックを支出](examples/06-security/multisig/USAGE.md) |

@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('nft-mint')) return initializeNft(wallet);
   if ($('ket-deploy')) return initializeToken(wallet);
   if ($('crowd-create')) return initializeCrowdfunding(wallet);
   if ($('escrow-create')) return initializeEscrow(wallet);
@@ -965,5 +966,96 @@ async function initializeToken(wallet) {
   element('primary').onchange = controls;
   element('secondary').onchange = controls;
   element('refresh').onclick = event => perform(event, refresh);
+  await refresh();
+}
+
+async function initializeNft(wallet) {
+  let data;
+  let metadataCheck;
+  const element = name => $('nft-' + name);
+  const tests = ['testduplicate', 'testowner', 'testmetadata', 'testid'];
+  const selected = () => data.assets.find(asset => asset.id === element('asset').value);
+  function enable(name, allowed) {
+    element(name).dataset.available = String(Boolean(allowed));
+    element(name).disabled = !allowed;
+  }
+  async function digest(bytes) {
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+      .map(value => value.toString(16).padStart(2, '0')).join('');
+  }
+  function renderAsset() {
+    const asset = selected();
+    const latest = asset?.history.at(-1);
+    for (const action of ['transfer', ...tests]) enable(action, asset?.live);
+    element('summary').textContent = asset ? [
+      `Asset ID / Covenant ID: ${asset.id}`,
+      `Genesis outpoint: ${asset.genesis}`,
+      `Issuer: ${data.roles.issuer.address}`,
+      asset.live ? `Current owner: ${latest.role} · ${latest.owner}` : 'Awaiting an accepted live NFT output.',
+      `Current UTXO: ${asset.live ? latest.outpoint : '—'}`,
+      `KAS held: ${kas(latest.kas)}`,
+      `Metadata SHA-256: ${latest.metadataHash}`,
+    ].join('\n') : 'No NFT recorded in this session.';
+    const verify = asset?.verification;
+    element('metadata-status').textContent = verify && metadataCheck
+      ? `Genesis ${verify.genesis ? 'verified' : 'unverified'} · Lineage ${verify.lineage && verify.current ? 'verified' : 'unverified'} · Metadata JSON ${metadataCheck.json === latest.metadataHash ? 'verified' : 'mismatch'} · Image ${metadataCheck.image ? 'verified' : 'mismatch'}`
+      : 'Use Verify NFT to check genesis, lineage, and metadata.';
+  }
+  async function refresh(verify = false) {
+    data = await api('nft/' + (verify ? 'verify' : 'status'));
+    const parsed = JSON.parse(data.metadata);
+    if (verify) {
+      const responses = await Promise.all([fetch('/nft/metadata.json'), fetch(parsed.image)]);
+      if (responses.some(response => !response.ok)) throw new Error('Local metadata or image is unavailable.');
+      const [json, image] = await Promise.all(responses.map(async response => digest(await response.arrayBuffer())));
+      metadataCheck = { json, image: image === parsed.image_sha256 };
+    }
+    element('wallet').textContent = wallet ? `Wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
+    element('title').textContent = `${parsed.name} · ${parsed.attributes[0].value} · #${parsed.attributes[1].value}`;
+    element('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, item]) => {
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: item.address });
+      link.textContent = 'Fund ' + role;
+      const line = document.createElement('li');
+      line.className = 'hashes';
+      line.append(`${role} · ${kas(item.kas)} ordinary KAS · ${item.address} · `, link);
+      return line;
+    }));
+    const previous = element('asset').value;
+    element('asset').replaceChildren(...data.assets.map(asset =>
+      new Option(`${asset.live ? asset.history.at(-1).role : 'Awaiting confirmation'} · ${asset.id}`, asset.id)));
+    if (data.assets.some(asset => asset.id === previous)) element('asset').value = previous;
+    element('source').textContent = data.source;
+    element('metadata').textContent = data.metadata;
+    element('history').textContent = [...data.assets.flatMap(asset => asset.history), ...data.sweeps].toReversed().map(row => [
+      `${row.action ?? 'KAS returned'} · ${row.role} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
+      row.txid, row.covenantId && `Asset: ${row.covenantId}`,
+      row.spent && `Spent: ${row.spent}`, `Output: ${row.outpoint} · Fee: ${kas(row.fee)} · Mass: ${row.mass}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+    enable('generate', wallet && !data.roles);
+    enable('compile', data.roles);
+    enable('mint', data.roles && data.assets.length < 2 && (!data.assets.length || data.assets[0].live));
+    enable('verify', data.assets.length);
+    enable('sweep', data.roles);
+    renderAsset();
+  }
+  for (const action of ['generate', 'compile', 'mint', 'transfer', 'sweep', ...tests]) {
+    element(action).onclick = event => perform(event, async () => {
+      const asset = selected();
+      const role = element('recipient').value;
+      const result = await api('nft/' + action, { asset: asset?.id, outpoint: asset?.history.at(-1)?.outpoint,
+        recipient: role, role });
+      if (result.bytecode) element('code').textContent = result.bytecode;
+      if (result.reason) {
+        const tampered = action === 'testmetadata'
+          ? `\nAltered JSON SHA-256: ${await digest(new TextEncoder().encode(data.metadata + ' '))}` : '';
+        element('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}${tampered}`;
+      }
+      await refresh();
+    });
+  }
+  element('asset').onchange = renderAsset;
+  element('verify').onclick = event => perform(event, () => refresh(true));
+  element('refresh').onclick = event => perform(event, () => refresh());
   await refresh();
 }

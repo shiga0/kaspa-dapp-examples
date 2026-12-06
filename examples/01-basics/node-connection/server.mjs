@@ -42,6 +42,9 @@ const assets = new Map([
   ['/voting', ['05-governance/voting/index.html', 'text/html']],
   ['/timelock', ['06-security/timelock/index.html', 'text/html']],
   ['/multisig', ['06-security/multisig/index.html', 'text/html']],
+  ['/nft', ['03-assets/nft/index.html', 'text/html']],
+  ['/nft/crystal.png', ['03-assets/nft/assets/crystal.png', 'image/png']],
+  ['/nft/metadata.json', ['03-assets/nft/assets/metadata.json', 'application/json']],
   ['/token', ['03-assets/token/index.html', 'text/html']],
   ['/crowdfunding', ['02-payments/crowdfunding/index.html', 'text/html']],
   ['/escrow', ['02-payments/escrow/index.html', 'text/html']],
@@ -143,7 +146,7 @@ createServer(async (request, response) => {
   const asset = assets.get(route.pathname);
   if (asset) {
     const [body, type] = asset;
-    response.writeHead(200, { 'Content-Type': `${type}; charset=utf-8` }).end(body);
+    response.writeHead(200, { 'Content-Type': type.startsWith('image/') ? type : `${type}; charset=utf-8` }).end(body);
   } else {
     response.writeHead(404).end();
   }

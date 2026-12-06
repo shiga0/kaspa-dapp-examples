@@ -1,0 +1,20 @@
+{
+  "name": "Kaspa Example NFT",
+  "description": "A teal crystal suspended above basalt, generated for this Devnet example.",
+  "image": "/nft/crystal.png",
+  "image_sha256": "7904c23a2e5f5323ccb56864fa328256fb62b9eab6cc672e8069d772e8d91003",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "Kaspa DApp Examples"
+    },
+    {
+      "trait_type": "Serial Number",
+      "value": "001"
+    },
+    {
+      "trait_type": "Quantity",
+      "value": 1
+    }
+  ]
+}

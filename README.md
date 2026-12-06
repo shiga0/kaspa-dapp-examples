@@ -21,6 +21,7 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Governance · Voting](examples/05-governance/voting/README.md)
 - [Payments · Crowdfunding](examples/02-payments/crowdfunding/USAGE.md) — Devnet claim and refund verified. The covenant does not enforce the upper contribution deadline.
 - [Assets · Native Token](examples/03-assets/token/USAGE.md)
+- [Assets · Native NFT](examples/03-assets/nft/USAGE.md)
 - [Payments · Escrow](examples/02-payments/escrow/USAGE.md)
 - [Security · Timelock](examples/06-security/timelock/USAGE.md)
 - [Security · Multisig](examples/06-security/multisig/README.md)

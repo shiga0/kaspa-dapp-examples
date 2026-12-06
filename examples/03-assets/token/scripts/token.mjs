@@ -1,139 +1,14 @@
-import { spawn } from 'node:child_process';
+import { BUDGET, CARRIER, PLACEHOLDER, compileAsset, createAssetTransactions } from '../../shared/transactions.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const compiler = fileURLToPath(new URL('compile.py', import.meta.url));
 const source = readFileSync(new URL('../contracts/fixed-supply.sil', import.meta.url), 'utf8');
-const CARRIER = 100_000_000n;
-const BUDGET = 30;
-const PLACEHOLDER = '41' + Array.from({ length: 64 }, (_, i) => (i + 1).toString(16).padStart(2, '0')).join('') + '01';
 const ROLES = ['issuer', 'alice', 'bob'];
 const SUPPLY = 1000;
-function silverscript(input, signal) {
-  return new Promise((resolve, reject) => {
-    const child = spawn('python3', ['-I', compiler], { stdio: ['pipe', 'pipe', 'ignore'], signal });
-    let data = '';
-    child.stdout.setEncoding('utf8').on('data', chunk => { data += chunk; });
-    child.stdin.on('error', reject);
-    child.on('error', reject);
-    child.on('close', code => {
-      try {
-        if (code !== 0) throw new Error('Token compiler failed.');
-        resolve(JSON.parse(data));
-      } catch (error) {
-        reject(error);
-      }
-    });
-    child.stdin.end(JSON.stringify(input));
-  });
-}
-
 export function createToken({ sdk, RequestError, withUtxos, inputId, acceptance, makeWallet, getFaucet }) {
-  function publicKey(wallet) {
-    const key = wallet.key.toPublicKey();
-    const xOnly = key.toXOnlyPublicKey();
-    try {
-      return xOnly.toString();
-    } finally {
-      xOnly.free();
-      key.free();
-    }
-  }
-
-  function input(entry, signatureScript = PLACEHOLDER) {
-    const outpoint = entry.outpoint;
-    try {
-      return { previousOutpoint: { transactionId: outpoint.transactionId, index: outpoint.index },
-        sequence: 0n, sigOpCount: 0, computeBudget: BUDGET, signatureScript, utxo: entry };
-    } finally {
-      outpoint.free();
-    }
-  }
-
-  function output(destination, value, covenantId) {
-    const script = typeof destination === 'string' ? sdk.payToAddressScript(destination)
-      : new sdk.ScriptPublicKey(destination.version, destination.script);
-    try {
-      return new sdk.TransactionOutput(value, script, covenantId
-        ? new sdk.CovenantBinding(0, new sdk.Hash(covenantId)) : undefined);
-    } finally {
-      script.free();
-    }
-  }
-
-  function makeTx(inputs, outputs, genesis) {
-    let tx;
-    try {
-      tx = new sdk.Transaction({ version: 1, inputs, outputs, lockTime: 0n, gas: 0n,
-        payload: '', subnetworkId: '00'.repeat(20), storageMass: 0n });
-      if (genesis) {
-        const group = new sdk.GenesisCovenantGroup(0, [0]);
-        try {
-          tx.populateGenesisCovenants([group]);
-        } finally {
-          group.free();
-        }
-      }
-      if (!sdk.updateTransactionMass('devnet', tx, 0)) throw new RequestError(422, 'Token transaction exceeds supported mass.');
-      return tx;
-    } catch (error) {
-      tx?.free();
-      throw error;
-    } finally {
-      for (const item of outputs) item.free();
-    }
-  }
-
-  async function withFunds(rpc, info, payer, minimum, action) {
-    return withUtxos(rpc, info, payer.address, (entries, rows) => {
-      const suitable = entries.filter((entry, i) => rows[i].spendable && entry.amount > minimum)
-        .sort((a, b) => a.amount > b.amount ? -1 : a.amount < b.amount ? 1 : 0);
-      if (!suitable.length) throw new RequestError(409, 'Fund the wallet with a separate spendable UTXO.');
-      return action(suitable[0]);
-    });
-  }
-
-  async function withProtected(rpc, info, state, action) {
-    return withUtxos(rpc, info, state.address, (entries, rows) => {
-      const index = rows.findIndex(row => row.outpoint === state.outpoint && row.amount === state.kas &&
-        row.covenantId === state.covenantId && !row.coinbase);
-      if (index < 0) return action(null, null);
-      const script = entries[index].scriptPublicKey;
-      try {
-        return script.version === state.script.version && script.script === state.script.script
-          ? action(entries[index], rows[index]) : action(null, null);
-      } finally {
-        script.free();
-      }
-    });
-  }
-
-  async function broadcast(rpc, signal, built, records, record) {
-    try {
-      signal.throwIfAborted();
-      records.push(record);
-      try {
-        const response = await rpc.submitTransaction({ transaction: built.tx, allowOrphan: false });
-        if (response.transactionId !== record.txid) throw new Error('Unexpected transaction ID.');
-      } catch (error) {
-        if (/Rejected transaction/i.test(String(error))) {
-          records.pop();
-          throw new RequestError(422, 'Devnet rejected the Token transaction.');
-        }
-        throw new RequestError(502, 'Submission outcome is unknown. Refresh the transaction history.');
-      }
-      record.state = 'submitted';
-      return record;
-    } finally {
-      built.tx.free();
-    }
-  }
-
-  function fundingRecord(built, options) {
-    const txid = built.tx.id;
-    return { txid, outpoint: txid + ':0', amount: built.amount, fee: built.fee,
-      change: built.change, state: 'submission-unknown', ...options };
-  }
+  const { publicKey, input, output, makeTx, withFunds, withProtected, broadcast, fundingRecord, genesisId } =
+    createAssetTransactions({ sdk, RequestError, withUtxos, label: 'Token' });
 
   function generate(wallet) {
     if (wallet.token) return;
@@ -158,7 +33,7 @@ export function createToken({ sdk, RequestError, withUtxos, inputId, acceptance,
   }
 
   async function artifact(state, next, signal) {
-    const compiled = await silverscript({ state, next }, signal);
+    const compiled = await compileAsset(compiler, { state, next }, signal);
     const builder = sdk.ScriptBuilder.fromScript(compiled.bytecode);
     const script = builder.createPayToScriptHashScript();
     const address = sdk.addressFromScriptPublicKey(script, 'devnet');
@@ -220,22 +95,6 @@ export function createToken({ sdk, RequestError, withUtxos, inputId, acceptance,
       }
     }
     throw new RequestError(422, 'Unable to calculate a fee within the supported transaction mass.');
-  }
-
-  function genesisId(tx) {
-    const outputs = tx.outputs;
-    try {
-      const binding = outputs[0].covenant;
-      const hash = binding.covenantId;
-      try {
-        return hash.toString();
-      } finally {
-        hash.free();
-        binding.free();
-      }
-    } finally {
-      for (const item of outputs) item.free();
-    }
   }
 
   function record(built, fields, outputs) {

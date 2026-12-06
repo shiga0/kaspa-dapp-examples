@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native NFT · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+    <h1>Native NFT</h1>
+    <p>Local Devnet. One browser session manages Issuer, Alice, and Bob. Each asset holds 1 KAS.</p>
+    <p id="nft-wallet"></p>
+    <ul id="nft-roles"></ul>
+    <div class="sample-actions">
+      <button id="nft-generate" disabled>Generate Participants</button>
+      <button id="nft-compile" disabled>Compile</button>
+      <button id="nft-mint" disabled>Mint NFT</button>
+      <button id="nft-verify" disabled>Verify NFT</button>
+      <button id="nft-refresh">Refresh</button>
+    </div>
+    <h2>Gallery</h2>
+    <figure>
+      <img src="/nft/crystal.png" width="240" height="240" alt="A luminous teal crystal floating above a basalt plinth">
+      <figcaption id="nft-title"></figcaption>
+    </figure>
+    <label for="nft-asset">Asset</label>
+    <select id="nft-asset"></select>
+    <pre id="nft-summary"></pre>
+    <p id="nft-metadata-status" role="status"></p>
+    <details><summary>Metadata JSON</summary><pre id="nft-metadata"></pre></details>
+    <label for="nft-recipient">Recipient or wallet for KAS return</label>
+    <select id="nft-recipient">
+      <option value="issuer">Issuer</option><option value="alice">Alice</option><option value="bob">Bob</option>
+    </select>
+    <div class="sample-actions">
+      <button id="nft-transfer" disabled>Transfer NFT</button>
+      <button id="nft-sweep" disabled>Return Selected Wallet KAS</button>
+    </div>
+    <details><summary>Silverscript source and bytecode</summary><pre id="nft-source"></pre><pre id="nft-code"></pre></details>
+    <h2>Ownership and transaction history</h2>
+    <pre id="nft-history"></pre>
+    <h2>Verification</h2>
+    <div class="sample-actions">
+      <button id="nft-testduplicate" disabled>Test Duplicate NFT</button>
+      <button id="nft-testowner" disabled>Test Unauthorized Transfer</button>
+      <button id="nft-testmetadata" disabled>Test Metadata Tampering</button>
+      <button id="nft-testid" disabled>Test Changed Covenant ID</button>
+    </div>
+    <pre id="nft-tests"></pre>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

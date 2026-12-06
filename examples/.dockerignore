@@ -82,3 +82,16 @@
 !03-assets/token/scripts/
 !03-assets/token/scripts/token.mjs
 !03-assets/token/scripts/compile.py
+
+!03-assets/shared/
+!03-assets/shared/transactions.mjs
+!03-assets/nft/
+!03-assets/nft/index.html
+!03-assets/nft/contracts/
+!03-assets/nft/contracts/singleton.sil
+!03-assets/nft/scripts/
+!03-assets/nft/scripts/nft.mjs
+!03-assets/nft/scripts/compile.py
+!03-assets/nft/assets/
+!03-assets/nft/assets/metadata.json
+!03-assets/nft/assets/crystal.png

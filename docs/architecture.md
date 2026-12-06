@@ -79,3 +79,7 @@ Timelock は既存 Wallet と Faucet を利用し、送金の出力検証、署�
 ## Assets / Native Fixed Supply Token
 
 KIP-20 genesis の Covenant ID が1,000 KETの系譜を識別します。Python SDK 2.1.0 が数量と公開鍵を含む Silverscript と ABI を生成します。WASM SDK は各所有者の SIGHASH ALL と別の KAS 入力を使って取引 v1 を組み立てます。Covenant の leader が最大2入力・2出力の数量保存を検査し、delegate は自分の入力の署名を検査します。REST と wRPC は承認確認、wRPC は既知のトークン出力の Script、ID、KAS額、未使用状態の照合に使います。 [Token README](../examples/03-assets/token/README.md)
+
+## Assets / Native NFT
+
+Token と NFT は SDK の取引・Covenant genesis・UTXO 照合処理を共有します。NFT の Python SDK コンパイル入力は所有者公開鍵と Metadata Hash です。Covenant ID を Asset ID とし、署名付き 1:1 遷移で所有者だけを変更します。各出力の1 KASを保存し、別の通常 KAS 入力で手数料を払います。JSON と画像は既存 HTTP サーバーの静的アセットです。ブラウザがそのバイト列をハッシュして、Covenant の状態にコミットされた SHA-256 と比較します。 [NFT README](../examples/03-assets/nft/README.md)
