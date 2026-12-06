@@ -63,3 +63,7 @@ Timelock は既存 Wallet と Faucet を利用し、送金の出力検証、署�
 ## Security / Multisig
 
 既存 Wallet を資金元として P2SH に 10 KAS を送ります。同じセッションで生成した三つの独立鍵の公開部分を Python SDK 2.1.0 に渡し、Silverscript と呼び出し ABI を生成します。WASM SDK が提案を組み立て、入力・宛先・金額・手数料に対応する SIGHASH ALL を個別に署名します。署名は提案と枠番号に紐づき、再提案で破棄します。送信時は登録順の二つの署名を ABI と redeem script に組み込みます。REST と wRPC で承認・消費・着金を照合し、追加インフラを使わず既存 Devnet を利用します。 [Multisig README](../examples/06-security/multisig/README.md)
+
+## Security / Basic Vault
+
+既存アプリ内で、Python SDK が同一契約から Vaulted と Pending の P2SH をコンパイルし、WASM SDK が資金元の初期化署名と、遷移の各入力の署名を生成します。Vaulted → Pending は Silverscript の認証 Covenant が Covenant ID と後続 Script を維持します。Pending の通常出金は CSV、緊急回収は独立した Recovery Key と固定 Cold アドレスを使います。遷移の元本金額は Script で固定し、入力 1 が費用を負担します。終端出力は通常の P2PK です。REST の承認と wRPC の UTXO・Covenant ID を照合して画面に反映し、一時鍵と履歴は既存ウォレットのセッションに紐づけます。 [Vault README](../examples/06-security/vault/README.md)

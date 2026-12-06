@@ -21,3 +21,4 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Governance · Voting](examples/05-governance/voting/README.md)
 - [Security · Timelock](examples/06-security/timelock/USAGE.md)
 - [Security · Multisig](examples/06-security/multisig/README.md)
+- [Security · Vault](examples/06-security/vault/USAGE.md)

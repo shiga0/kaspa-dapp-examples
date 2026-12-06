@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Basic Vault · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+    <h1>Basic Vault</h1>
+    <p>Devnet simulation. Keep the session open until all funds are returned. A separate wallet input pays each fee.</p>
+    <p><a id="vault-setup" href="/wallet">Create the funding wallet</a></p>
+    <dl>
+      <div><dt>Vault state</dt><dd id="vault-stage">—</dd></div>
+      <div><dt>Protected balance</dt><dd id="vault-balance">—</dd></div>
+      <div><dt>Current virtual DAA</dt><dd id="vault-daa">—</dd></div>
+      <div><dt>Remaining DAA units</dt><dd id="vault-remaining">—</dd></div>
+      <div class="hashes"><dt>Current UTXO</dt><dd id="vault-outpoint">—</dd></div>
+      <div class="hashes"><dt>Covenant ID</dt><dd id="vault-id">—</dd></div>
+      <div class="hashes"><dt>Hot public key</dt><dd id="vault-hot">—</dd></div>
+      <div class="hashes"><dt>Recovery public key</dt><dd id="vault-recovery">—</dd></div>
+      <div class="hashes"><dt>Cold wallet address</dt><dd id="vault-cold">—</dd></div>
+      <div class="hashes"><dt>Normal destination</dt><dd id="vault-owner">—</dd></div>
+      <div><dt>Funding wallet balance</dt><dd id="vault-funding-balance">—</dd></div>
+      <div><dt>Cold wallet balance</dt><dd id="vault-cold-balance">—</dd></div>
+    </dl>
+    <p id="vault-state" role="status"></p>
+    <label for="vault-delay">Withdrawal delay (DAA score units)</label>
+    <input id="vault-delay" type="number" min="1" max="100000" value="600">
+    <p id="vault-config"></p>
+    <div class="sample-actions">
+      <button id="vault-generate" type="button" disabled>Generate Keys</button>
+      <button id="vault-compile" type="button" disabled>Compile</button>
+      <button id="vault-create" type="button" disabled>Create Vault</button>
+      <button id="vault-deposit" type="button" disabled>Deposit · 10 KAS</button>
+      <button id="vault-request" type="button" disabled>Request Withdrawal</button>
+      <button id="vault-finalize" type="button" disabled>Finalize Withdrawal</button>
+      <button id="vault-recover" type="button" disabled>Emergency Recovery</button>
+      <button id="vault-refresh" type="button">Refresh</button>
+    </div>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Security tests</h2>
+      <div class="sample-actions">
+        <button id="vault-test-unauthorized" type="button" disabled>Test Unauthorized Withdrawal</button>
+        <button id="vault-test-early" type="button" disabled>Test Early Withdrawal</button>
+        <button id="vault-test-recovery" type="button" disabled>Test Invalid Recovery</button>
+      </div>
+      <p id="vault-test-results" class="hashes" role="status"></p>
+    </section>
+    <details>
+      <summary>Silverscript source and compiler output</summary>
+      <pre id="vault-source"></pre>
+      <pre id="vault-bytecode"></pre>
+    </details>
+    <section id="vault-history-section" hidden>
+      <h2>State transitions and transactions</h2>
+      <div id="vault-history"></div>
+    </section>
+    <section>
+      <h2>Return test funds</h2>
+      <p>After the Vault spend is accepted, return one wallet UTXO at a time to the local Faucet.</p>
+      <div class="sample-actions">
+        <button id="vault-sweep-cold" type="button" disabled>Return Cold Funds</button>
+        <button id="vault-sweep-funding" type="button" disabled>Return Funding Wallet Funds</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

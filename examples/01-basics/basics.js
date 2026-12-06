@@ -574,6 +574,115 @@ async function initializeMultisig(wallet) {
   await refresh();
 }
 
+async function initializeVault(wallet) {
+  let data;
+  let busy = false;
+  const setup = $('vault-setup');
+  if (wallet) {
+    setup.href = '/faucet?' + new URLSearchParams({ address: wallet.address });
+    setup.textContent = 'Get Devnet test KAS for the deposit and separate fees';
+  }
+
+  function controls() {
+    const step = data?.history.at(-1);
+    const stage = step?.stage;
+    const terminal = ['Withdrawn', 'Recovered'].includes(stage) && step.confirmation?.state === 'accepted';
+    for (const [id, allowed] of [
+      ['generate', Boolean(wallet && !data?.roles)], ['compile', Boolean(data?.roles && !step)],
+      ['create', Boolean(data?.roles && !step)], ['deposit', Boolean(data?.artifacts && !step)],
+      ['request', stage === 'Vaulted' && data.unspent],
+      ['finalize', stage === 'Pending' && data.unspent && data.remaining === '0'],
+      ['recover', stage === 'Pending' && data.unspent],
+      ['test-unauthorized', stage === 'Vaulted' && data.unspent],
+      ['test-early', stage === 'Pending' && data.unspent && data.remaining !== '0'],
+      ['test-recovery', stage === 'Pending' && data.unspent],
+      ['sweep-cold', terminal && BigInt(data.balances.cold) > 0n],
+      ['sweep-funding', terminal && BigInt(data.balances.funding) > 0n],
+      ['refresh', true],
+    ]) {
+      const button = $('vault-' + id);
+      button.dataset.available = String(Boolean(allowed && !busy));
+      button.disabled = !allowed || busy;
+    }
+  }
+
+  function showCompiler(artifacts) {
+    $('vault-bytecode').textContent = ['vaulted', 'pending'].map(stage => {
+      const result = artifacts[stage];
+      return `${stage} · ${result.address} · ${result.bytecode.length / 2} bytes\n${result.bytecode}`;
+    }).join('\n\n');
+  }
+
+  async function refresh() {
+    data = await api('vault/status');
+    const step = data.history.at(-1);
+    const confirmed = step?.confirmation?.state === 'accepted';
+    const values = {
+      stage: step ? (confirmed ? step.stage : `Awaiting approval · ${step.stage}`) : data.artifacts ? 'Configured' : '—',
+      balance: data.unspent ? kas(step.amount) : (confirmed && ['Withdrawn', 'Recovered'].includes(step.stage) ? '0 KAS' : null),
+      daa: data.daa, remaining: data.remaining, outpoint: step?.outpoint,
+      id: data.history[0]?.covenantId, hot: data.roles?.hot.publicKey, recovery: data.roles?.recovery.publicKey,
+      cold: data.roles?.cold.address, owner: data.owner,
+      'funding-balance': data.balances.funding && kas(data.balances.funding),
+      'cold-balance': data.balances.cold && kas(data.balances.cold),
+    };
+    for (const [id, value] of Object.entries(values)) $('vault-' + id).textContent = value ?? '—';
+    $('vault-state').textContent = step ? (step.confirmation ? acceptanceText(step.confirmation) : 'Checking approval…') : 'Generate keys and configure a Vault.';
+    $('vault-source').textContent = data.source;
+    if (data.artifacts) {
+      showCompiler(data.artifacts);
+      $('vault-config').textContent = `Configured relative delay: ${data.artifacts.delay} DAA units from the Pending UTXO.`;
+    }
+    $('vault-history-section').hidden = !step && !data.sweeps.length;
+    $('vault-history').replaceChildren(...[...data.history, ...data.sweeps].toReversed().map(record => {
+      const article = document.createElement('p');
+      article.className = 'hashes';
+      article.textContent = [record.stage ?? 'Return to Faucet', `TXID: ${record.txid}`,
+        ...(record.spent ? [`Consumed UTXO: ${record.spent}`] : []),
+        `Output: ${record.outpoint} · ${kas(record.amount)}`, `Destination: ${record.address}`,
+        ...(record.feeInput ? [`Fee input: ${record.feeInput}`] : []), `Fee: ${kas(record.fee)}`,
+        record.confirmation ? acceptanceText(record.confirmation) : record.state,
+      ].join('\n');
+      return article;
+    }));
+    controls();
+  }
+
+  async function mutate(action, body) {
+    busy = true;
+    controls();
+    try {
+      return await api('vault/' + action, body);
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+
+  for (const action of ['generate', 'compile', 'create', 'deposit', 'request', 'finalize', 'recover']) {
+    $('vault-' + action).onclick = event => perform(event, async () => {
+      const result = await mutate(action, { delay: $('vault-delay').value, outpoint: data.history.at(-1)?.outpoint });
+      await refresh();
+      if (action === 'compile') showCompiler(result);
+    });
+  }
+  $('vault-refresh').onclick = event => perform(event, refresh);
+  for (const [id, scenario] of [['unauthorized', 'immediate'], ['early', 'early'], ['recovery', 'changed-recovery']]) {
+    $('vault-test-' + id).onclick = event => perform(event, async () => {
+      const result = await mutate('test', { scenario, outpoint: data.history.at(-1).outpoint });
+      $('vault-test-results').textContent = `Devnet rejected ${result.scenario} · ${result.txid}\n${result.reason}`;
+    });
+  }
+  for (const role of ['cold', 'funding']) {
+    $('vault-sweep-' + role).onclick = event => perform(event, async () => {
+      const result = await mutate('sweep', { role });
+      await refresh();
+      status.textContent = `Return submitted: ${result.txid}`;
+    });
+  }
+  await refresh();
+}
+
 async function initialize() {
   const wallet = await api('wallet');
   if ($('faucet-form')) return initializeFaucet(wallet);
@@ -581,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('vault-create')) return initializeVault(wallet);
   if ($('generate')) {
     showWallet(wallet);
     $('generate').disabled = false;

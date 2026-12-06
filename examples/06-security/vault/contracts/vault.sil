@@ -1,0 +1,37 @@
+pragma silverscript ^0.1.0;
+
+contract BasicVault(pubkey hot, pubkey recovery, pubkey recipient, pubkey cold, int delay, int initial_stage) {
+    int stage = initial_stage;
+
+    #[covenant(binding = auth, from = 1, to = 1, mode = transition)]
+    function request(State previous, sig hot_signature) : (State) {
+        require(previous.stage == 0);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(checkSig(hot_signature, hot));
+        return(State { stage: 1 });
+    }
+
+    entry finalize(sig hot_signature) {
+        require(stage == 1);
+        require(this.ageDaa >= delay);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(recipient)));
+        require(checkSig(hot_signature, hot));
+    }
+
+    entry recover(sig recovery_signature) {
+        require(stage == 1);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(cold)));
+        require(checkSig(recovery_signature, recovery));
+    }
+}
