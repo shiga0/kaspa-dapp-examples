@@ -1,0 +1,27 @@
+services:
+  node-connection:
+    build:
+      context: ./examples/01-basics
+      dockerfile: node-connection/Dockerfile
+    ports:
+      - "127.0.0.1:${APP_PORT:-8787}:8787"
+    environment:
+      KASPA_RPC_HOST: ${KASPA_RPC_HOST:-host.docker.internal}
+      KASPA_RPC_PORT: ${KASPA_RPC_PORT:-17310}
+      KASPA_RPC_ENCODING: ${KASPA_RPC_ENCODING:-borsh}
+      KASPA_RPC_URL: ${KASPA_RPC_URL:-}
+      KASPA_REST_URL: ${KASPA_REST_URL:-http://host.docker.internal:8000}
+      KASPA_NETWORK: ${KASPA_NETWORK:-devnet}
+      KASPA_FAUCET_DEFAULT_KAS: ${KASPA_FAUCET_DEFAULT_KAS:-100}
+      KASPA_FAUCET_MAX_KAS: ${KASPA_FAUCET_MAX_KAS:-1000}
+      KASPA_FAUCET_DIRECTORY: /app/faucet-state
+    volumes:
+      - faucet-state:/app/faucet-state
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  faucet-state:

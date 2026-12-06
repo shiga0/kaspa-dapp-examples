@@ -1,1 +1,20 @@
 # Kaspa DApp Examples
+
+[日本語](README.ja.md)
+
+Learn how to build DApps on Kaspa L1 with UTXOs, covenants, and Silverscript. The browser hub includes Node Connection and Devnet Wallet, Balance, UTXO Management, Transfer, and Faucet.
+
+```sh
+cp -n .env.example .env
+docker compose up --build -d
+```
+
+Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Borsh wRPC on port 17310. Docker Desktop resolves the host as `host.docker.internal`. For Simnet or Testnet, set the endpoint, encoding, and expected network in `.env`. Node Connection rejects Mainnet and network mismatches. Wallet and transfer features require Devnet.
+
+- [Getting started and troubleshooting](docs/getting-started.md)
+- [Architecture and technology choices](docs/architecture.md)
+- [Security](docs/security.md)
+- [Roadmap](ROADMAP.md)
+- [Node connection sample](examples/01-basics/node-connection/README.md)
+
+- [Wallet](examples/01-basics/wallet/README.md) · [Balance](examples/01-basics/balance/README.md) · [UTXO Management](examples/01-basics/utxo-management/README.md) · [Transfer](examples/01-basics/transfer/README.md) · [Faucet](examples/01-basics/faucet/README.md) · [Counter](examples/01-basics/counter/README.md)

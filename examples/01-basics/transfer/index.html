@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devnet Transfer · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/node-connection">Node Connection</a> <a href="/wallet">Wallet</a> <a href="/balance">Balance</a> <a href="/utxo-management">UTXO Management</a> <a href="/transfer">Transfer</a> <a href="/faucet">Faucet</a> <a href="/counter">Counter</a></nav>
+    <h1>Devnet Transfer</h1>
+    <p id="sender"></p>
+    <form id="transfer-form">
+      <label for="destination">Recipient Devnet address</label>
+      <input id="destination" required placeholder="kaspadev:…" spellcheck="false">
+      <label for="amount">Amount (KAS)</label>
+      <input id="amount" required inputmode="decimal" placeholder="1">
+      <p id="selected-input" class="hashes" hidden></p>
+      <button id="preview" disabled>Preview transfer</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="draft" hidden>
+      <h2>Review payment</h2>
+      <dl>
+        <div class="hashes"><dt>Recipient</dt><dd id="preview-address"></dd></div>
+        <div><dt>Amount</dt><dd id="preview-amount"></dd></div>
+        <div><dt>Fee</dt><dd id="preview-fee"></dd></div>
+        <div><dt>Change</dt><dd id="preview-change"></dd></div>
+        <div class="hashes"><dt>Inputs</dt><dd id="preview-inputs"></dd></div>
+      </dl>
+      <button id="sign" type="button">Sign</button>
+      <button id="submit" type="button" disabled>Broadcast on Devnet</button>
+    </section>
+    <section>
+      <h2>Transaction acceptance</h2>
+      <form id="acceptance-form">
+        <label for="txid">Transaction ID</label>
+        <input id="txid" required pattern="[0-9a-f]{64}" spellcheck="false">
+        <button>Check acceptance</button>
+      </form>
+      <p id="acceptance" class="hashes" role="status"></p>
+      <p><a href="/balance">Check balances</a> · <a href="/utxo-management">Inspect UTXOs</a></p>
+    </section>
+  </main>
+</body>
+</html>

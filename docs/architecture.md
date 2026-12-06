@@ -1,0 +1,51 @@
+# アーキテクチャ
+
+## Phase 0 Node Connection
+
+```mermaid
+flowchart LR
+  B[Mac のブラウザ] -->|HTTP 127.0.0.1:8787| A[Compose の Node.js サービス]
+  A -->|公式 WASM SDK / Borsh wRPC| H[host.docker.internal:17310]
+  H --> K[既存の kaspad 2.1.0 / Devnet]
+```
+
+Node.js の標準 HTTP モジュールが画面と固定の `GET /api/node` を提供します。公式 WASM SDK 2.1.0 の `getServerInfo` でバージョン、ネットワーク、同期、UTXO Index を取得し、ネットワーク照合の後に `getBlockDagInfo` で virtual DAA score、ブロック・ヘッダー件数、sink と DAG tips を取得します。64-bit カウンターは JSON で十進文字列として渡します。[RPC モデル](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/rpc/core/src/model/message.rs)
+
+既存ノードの Borsh wRPC を利用するため、同じリリースの SDK を使用します。Node.js 24 の組み込み WebSocket と静的 HTML/CSS/JavaScript で動くため、npm 依存、Axum、Next.js、TypeScript のビルド工程は Phase 0 では不要です。公式 Node.js イメージは MIT の Node.js を含み、同梱コンポーネントには各ライセンスが適用されます。Rusty Kaspa SDK の配布元は kaspanet、リポジトリのライセンスは ISC です。[Node.js](https://github.com/nodejs/node/blob/v24.11.1/LICENSE) · [Docker Official Image](https://github.com/nodejs/docker-node) · [Rusty Kaspa](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/LICENSE)
+
+[Speedrun Ethereum](https://speedrunethereum.com/) の段階的な課題、[Scaffold-ETH 2](https://github.com/scaffold-eth/scaffold-eth-2) の再現しやすい起動手順とブラウザ操作、[Solidity by Example](https://solidity-by-example.org/) の一例一テーマを参考にしました。プロトコルは [Rusty Kaspa](https://github.com/kaspanet/rusty-kaspa) の型と [KIP](https://github.com/kaspanet/kips) を参照し、コントラクトは [Silverscript](https://github.com/kaspanet/silverscript) の公式ツールチェーンを使う方針です。
+
+## Silverscript と Covenants
+
+公式 v1.0.0 リリースには macOS arm64 用と Linux arm64 用の `silverc` が掲載されています。公式リポジトリのタグ `v1.0.0` を取得し、そのワークスペースで `cargo run --locked -p silverscript-lang --bin silverc -- contract.sil -o artifact.json` を実行する方法もあります。コンストラクターがある契約には必要な引数を `--constructor-args args.json` で渡します。[公式リリース](https://github.com/kaspanet/silverscript/releases/tag/v1.0.0) · [使用方法](https://github.com/kaspanet/silverscript/blob/v1.0.0/README.md)
+
+Rusty Kaspa v2.1.0 のリリースノートは Devnet での Toccata 有効化を記載しています。Covenant IDs の仕様は KIP-20 を参照します。Phase 0 の RPC 読み取りによる観測範囲はノード情報と DAG 情報までです。コントラクト付き UTXO の生成・消費によるコンセンサス検証は Phase 2 の対象です。[リリースノート](https://github.com/kaspanet/rusty-kaspa/releases/tag/v2.1.0) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) · [公式 Silverscript ガイド](https://github.com/kaspanet/docs/blob/main/content/docs/toccata/silverscript.mdx)
+
+## Phase 1 と kaspa-dev-lab
+
+```mermaid
+flowchart LR
+    Browser[ブラウザ / Samples] -->|HTTP 127.0.0.1:8787| App[kaspa-dapp-examples / Node.js + WASM SDK]
+    App -->|wRPC / 17310| Node[kaspa-dev-lab / kaspad]
+    App -->|HTTP / 8000 / 承認照会| Rest[kaspa-dev-lab / REST]
+    Rest --> DB[(既存 PostgreSQL)]
+    Indexer[既存 Indexer] --> DB
+    Indexer --> Node
+    Miner[既存 CPU Miner] -->|内部 gRPC / 16310| Node
+```
+
+アプリの Compose プロジェクトは既存インフラから独立しています。Docker Desktop のホスト経由で既存サービスのループバック公開に接続し、各インフラサービスは kaspa-dev-lab が管理します。wRPC はネットワーク照合、UTXO の取得とトランザクション送信に使います。履歴検索に使える REST のうち、Phase 1 は `POST /transactions/acceptance` を使い、報告された承認ブロックの仮想チェーン所属を wRPC で照合します。鍵はアプリメモリにのみ存在し、ブラウザが持つのは一時セッションと公開情報です。
+
+| 接続設定 | 既定値 |
+|---|---|
+| `KASPA_NETWORK` | `devnet` |
+| `KASPA_RPC_URL` | `ws://host.docker.internal:17310` |
+| `KASPA_REST_URL` | `http://host.docker.internal:8000` |
+
+`KASPA_RPC_URL` が空の場合は Phase 0 の `KASPA_RPC_HOST` と `KASPA_RPC_PORT` を使います。接続先の wRPC エンコード方式は引き続き `KASPA_RPC_ENCODING` で指定します。Phase 1 の API はローカル Devnet を要求します。
+
+Faucet はアプリ内で Transfer と同じ SDK の生成・署名・送信処理を使い、開発用の永続鍵を専用 Docker ボリュームに保持します。既存 Miner の一時採掘または運用者からの Devnet 送金で入金できます。[Faucet の資金供給手順](../examples/01-basics/faucet/README.md)
+
+## Counter のコンパイルとローカル検証
+
+既存アプリコンテナ内の Node.js が、固定ソースと公開の状態値を Python SDK 2.1.0 の短時間プロセスに渡します。Python は Silverscript bytecode、呼び出し script、またはローカル検証結果を返します。WASM SDK 2.1.0 が P2SH、genesis binding、取引作成・署名・送信を担当し、REST と wRPC の組み合わせで承認と最新 UTXO を確認します。glibc を必要とする公式 Python wheel に合わせ、実行イメージに Debian Bookworm ベースを採用しました。追加される常駐サービスはありません。[Counter](../examples/01-basics/counter/README.md)

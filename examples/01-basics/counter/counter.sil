@@ -1,0 +1,11 @@
+pragma silverscript ^0.1.0;
+
+contract Counter(int initial_count) {
+    int count = initial_count;
+
+    #[covenant(binding = auth, from = 1, to = 1, mode = transition)]
+    function add(State previous, int amount) : (State) {
+        require(amount == 1);
+        return(State { count: previous.count + amount });
+    }
+}

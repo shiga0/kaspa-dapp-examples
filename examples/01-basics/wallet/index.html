@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devnet Wallet · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/node-connection">Node Connection</a> <a href="/wallet">Wallet</a> <a href="/balance">Balance</a> <a href="/utxo-management">UTXO Management</a> <a href="/transfer">Transfer</a> <a href="/faucet">Faucet</a> <a href="/counter">Counter</a></nav>
+    <h1>Devnet Wallet</h1>
+    <p>The disposable wallet lives in this app's memory for up to eight hours. Restarting the app discards it.</p>
+    <button id="generate" type="button" disabled>Generate wallet</button>
+    <p id="status" role="status"></p>
+    <section id="wallet" hidden>
+      <h2>Funding address</h2>
+      <p id="address" class="hashes"></p>
+      <button id="copy-address" type="button">Copy address</button>
+      <p><a href="/faucet" id="request-funds">Request Devnet test KAS</a></p>
+      <p><button id="refresh-account" type="button">Check test funds</button></p>
+      <p id="funds"></p>
+      <p><a href="/balance">View balance</a> · <a href="/transfer">Make a transfer</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UTXO Management · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/node-connection">Node Connection</a> <a href="/wallet">Wallet</a> <a href="/balance">Balance</a> <a href="/utxo-management">UTXO Management</a> <a href="/transfer">Transfer</a> <a href="/faucet">Faucet</a> <a href="/counter">Counter</a></nav>
+    <h1>UTXO Management</h1>
+    <form id="account-form">
+      <label for="account">Devnet address</label>
+      <input id="account" required placeholder="kaspadev:…" spellcheck="false">
+      <button>Check utxo management</button>
+    </form>
+    <p id="status" role="status"></p>
+    <dl id="account-summary" hidden>
+      <div><dt>Total</dt><dd id="total"></dd></div>
+      <div><dt>Spendable</dt><dd id="spendable"></dd></div>
+      <div><dt>UTXOs</dt><dd id="count"></dd></div>
+      <div><dt>Virtual DAA score</dt><dd id="score"></dd></div>
+    </dl>
+    <div id="utxo-list" class="table-scroll" hidden>
+      <p>
+        <button id="previous-page" type="button">Previous</button>
+        <span id="page-number" aria-live="polite"></span>
+        <button id="next-page" type="button">Next</button>
+      </p>
+      <table><thead><tr><th>Outpoint</th><th>KAS</th><th>DAA score</th><th>Status</th><th>Action</th></tr></thead><tbody id="utxos"></tbody></table>
+    </div>
+  </main>
+</body>
+</html>

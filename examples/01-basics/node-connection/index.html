@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaspa Node Connection</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/browser.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/node-connection">Node Connection</a> <a href="/wallet">Wallet</a> <a href="/balance">Balance</a> <a href="/utxo-management">UTXO Management</a> <a href="/transfer">Transfer</a> <a href="/faucet">Faucet</a> <a href="/counter">Counter</a></nav>
+    <header>
+      <h1>Kaspa Node Connection</h1>
+      <button type="button" id="refresh">Refresh</button>
+    </header>
+    <p id="status" role="status" aria-live="polite">Connecting…</p>
+    <dl id="details" hidden>
+      <div><dt>Node version</dt><dd id="version"></dd></div>
+      <div><dt>Network</dt><dd id="network"></dd></div>
+      <div><dt>Sync status</dt><dd id="synced"></dd></div>
+      <div><dt>UTXO index</dt><dd id="utxoIndexed"></dd></div>
+      <div><dt>Virtual DAA score</dt><dd id="daaScore"></dd></div>
+      <div><dt>DAG block count</dt><dd id="blockCount"></dd></div>
+      <div><dt>DAG header count</dt><dd id="headerCount"></dd></div>
+      <div class="hashes"><dt>Sink hash</dt><dd id="sink"></dd></div>
+      <div class="hashes"><dt>DAG tip hashes</dt><dd id="tips"></dd></div>
+    </dl>
+  </main>
+</body>
+</html>

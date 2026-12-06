@@ -1,0 +1,448 @@
+import { randomBytes } from 'node:crypto';
+import { loadFaucetWallet } from '../faucet/key.mjs';
+import { createCounter } from '../counter/counter.mjs';
+
+const COINBASE_MATURITY = 1000n;
+const MAX_SOMPI = 2_870_000_000_000_000_000n;
+const SESSION_MS = 8 * 60 * 60 * 1000;
+const DRAFT_MS = 2 * 60 * 1000;
+const UTXOS_PER_PAGE = 100;
+const HASH = /^[0-9a-f]{64}$/;
+
+class RequestError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function readBody(request) {
+  if (request.headers['content-type'] !== 'application/json') {
+    throw new RequestError(415, 'Expected application/json.');
+  }
+  let body = '';
+  for await (const chunk of request) {
+    body += chunk;
+    if (body.length > 2048) {
+      request.resume();
+      throw new RequestError(413, 'Request is too large.');
+    }
+  }
+  try {
+    const data = JSON.parse(body);
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+  } catch {
+    // Invalid JSON is handled by the same response as a non-object body.
+  }
+  throw new RequestError(400, 'Expected a JSON object.');
+}
+
+function parseAmount(value) {
+  if (typeof value !== 'string' || !/^\d{1,11}(?:\.\d{1,8})?$/.test(value)) {
+    throw new RequestError(400, 'Enter a positive KAS amount with up to eight decimal places.');
+  }
+  const [whole, fraction = ''] = value.split('.');
+  const amount = BigInt(whole) * 100_000_000n + BigInt(fraction.padEnd(8, '0'));
+  if (amount === 0n || amount > MAX_SOMPI) throw new RequestError(400, 'Amount is outside the allowed range.');
+  return amount;
+}
+
+function inputId(entry) {
+  const outpoint = entry.outpoint;
+  try {
+    return `${outpoint.transactionId}:${outpoint.index}`;
+  } finally {
+    outpoint.free();
+  }
+}
+
+function utxoRow(entry, score) {
+  const utxo = entry.entry;
+  try {
+    const covenant = utxo.covenantId;
+    const covenantId = covenant?.toString() ?? null;
+    covenant?.free();
+    const maturityScore = entry.blockDaaScore + COINBASE_MATURITY;
+    const remaining = entry.isCoinbase && score < maturityScore ? maturityScore - score : 0n;
+    return {
+      outpoint: inputId(entry),
+      amount: String(entry.amount),
+      blockDaaScore: String(entry.blockDaaScore),
+      coinbase: entry.isCoinbase,
+      remaining: String(remaining),
+      covenantId,
+      spendable: remaining === 0n && !covenantId,
+    };
+  } finally {
+    utxo.free();
+  }
+}
+
+function matchesOutputs(sdk, pending, to, amount, changeAddress) {
+  const tx = pending.transaction;
+  const outputs = tx.outputs;
+  const paymentScript = sdk.payToAddressScript(to);
+  const changeScript = sdk.payToAddressScript(changeAddress);
+  try {
+    const expected = [[paymentScript, amount]];
+    if (pending.changeAmount > 0n) expected.push([changeScript, pending.changeAmount]);
+    if (outputs.length !== expected.length) return false;
+    for (const output of outputs) {
+      const script = output.scriptPublicKey;
+      const covenant = output.covenant;
+      try {
+        const match = expected.findIndex(([key, value]) =>
+          output.value === value && script.version === key.version && script.script === key.script);
+        if (covenant || match < 0) return false;
+        expected.splice(match, 1);
+      } finally {
+        script.free();
+        covenant?.free();
+      }
+    }
+    return true;
+  } finally {
+    for (const output of outputs) output.free();
+    paymentScript.free();
+    changeScript.free();
+    tx.free();
+  }
+}
+
+export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig }) {
+  const sessions = new Map();
+  let faucet;
+  const defaultFaucetAmount = faucetConfig ? parseAmount(faucetConfig.defaultAmount) : 0n;
+  const maxFaucetAmount = faucetConfig ? parseAmount(faucetConfig.maxAmount) : 0n;
+  if (defaultFaucetAmount > maxFaucetAmount) throw new Error('Faucet default exceeds its maximum.');
+
+  function getFaucet() {
+    if (!faucetConfig) throw new RequestError(403, 'Faucet requires the local Devnet endpoint.');
+    faucet ??= loadFaucetWallet(sdk, faucetConfig.directory);
+    return faucet;
+  }
+  function address(value) {
+    if (typeof value !== 'string' || !value.startsWith('kaspadev:') || value.length > 75 ||
+        !sdk.Address.validate(value)) {
+      throw new RequestError(400, 'Enter a valid Devnet address (kaspadev:…).');
+    }
+    return value;
+  }
+
+  function discardDraft(wallet) {
+    wallet.draft?.pending.free();
+    wallet.draft = undefined;
+  }
+
+  setInterval(() => {
+    const now = Date.now();
+    for (const [id, wallet] of sessions) {
+      if (wallet.busy) continue;
+      if (wallet.draft?.expires <= now) discardDraft(wallet);
+      if (wallet.expires <= now) {
+        wallet.key.free();
+        sessions.delete(id);
+      }
+    }
+  }, 30_000).unref();
+
+  function publicWallet(wallet) {
+    return wallet ? {
+      address: wallet.address,
+      expiresAt: new Date(wallet.expires).toISOString(),
+      draft: wallet.draft?.summary ?? null,
+      lastTransfer: wallet.lastTransfer ?? null,
+    } : null;
+  }
+
+  function makeWallet() {
+    const pair = sdk.Keypair.random();
+    const payment = pair.toAddress('devnet');
+    try {
+      return {
+        key: new sdk.PrivateKey(pair.privateKey),
+        address: payment.toString(),
+        expires: Date.now() + SESSION_MS,
+      };
+    } finally {
+      payment.free();
+      pair.free();
+    }
+  }
+
+  async function withUtxos(rpc, info, account, action) {
+    if (!info.hasUtxoIndex) throw new RequestError(503, 'UTXO Index is disabled on the Devnet node.');
+    const { entries } = await rpc.getUtxosByAddresses([account]);
+    try {
+      return await action(entries, entries.map(entry => utxoRow(entry, info.virtualDaaScore)));
+    } finally {
+      for (const entry of entries) entry.free();
+    }
+  }
+
+  async function accountInfo(rpc, info, account, requestedPage) {
+    return withUtxos(rpc, info, account, (_, rows) => {
+      const total = rows.reduce((sum, row) => sum + BigInt(row.amount), 0n);
+      const spendable = rows.reduce((sum, row) => sum + (row.spendable ? BigInt(row.amount) : 0n), 0n);
+      const pages = Math.max(1, Math.ceil(rows.length / UTXOS_PER_PAGE));
+      const page = Math.min(requestedPage, pages);
+      const offset = (page - 1) * UTXOS_PER_PAGE;
+      return {
+        address: account, total: String(total), spendable: String(spendable),
+        virtualDaaScore: String(info.virtualDaaScore), utxoCount: rows.length, page, pages,
+        utxos: rows.slice(offset, offset + UTXOS_PER_PAGE),
+      };
+    });
+  }
+
+  async function preview(rpc, info, signal, wallet, body) {
+    const to = address(body.destination);
+    const amount = parseAmount(body.amount);
+    if (to === wallet.address) throw new RequestError(400, 'Choose a different receiving address.');
+    const selected = body.input;
+    if (selected != null && (typeof selected !== 'string' || !/^[0-9a-f]{64}:\d{1,10}$/.test(selected))) {
+      throw new RequestError(400, 'Invalid UTXO outpoint.');
+    }
+    return withUtxos(rpc, info, wallet.address, async (entries, rows) => {
+      const available = entries.filter((_, i) => rows[i].spendable && (!selected || rows[i].outpoint === selected));
+      available.sort((a, b) => a.amount > b.amount ? -1 : a.amount < b.amount ? 1 : 0);
+      if (available.reduce((total, entry) => total + entry.amount, 0n) <= amount) {
+        throw new RequestError(409, 'Insufficient spendable funds for the amount and fee.');
+      }
+      let result;
+      try {
+        signal.throwIfAborted();
+        result = await sdk.createTransactions({
+          entries: available, outputs: [{ address: to, amount }],
+          changeAddress: wallet.address, networkId: 'devnet', priorityFee: 0n,
+        });
+      } catch {
+        throw new RequestError(422, 'SDK could not build a standard transfer. Check funds, input selection and output size.');
+      }
+      const { transactions, summary } = result;
+      summary.free();
+      const [pending] = transactions;
+      if (signal.aborted) {
+        for (const tx of transactions) tx.free();
+        signal.throwIfAborted();
+      }
+      if (transactions.length !== 1 || pending.type !== 'final' || pending.paymentAmount !== amount ||
+          pending.aggregateInputAmount !== amount + pending.changeAmount + pending.feeAmount ||
+          !matchesOutputs(sdk, pending, to, amount, wallet.address)) {
+        for (const tx of transactions) tx.free();
+        throw new RequestError(422, 'This sample only supports a single payment transaction.');
+      }
+
+      const inputs = [];
+      for (const entry of pending.getUtxoEntries()) {
+        try {
+          inputs.push(inputId(entry));
+        } finally {
+          entry.free();
+        }
+      }
+      discardDraft(wallet);
+      wallet.draft = {
+        pending, expires: Date.now() + DRAFT_MS,
+        summary: { id: randomBytes(16).toString('hex'), to, amount: String(amount), inputs,
+          fee: String(pending.feeAmount), change: String(pending.changeAmount), signed: false },
+      };
+      return wallet.draft.summary;
+    });
+  }
+
+  async function updateDraft(rpc, info, signal, wallet, id, submit) {
+    const draft = wallet.draft;
+    if (!draft || draft.expires <= Date.now() || draft.summary.id !== id) {
+      throw new RequestError(409, 'Preview a new transfer first.');
+    }
+    if (submit && !draft.summary.signed) throw new RequestError(409, 'Sign the preview first.');
+    await withUtxos(rpc, info, wallet.address, (_, rows) => {
+      const available = new Set(rows.filter(row => row.spendable).map(row => row.outpoint));
+      if (draft.summary.inputs.some(input => !available.has(input))) {
+        throw new RequestError(409, 'An input has changed. Refresh the UTXOs and preview again.');
+      }
+    });
+    signal.throwIfAborted();
+    if (!submit) {
+      draft.pending.sign([wallet.key], true);
+      draft.summary.signed = true;
+      return draft.summary;
+    }
+    const txid = draft.pending.id;
+    wallet.lastTransfer = { txid, state: 'submission-unknown' };
+    try {
+      const submittedId = await draft.pending.submit(rpc);
+      if (submittedId !== txid) throw new Error('Unexpected transaction ID.');
+    } catch {
+      throw new RequestError(502, 'Submission was not confirmed by the node. Check the transaction ID before retrying.');
+    }
+    wallet.lastTransfer.state = 'submitted';
+    discardDraft(wallet);
+    return wallet.lastTransfer;
+  }
+
+  async function rest(path, signal, options) {
+    const result = await fetch(new URL(path, restUrl), {
+      ...options, redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
+    });
+    if (!result.ok) throw new Error('REST request failed.');
+    return result.json();
+  }
+
+  async function acceptance(rpc, signal, txid) {
+    try {
+      const dag = await rpc.getBlockDagInfo();
+      const restNetwork = await rest('/info/network', signal);
+      if (restNetwork.networkName !== 'kaspa-devnet' || dag.network !== 'devnet' || !HASH.test(restNetwork.sink)) {
+        throw new Error('REST node mismatch.');
+      }
+      signal.throwIfAborted();
+      await rpc.getBlock({ hash: restNetwork.sink, includeTransactions: false });
+      const results = await rest('/transactions/acceptance', signal, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transactionIds: [txid] }),
+      });
+      const record = results.find(row => row.transactionId === txid);
+      if (!record || typeof record.accepted !== 'boolean') throw new Error('Invalid acceptance response.');
+      if (record.accepted && HASH.test(record.acceptingBlockHash)) {
+        signal.throwIfAborted();
+        const block = await rpc.getBlock({ hash: record.acceptingBlockHash, includeTransactions: false });
+        if (block.block?.verboseData?.isChainBlock) {
+          return { txid, state: 'accepted', block: record.acceptingBlockHash, source: 'REST indexer and wRPC' };
+        }
+      }
+    } catch {
+      return { txid, state: 'indexer-unavailable' };
+    }
+    return { txid, state: 'not-yet-indexed' };
+  }
+
+  const runCounter = createCounter({ sdk, RequestError, withUtxos, inputId, acceptance });
+
+  return async function handle(request, response, route) {
+    function send(status, data) {
+      response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(data));
+    }
+    let locked;
+    let faucetAttempt;
+    try {
+      if (network !== 'devnet') throw new RequestError(403, 'Phase 1 requires Devnet.');
+      const host = request.headers.host;
+      if (!/^(127\.0\.0\.1|localhost)(:\d{1,5})?$/.test(host ?? '')) {
+        throw new RequestError(403, 'Use a localhost address for Devnet samples.');
+      }
+      const method = request.method;
+      if (method === 'POST' && request.headers.origin !== `http://${host}`) {
+        throw new RequestError(403, 'Expected a same-origin request.');
+      }
+      const sid = /(?:^|;\s*)kaspaDevnet=([0-9a-f]{64})(?:;|$)/.exec(request.headers.cookie ?? '')?.[1];
+      const session = sessions.get(sid);
+      const wallet = session?.expires > Date.now() ? session : undefined;
+      const path = route.pathname;
+
+      const counterAction = /^\/api\/devnet\/counter\/(status|compile|create|add|check)$/.exec(path)?.[1];
+      if (counterAction) {
+        const readOnly = counterAction === 'status' || counterAction === 'compile';
+        let body;
+        if (method !== (readOnly ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        if (!readOnly) {
+          if (!wallet) throw new RequestError(409, 'Generate and fund a wallet first.');
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+          body = await readBody(request);
+        }
+        return send(200, await withNode((rpc, info, signal) =>
+          runCounter({ action: counterAction, rpc, info, signal, wallet, expectedOutpoint: body?.outpoint })));
+      }
+      if (path === '/api/devnet/faucet' && method === 'GET') {
+        const result = await withNode(async (rpc, info, signal) => {
+          signal.throwIfAborted();
+          const source = getFaucet();
+          const balance = await accountInfo(rpc, info, source.address, 1);
+          return { address: source.address, total: balance.total, spendable: balance.spendable,
+            defaultAmount: faucetConfig.defaultAmount, maxAmount: faucetConfig.maxAmount };
+        });
+        return send(200, result);
+      }
+      if (path === '/api/devnet/faucet' && method === 'POST') {
+        const body = await readBody(request);
+        const destination = address(body.destination);
+        const amount = body.amount ?? faucetConfig?.defaultAmount;
+        if (!faucetConfig) throw new RequestError(403, 'Faucet requires the local Devnet endpoint.');
+        if (parseAmount(amount) > maxFaucetAmount) throw new RequestError(400, 'Amount exceeds the Faucet maximum.');
+        const result = await withNode(async (rpc, info, signal) => {
+          signal.throwIfAborted();
+          const source = getFaucet();
+          if (source.busy) throw new RequestError(409, 'A Faucet request is already in progress.');
+          source.busy = true;
+          source.lastTransfer = undefined;
+          faucetAttempt = source;
+          try {
+            const pool = await rpc.getMempoolEntriesByAddresses({
+              addresses: [source.address], includeOrphanPool: false, filterTransactionPool: false,
+            });
+            signal.throwIfAborted();
+            if (pool.entries.some(entry => entry.sending.length)) {
+              throw new RequestError(409, 'Wait for the previous Faucet transaction to be mined.');
+            }
+            const draft = await preview(rpc, info, signal, source, { destination, amount });
+            await updateDraft(rpc, info, signal, source, draft.id, false);
+            return await updateDraft(rpc, info, signal, source, draft.id, true);
+          } finally {
+            discardDraft(source);
+            source.busy = false;
+          }
+        });
+        return send(200, result);
+      }
+      if (path === '/api/devnet/wallet' && method === 'GET') return send(200, publicWallet(wallet));
+      if (path === '/api/devnet/wallet' && method === 'POST') {
+        await readBody(request);
+        if (wallet) return send(200, publicWallet(wallet));
+        if (sessions.size >= 100) throw new RequestError(503, 'Too many active local wallets.');
+        const created = await withNode((_, __, signal) => {
+          signal.throwIfAborted();
+          if (sessions.size >= 100) throw new RequestError(503, 'Too many active local wallets.');
+          const id = randomBytes(32).toString('hex');
+          const created = makeWallet();
+          sessions.set(id, created);
+          response.setHeader('Set-Cookie', `kaspaDevnet=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}`);
+          return created;
+        });
+        return send(201, publicWallet(created));
+      }
+      if (path === '/api/devnet/account' && method === 'GET') {
+        const account = address(route.searchParams.get('address') ?? wallet?.address);
+        const page = route.searchParams.get('page') ?? '1';
+        if (!/^[1-9]\d{0,8}$/.test(page)) throw new RequestError(400, 'Enter a valid UTXO page.');
+        return send(200, await withNode((rpc, info) => accountInfo(rpc, info, account, Number(page))));
+      }
+      if (path === '/api/devnet/acceptance' && method === 'GET') {
+        const txid = route.searchParams.get('txid');
+        if (!txid || !HASH.test(txid)) throw new RequestError(400, 'Enter a 64-character transaction ID.');
+        return send(200, await withNode((rpc, _, signal) => acceptance(rpc, signal, txid)));
+      }
+      if (method === 'POST' && ['/api/devnet/preview', '/api/devnet/sign', '/api/devnet/submit'].includes(path)) {
+        if (!wallet) throw new RequestError(409, 'Generate a wallet first.');
+        if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+        wallet.busy = true;
+        locked = wallet;
+        const body = await readBody(request);
+        const result = await withNode((rpc, info, signal) => path === '/api/devnet/preview'
+          ? preview(rpc, info, signal, wallet, body)
+          : updateDraft(rpc, info, signal, wallet, body.id, path === '/api/devnet/submit'));
+        return send(200, result);
+      }
+      send(404, { error: 'Unknown Devnet route.' });
+    } catch (error) {
+      send(error instanceof RequestError ? error.status : 502, {
+        error: error instanceof RequestError ? error.message : 'Devnet RPC or SDK operation failed.',
+        lastTransfer: (locked ?? faucetAttempt)?.lastTransfer,
+      });
+    } finally {
+      if (locked) locked.busy = false;
+    }
+  };
+}

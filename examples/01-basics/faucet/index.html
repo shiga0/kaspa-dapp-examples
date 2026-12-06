@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devnet Faucet · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/node-connection">Node Connection</a> <a href="/wallet">Wallet</a> <a href="/balance">Balance</a> <a href="/utxo-management">UTXO Management</a> <a href="/transfer">Transfer</a> <a href="/faucet">Faucet</a> <a href="/counter">Counter</a></nav>
+    <h1>Devnet Faucet</h1>
+    <dl>
+      <div class="hashes"><dt>Faucet address</dt><dd id="faucet-address">Loading…</dd></div>
+      <div><dt>Spendable</dt><dd id="faucet-spendable">—</dd></div>
+      <div><dt>Total</dt><dd id="faucet-total">—</dd></div>
+    </dl>
+    <form id="faucet-form">
+      <label for="faucet-recipient">Recipient Devnet address</label>
+      <input id="faucet-recipient" required placeholder="kaspadev:…" spellcheck="false">
+      <label for="faucet-amount">Amount (KAS)</label>
+      <input id="faucet-amount" required inputmode="decimal">
+      <small id="faucet-maximum"></small>
+      <button id="request-kas" disabled>Request KAS</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="faucet-result" hidden>
+      <h2>Transaction acceptance</h2>
+      <p id="faucet-txid" class="hashes"></p>
+      <p id="faucet-acceptance" role="status" class="hashes"></p>
+      <button type="button" id="faucet-check">Check acceptance</button>
+    </section>
+  </main>
+</body>
+</html>

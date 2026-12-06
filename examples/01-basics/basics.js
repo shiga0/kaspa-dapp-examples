@@ -1,0 +1,284 @@
+const $ = id => document.getElementById(id);
+const status = $('status');
+
+function kas(value) {
+  const amount = BigInt(value);
+  const fraction = String(amount % 100_000_000n).padStart(8, '0').replace(/0+$/, '');
+  return `${amount / 100_000_000n}${fraction ? '.' + fraction : ''} KAS`;
+}
+
+async function api(path, body) {
+  const options = { signal: AbortSignal.timeout(12_000) };
+  if (body !== undefined) {
+    Object.assign(options, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+  }
+  const response = await fetch('/api/devnet/' + path, options);
+  const result = await response.json();
+  if (!response.ok) {
+    if (result.lastTransfer && $('txid')) $('txid').value = result.lastTransfer.txid;
+    if (result.lastTransfer && $('faucet-form')) {
+      window.dispatchEvent(new CustomEvent('faucet-submission', { detail: result.lastTransfer }));
+    }
+    throw new Error(result.error);
+  }
+  return result;
+}
+
+async function perform(event, operation) {
+  event?.preventDefault();
+  const control = event?.submitter ?? event?.currentTarget;
+  if (control) control.disabled = true;
+  status.textContent = '';
+  try {
+    await operation();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    if (control) control.disabled = control.dataset.available === 'false';
+  }
+}
+
+const lookup = (address, page = 1) => api('account?' + new URLSearchParams({ address, page }));
+
+function showWallet(wallet) {
+  $('generate').hidden = Boolean(wallet);
+  $('wallet').hidden = !wallet;
+  if (!wallet) return;
+  $('address').textContent = wallet.address;
+  $('request-funds').href = '/faucet?' + new URLSearchParams({ address: wallet.address });
+  $('copy-address').onclick = event => perform(event, async () => {
+    await navigator.clipboard.writeText(wallet.address);
+    status.textContent = 'Address copied.';
+  });
+  $('refresh-account').onclick = event => perform(event, async () => {
+    const data = await lookup(wallet.address);
+    $('funds').textContent = `${kas(data.spendable)} spendable · ${kas(data.total)} total · ${data.utxoCount} UTXOs`;
+  });
+}
+
+function showAccount(data, wallet) {
+  for (const [id, value] of Object.entries({
+    total: kas(data.total), spendable: kas(data.spendable), count: data.utxoCount, score: data.virtualDaaScore,
+  })) $(id).textContent = value;
+  $('account-summary').hidden = false;
+  if (!$('utxos')) return;
+  const rows = data.utxos.map(utxo => {
+    const row = document.createElement('tr');
+    const state = utxo.covenantId ? `Covenant ${utxo.covenantId}`
+      : utxo.spendable ? 'Spendable' : `Coinbase · ${utxo.remaining} DAA remaining`;
+    for (const value of [utxo.outpoint, kas(utxo.amount), utxo.blockDaaScore, state]) {
+      row.insertCell().textContent = value;
+    }
+    const action = row.insertCell();
+    if (wallet?.address === data.address && utxo.spendable) {
+      const link = document.createElement('a');
+      link.href = '/transfer?' + new URLSearchParams({ input: utxo.outpoint });
+      link.textContent = 'Use input';
+      action.append(link);
+    }
+    return row;
+  });
+  $('utxos').replaceChildren(...rows);
+  $('page-number').textContent = `Page ${data.page} of ${data.pages}`;
+  $('previous-page').disabled = data.page === 1;
+  $('next-page').disabled = data.page === data.pages;
+  async function changePage(next) {
+    try {
+      const updated = await lookup(data.address, next);
+      showAccount(updated, wallet);
+      status.textContent = '';
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+  $('previous-page').onclick = () => changePage(data.page - 1);
+  $('next-page').onclick = () => changePage(data.page + 1);
+  $('utxo-list').hidden = false;
+}
+
+let draft;
+function showDraft(value) {
+  draft = value;
+  $('draft').hidden = !draft;
+  $('submit').disabled = !draft?.signed;
+  if (!draft) return;
+  $('preview-address').textContent = draft.to;
+  $('preview-amount').textContent = kas(draft.amount);
+  $('preview-fee').textContent = kas(draft.fee);
+  $('preview-change').textContent = kas(draft.change);
+  $('preview-inputs').textContent = draft.inputs.join('\n');
+  $('sign').hidden = draft.signed;
+}
+
+function acceptanceText(result) {
+  if (result.state === 'accepted') return `Accepted in virtual chain block ${result.block}`;
+  if (result.state === 'indexer-unavailable') return 'Acceptance lookup unavailable. Check the REST indexer and try again.';
+  return 'Acceptance has not been observed. Check again after the next blocks are indexed.';
+}
+
+async function initializeFaucet(wallet) {
+  const recipient = new URLSearchParams(location.search).get('address');
+  $('faucet-recipient').value = recipient ?? wallet?.address ?? '';
+  async function refresh() {
+    const faucet = await api('faucet');
+    $('faucet-address').textContent = faucet.address;
+    $('faucet-spendable').textContent = kas(faucet.spendable);
+    $('faucet-total').textContent = kas(faucet.total);
+    return faucet;
+  }
+  const faucet = await refresh();
+  $('faucet-amount').value = faucet.defaultAmount;
+  $('faucet-maximum').textContent = `Maximum per request: ${faucet.maxAmount} KAS`;
+  $('request-kas').disabled = false;
+  let txid;
+  function showTransaction(result) {
+    txid = result.txid;
+    $('faucet-result').hidden = false;
+    $('faucet-txid').textContent = txid;
+    $('faucet-acceptance').textContent = result.state === 'submitted'
+      ? 'Submitted. Waiting for acceptance.' : 'Submission outcome is unknown. Check acceptance before retrying.';
+  }
+  $('faucet-form').onsubmit = event => perform(event, async () => {
+    const result = await api('faucet', {
+      destination: $('faucet-recipient').value.trim(), amount: $('faucet-amount').value.trim(),
+    });
+    showTransaction(result);
+  });
+  window.addEventListener('faucet-submission', event => showTransaction(event.detail));
+  $('faucet-check').onclick = event => perform(event, async () => {
+    const result = await api('acceptance?' + new URLSearchParams({ txid }));
+    $('faucet-acceptance').textContent = acceptanceText(result);
+    await refresh();
+  });
+}
+
+async function initializeCounter(wallet) {
+  let displayedOutpoint;
+  function showHistory(history) {
+    $('counter-history-section').hidden = history.length === 0;
+    const entries = history.toReversed().map(step => {
+      const item = document.createElement('article');
+      const heading = document.createElement('h3');
+      heading.textContent = step.before ? `Count ${step.before.count} → ${step.after.count}` : 'Genesis · count 0';
+      item.append(heading);
+      for (const label of [
+        `Transaction ID: ${step.txid}`,
+        `Previous UTXO: ${step.spent} · ${kas(step.inputAmount)}`,
+        `New Counter UTXO: ${step.after.outpoint} · ${kas(step.after.amount)}`,
+        ...(BigInt(step.change) > 0n ? [`New change UTXO: ${step.txid}:1 · ${kas(step.change)}`] : []),
+        `Covenant ID: ${step.after.covenantId}`,
+        `Fee: ${kas(step.fee)} · SilverScript: ${step.local}`,
+      ]) {
+        const line = document.createElement('p');
+        line.className = 'hashes';
+        line.textContent = label;
+        item.append(line);
+      }
+      return item;
+    });
+    $('counter-history').replaceChildren(...entries);
+  }
+
+  async function refresh() {
+    const data = await api('counter/status');
+    $('counter-source').textContent = data.source;
+    const current = data.current;
+    displayedOutpoint = current?.outpoint;
+    $('counter-current').hidden = !current;
+    for (const [id, available] of [
+      ['counter-create', Boolean(wallet && !current)],
+      ['counter-add', Boolean(current?.unspent)],
+      ['counter-check', Boolean(current?.unspent)],
+    ]) {
+      $(id).dataset.available = String(available);
+      $(id).disabled = !available;
+    }
+    $('counter-status-source').textContent = current
+      ? acceptanceText(current.confirmation) + (current.unspent === false ? ' The recorded UTXO is spent.' : '')
+      : wallet ? 'Create the initial Counter from a funded Devnet input.' : 'Create and fund a wallet first.';
+    if (current) {
+      $('counter-value').textContent = current.count;
+      $('counter-amount').textContent = kas(current.amount);
+      $('counter-outpoint').textContent = current.outpoint;
+      $('counter-id').textContent = current.covenantId;
+      $('counter-address').textContent = current.address;
+    }
+    showHistory(data.history);
+  }
+
+  $('counter-compile').onclick = event => perform(event, async () => {
+    const artifact = await api('counter/compile');
+    $('counter-artifact').textContent = `${artifact.bytes} bytes · ${artifact.address}\n${artifact.bytecode}`;
+  });
+  $('counter-refresh').onclick = event => perform(event, refresh);
+  $('counter-create').onclick = event => perform(event, async () => {
+    await api('counter/create', {});
+    await refresh();
+    status.textContent = 'Genesis submitted.';
+  });
+  $('counter-add').onclick = event => perform(event, async () => {
+    await api('counter/add', { outpoint: displayedOutpoint });
+    await refresh();
+    status.textContent = 'Update submitted.';
+  });
+  $('counter-check').onclick = event => perform(event, async () => {
+    const result = await api('counter/check', {});
+    status.textContent = result.valid ? 'Unexpected validation result.'
+      : `SilverScript rejected ${result.before} → ${result.proposed} locally.`;
+  });
+  await refresh();
+}
+
+async function initialize() {
+  const wallet = await api('wallet');
+  if ($('faucet-form')) return initializeFaucet(wallet);
+  if ($('counter-current')) return initializeCounter(wallet);
+  if ($('generate')) {
+    showWallet(wallet);
+    $('generate').disabled = false;
+    $('generate').onclick = event => perform(event, async () => showWallet(await api('wallet', {})));
+  }
+  if ($('account-form')) {
+    $('account').value = new URLSearchParams(location.search).get('address') ?? wallet?.address ?? '';
+    $('account-form').onsubmit = event => perform(event, async () => {
+      $('account-summary').hidden = true;
+      if ($('utxo-list')) $('utxo-list').hidden = true;
+      showAccount(await lookup($('account').value.trim()), wallet);
+    });
+  }
+  if (!$('transfer-form')) return;
+  $('sender').textContent = wallet ? `From ${wallet.address}` : 'Generate a wallet on the Wallet page first.';
+  $('sender').classList.add('hashes');
+  $('preview').disabled = !wallet;
+  const input = new URLSearchParams(location.search).get('input');
+  if (input) {
+    $('selected-input').hidden = false;
+    $('selected-input').textContent = `Selected input: ${input}`;
+  }
+  showDraft(wallet?.draft);
+  if (wallet?.lastTransfer) $('txid').value = wallet.lastTransfer.txid;
+  $('transfer-form').onsubmit = event => perform(event, async () => {
+    showDraft(null);
+    showDraft(await api('preview', { destination: $('destination').value.trim(), amount: $('amount').value.trim(), input }));
+  });
+  $('transfer-form').oninput = () => showDraft(null);
+  $('sign').onclick = event => perform(event, async () => {
+    showDraft(await api('sign', { id: draft.id }));
+    status.textContent = 'Signed. Review the payment before broadcasting.';
+  });
+  $('submit').onclick = event => perform(event, async () => {
+    const result = await api('submit', { id: draft.id });
+    showDraft(null);
+    $('txid').value = result.txid;
+    status.textContent = 'Submitted to the Devnet node. Check acceptance after mining.';
+  });
+  $('acceptance-form').onsubmit = event => perform(event, async () => {
+    $('acceptance').textContent = '';
+    const result = await api('acceptance?' + new URLSearchParams({ txid: $('txid').value.trim() }));
+    $('acceptance').textContent = acceptanceText(result);
+  });
+}
+
+perform(null, initialize);

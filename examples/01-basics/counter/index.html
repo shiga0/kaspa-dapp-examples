@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counter · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/node-connection">Node Connection</a> <a href="/wallet">Wallet</a> <a href="/balance">Balance</a> <a href="/utxo-management">UTXO Management</a> <a href="/transfer">Transfer</a> <a href="/faucet">Faucet</a> <a href="/counter">Counter</a></nav>
+    <h1>Counter</h1>
+    <p>Each accepted update consumes one Counter UTXO, increments the count by one, and creates one successor with the same Covenant ID. The update fee comes from the locked value.</p>
+    <details open>
+      <summary>Silverscript source</summary>
+      <pre id="counter-source"></pre>
+      <button id="counter-compile" type="button">Compile</button>
+      <p id="counter-artifact" class="hashes"></p>
+    </details>
+    <h2>Current state</h2>
+    <p id="counter-status-source"></p>
+    <dl id="counter-current" hidden>
+      <div><dt>Count</dt><dd id="counter-value"></dd></div>
+      <div><dt>Locked value</dt><dd id="counter-amount"></dd></div>
+      <div class="hashes"><dt>Outpoint</dt><dd id="counter-outpoint"></dd></div>
+      <div class="hashes"><dt>Covenant ID</dt><dd id="counter-id"></dd></div>
+      <div class="hashes"><dt>Script address</dt><dd id="counter-address"></dd></div>
+    </dl>
+    <div id="counter-actions">
+      <button id="counter-create" type="button" disabled>Create Counter · lock 1 KAS</button>
+      <button id="counter-add" type="button" disabled>Add 1</button>
+      <button id="counter-check" type="button" disabled>Test invalid +2 locally</button>
+      <button id="counter-refresh" type="button">Refresh state and acceptance</button>
+    </div>
+    <p id="status" role="status"></p>
+    <section id="counter-history-section" hidden>
+      <h2>Transaction history</h2>
+      <div id="counter-history"></div>
+    </section>
+  </main>
+</body>
+</html>

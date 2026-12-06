@@ -1,0 +1,15 @@
+# Roadmap
+
+| フェーズ | 対象 |
+|---|---|
+| 0 | 既存ノードへの読み取り専用接続、Docker Compose、基本ドキュメント |
+| 1 | Wallet、Balance、UTXO Management、Transfer、ローカル Faucet。Devnet 実送金と承認を [検証済み](docs/phase-1-verification.md) |
+| 2 | Silverscript のコンパイルと Counter の Devnet 状態遷移を [検証済み](docs/phase-2-counter-verification.md)。Timelock、Multisig は今後の対象 |
+| 3 | Payment、Voting、Vault、Escrow、Crowdfunding |
+| 4 | Token、NFT、Marketplace、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
+
+学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。
+
+- L1 UTXO を使う Wallet、送金、支払いから進めます。Counter や Vault では後続 UTXO の制約を検証します。
+- 資産、投票、DEX は状態更新、認証、競合処理、インデックスの要件を個別に調べます。Argent は Silverscript を生成する実験的な選択肢です。[公式 Argent ガイド](https://github.com/kaspanet/docs/blob/main/content/docs/toccata/argent.mdx)
+- ZK、L2、vProgs、耐量子署名、ゲームの乱数・オラクルは個別に前提を調べます。対応ネットワークや実用性を確認したものからサンプル化します。[vProgs リポジトリ](https://github.com/kaspanet/vprogs)
