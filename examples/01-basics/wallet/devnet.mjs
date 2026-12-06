@@ -1,3 +1,4 @@
+import { createToken } from '../03-assets/token/scripts/token.mjs';
 import { createCrowdfunding } from '../02-payments/crowdfunding/scripts/crowdfunding.mjs';
 import { createEscrow } from '../02-payments/escrow/scripts/escrow.mjs';
 import { createVault } from '../06-security/vault/scripts/vault.mjs';
@@ -151,6 +152,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.vault?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.escrow?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.crowdfunding?.roles ?? {})) role.key.free();
+        for (const role of Object.values(wallet.token?.roles ?? {})) role.key.free();
         sessions.delete(id);
       }
     }
@@ -335,6 +337,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runMultisig = createMultisig({ ...covenantDependencies, preview, updateDraft, discardDraft,
     makeWallet, address, parseAmount });
 
+  const runToken = createToken({ ...covenantDependencies, makeWallet, getFaucet });
   const runCrowdfunding = createCrowdfunding({ ...covenantDependencies, makeWallet, getFaucet });
   const runEscrow = createEscrow({ ...covenantDependencies, makeWallet, getFaucet });
   const runVault = createVault({ ...covenantDependencies, makeWallet, getFaucet });
@@ -360,11 +363,13 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
 
-      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding)\/([a-z]+)$/.exec(path);
+      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|token)\/([a-z]+)$/.exec(path);
       if (securityRoute) {
         const [, sample, action] = securityRoute;
         const timelock = sample === 'timelock';
-        const actions = sample === 'crowdfunding'
+        const actions = sample === 'token'
+          ? ['status', 'generate', 'compile', 'deploy', 'mint', 'transfer', 'split', 'merge', 'testowner', 'testmint', 'testid', 'sweep']
+          : sample === 'crowdfunding'
           ? ['status', 'generate', 'compile', 'create', 'contribute', 'claim', 'refund', 'cancel', 'testclaim', 'testrefund', 'sweep']
           : timelock ? ['status', 'compile', 'create', 'test', 'unlock']
           : sample === 'escrow' ? ['status', 'generate', 'compile', 'create', 'deposit', 'propose', 'sign', 'submit', 'test', 'sweep']
@@ -382,7 +387,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           locked = wallet;
           body = await readBody(request);
         }
-        const run = sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
+        const run = sample === 'token' ? runToken : sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
         return send(200, await withNode((rpc, info, signal) => run({ action, rpc, info, signal, wallet, body })));
       }
 

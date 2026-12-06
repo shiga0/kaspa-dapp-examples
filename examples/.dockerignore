@@ -73,3 +73,12 @@
 !02-payments/crowdfunding/scripts/
 !02-payments/crowdfunding/scripts/crowdfunding.mjs
 !02-payments/crowdfunding/scripts/compile.py
+
+!03-assets/
+!03-assets/token/
+!03-assets/token/index.html
+!03-assets/token/contracts/
+!03-assets/token/contracts/fixed-supply.sil
+!03-assets/token/scripts/
+!03-assets/token/scripts/token.mjs
+!03-assets/token/scripts/compile.py

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Token · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+    <h1>Kaspa Example Token</h1>
+    <p>Local Devnet · KET · 0 decimals · 1,000 KET fixed supply. Name and symbol are display metadata.</p>
+    <p>Each token output carries 1 KAS. Splits add KAS from the payer. Merges return excess KAS to the payer. Temporary participant keys expire with this session.</p>
+    <p id="ket-wallet"></p>
+    <div class="sample-actions">
+      <button id="ket-generate" disabled>Generate Participants</button>
+      <button id="ket-compile" disabled>Compile</button>
+      <button id="ket-deploy" disabled>Deploy Token</button>
+      <button id="ket-mint" disabled>Initial Mint</button>
+      <button id="ket-refresh">Refresh</button>
+    </div>
+    <p id="ket-id" class="hashes"></p>
+    <ul id="ket-roles"></ul>
+    <h2>Token outputs</h2>
+    <label for="ket-primary">Token input</label>
+    <select id="ket-primary"></select>
+    <label for="ket-secondary">Second input for merge</label>
+    <select id="ket-secondary"></select>
+    <label for="ket-recipient">Recipient</label>
+    <select id="ket-recipient"><option value="issuer">Issuer</option><option value="alice">Alice</option><option value="bob">Bob</option></select>
+    <label for="ket-quantity">Quantity (KET)</label>
+    <input id="ket-quantity" inputmode="numeric" value="1000">
+    <div class="sample-actions">
+      <button id="ket-transfer" disabled>Transfer Token</button>
+      <button id="ket-split" disabled>Split Token</button>
+      <button id="ket-merge" disabled>Merge Token</button>
+      <button id="ket-sweep" disabled>Return Selected Wallet KAS</button>
+    </div>
+    <pre id="ket-utxos"></pre>
+    <details><summary>Silverscript source and bytecode</summary><pre id="ket-source"></pre><pre id="ket-code"></pre></details>
+    <h2>Transaction history</h2>
+    <pre id="ket-history"></pre>
+    <h2>Verification</h2>
+    <button id="ket-testowner" disabled>Test Unauthorized Transfer</button>
+    <button id="ket-testmint" disabled>Test Invalid Mint</button>
+    <button id="ket-testid" disabled>Test Changed Covenant ID</button>
+    <pre id="ket-tests"></pre>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

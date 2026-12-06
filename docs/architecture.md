@@ -75,3 +75,7 @@ Timelock は既存 Wallet と Faucet を利用し、送金の出力検証、署�
 ## Payments / Basic Crowdfunding
 
 既存 Wallet を Creator に使い、同じセッションで参加者3人の独立鍵を管理します。Python SDK が、公開鍵、目標、期限、各参加額から Silverscript をコンパイルします。WASM SDK が取引 v1 の genesis、状態継続、署名、送信を扱います。1 KAS の状態預託と拠出を一つの状態 UTXO にまとめ、別入力が手数料を負担します。REST と wRPC の承認、新しい outpoint と Covenant ID を照合します。Script は返金開始の絶対 DAA 下限を、アプリは拠出受付の上限を適用します。 [Crowdfunding README](../examples/02-payments/crowdfunding/README.md)
+
+## Assets / Native Fixed Supply Token
+
+KIP-20 genesis の Covenant ID が1,000 KETの系譜を識別します。Python SDK 2.1.0 が数量と公開鍵を含む Silverscript と ABI を生成します。WASM SDK は各所有者の SIGHASH ALL と別の KAS 入力を使って取引 v1 を組み立てます。Covenant の leader が最大2入力・2出力の数量保存を検査し、delegate は自分の入力の署名を検査します。REST と wRPC は承認確認、wRPC は既知のトークン出力の Script、ID、KAS額、未使用状態の照合に使います。 [Token README](../examples/03-assets/token/README.md)

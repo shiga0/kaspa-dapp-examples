@@ -10,8 +10,9 @@
 | 5 | Multisig Level 1。2-of-3 の全3ペアと UTXO の支出を [Devnet で検証済み](docs/phase-5-multisig-verification.md) |
 | 6 | Basic Vault。相対 DAA による正常出金と Cold 回収を [Devnet で検証済み](docs/phase-6-vault-verification.md) |
 | 7 | Basic Escrow。4つの決済経路と [Devnet 検証記録](docs/phase-7-escrow-verification.md) |
-| 8 | Basic Crowdfunding。単一状態 UTXO の試作と [期限上限の制約](docs/phase-8-crowdfunding-verification.md) |
-| 将来 | Token、NFT、Marketplace、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
+| 8 | Basic Crowdfunding。受取・個別返金を Devnet で検証済み。契約での拠出期限上限は [未達](docs/phase-8-crowdfunding-verification.md) |
+| 9 | Native Fixed Supply Token。 [検証記録](docs/phase-9-token-verification.md) |
+| 将来 | Mintable Token、NFT、Marketplace、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
 
 学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。
 

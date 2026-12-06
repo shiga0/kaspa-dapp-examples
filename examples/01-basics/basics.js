@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('ket-deploy')) return initializeToken(wallet);
   if ($('crowd-create')) return initializeCrowdfunding(wallet);
   if ($('escrow-create')) return initializeEscrow(wallet);
   if ($('vault-create')) return initializeVault(wallet);
@@ -891,6 +892,78 @@ async function initializeCrowdfunding(wallet) {
     if (value) element('amount').value = value;
     render();
   };
+  element('refresh').onclick = event => perform(event, refresh);
+  await refresh();
+}
+
+async function initializeToken(wallet) {
+  let data;
+  const element = name => $('ket-' + name);
+  const enable = (name, allowed) => {
+    element(name).dataset.available = String(Boolean(allowed));
+    element(name).disabled = !allowed;
+  };
+  function controls() {
+    const primary = element('primary').value;
+    const secondary = element('secondary').value;
+    const pending = data.history.length && data.history.at(-1).confirmation?.state !== 'accepted';
+    enable('generate', wallet && !data.roles);
+    enable('compile', data.roles);
+    enable('deploy', data.roles && !data.history.length);
+    enable('mint', data.deployed && !data.history.length);
+    for (const name of ['transfer', 'split', 'testowner', 'testmint', 'testid']) enable(name, primary && !pending);
+    enable('merge', primary && secondary && primary !== secondary && !pending);
+    enable('sweep', data.roles);
+  }
+  function selector(name, hint) {
+    const select = element(name);
+    const previous = select.value;
+    select.replaceChildren(new Option(hint, ''), ...data.utxos.map(row =>
+      new Option(`${row.role} · ${row.quantity} KET · ${row.outpoint}`, row.outpoint)));
+    if (data.utxos.some(row => row.outpoint === previous)) select.value = previous;
+  }
+  async function refresh() {
+    data = await api('token/status');
+    element('wallet').textContent = wallet ? `Wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
+    element('id').textContent = data.tokenId ? `Token ID (Covenant ID): ${data.tokenId} · Verified live supply in this session: ${data.total} KET`
+      : 'No token issuance recorded.';
+    element('source').textContent = data.source;
+    if (data.bytecode) element('code').textContent = data.bytecode;
+    element('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([name, role]) => {
+      const total = data.utxos.filter(item => item.role === name).reduce((sum, item) => sum + item.quantity, 0);
+      const item = document.createElement('li');
+      item.className = 'hashes';
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: role.address });
+      link.textContent = 'Fund ' + name;
+      item.append(`${name} · ${total} KET · ${kas(role.kas)} unlocked · ${role.address} · `, link);
+      return item;
+    }));
+    selector('primary', 'Choose token input');
+    selector('secondary', 'Choose second token input');
+    element('utxos').textContent = data.utxos.map(row =>
+      `${row.role} · ${row.quantity} KET · ${kas(row.kas)} held\n${row.outpoint}`).join('\n\n');
+    element('history').textContent = [...data.history, ...data.sweeps].toReversed().map(row => [
+      `${row.action ?? 'KAS returned'} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
+      row.txid, `Fee: ${kas(row.fee)} · Mass: ${row.mass}`,
+      ...(row.outputs ?? []).map(output => `${output.quantity} KET → ${output.role} · ${output.outpoint}`),
+    ].join('\n')).join('\n\n');
+    controls();
+  }
+  const actions = ['generate', 'compile', 'deploy', 'mint', 'transfer', 'split', 'merge', 'testowner', 'testmint', 'testid', 'sweep'];
+  for (const action of actions) {
+    element(action).onclick = event => perform(event, async () => {
+      const inputs = [element('primary').value];
+      if (action === 'merge') inputs.push(element('secondary').value);
+      const result = await api('token/' + action, { inputs, recipient: element('recipient').value,
+        quantity: element('quantity').value, role: element('recipient').value });
+      if (result.bytecode) element('code').textContent = result.bytecode;
+      if (result.reason) element('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+      await refresh();
+    });
+  }
+  element('primary').onchange = controls;
+  element('secondary').onchange = controls;
   element('refresh').onclick = event => perform(event, refresh);
   await refresh();
 }

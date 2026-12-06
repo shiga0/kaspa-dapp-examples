@@ -42,6 +42,7 @@ const assets = new Map([
   ['/voting', ['05-governance/voting/index.html', 'text/html']],
   ['/timelock', ['06-security/timelock/index.html', 'text/html']],
   ['/multisig', ['06-security/multisig/index.html', 'text/html']],
+  ['/token', ['03-assets/token/index.html', 'text/html']],
   ['/crowdfunding', ['02-payments/crowdfunding/index.html', 'text/html']],
   ['/escrow', ['02-payments/escrow/index.html', 'text/html']],
   ['/vault', ['06-security/vault/index.html', 'text/html']],
