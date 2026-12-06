@@ -33,6 +33,9 @@ COPY 06-security/timelock/scripts/timelock.mjs 06-security/timelock/scripts/silv
 COPY 06-security/multisig/index.html ./06-security/multisig/
 COPY 06-security/multisig/contracts/multisig.sil ./06-security/multisig/contracts/
 COPY 06-security/multisig/scripts/multisig.mjs 06-security/multisig/scripts/silverscript.py ./06-security/multisig/scripts/
+COPY 04-defi/atomic-swap/index.html ./04-defi/atomic-swap/
+COPY 04-defi/atomic-swap/contracts/token.sil ./04-defi/atomic-swap/contracts/
+COPY 04-defi/atomic-swap/scripts/swap.mjs 04-defi/atomic-swap/scripts/compile.py ./04-defi/atomic-swap/scripts/
 COPY 03-assets/shared/transactions.mjs ./03-assets/shared/
 COPY 03-assets/ticket/index.html 03-assets/ticket/metadata.json ./03-assets/ticket/
 COPY 03-assets/ticket/contracts/ticket.sil ./03-assets/ticket/contracts/

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Atomic Swap · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Native Atomic Swap</h1>
+  <p>Local Devnet · Issuer, Alice, Bob and Carol use temporary keys in this app. KEU is a fictional test asset.</p>
+  <p id="swap-wallet"></p>
+  <button id="swap-generate" disabled>Generate Participants</button>
+  <h2>Asset Balances and Funding</h2>
+  <ul id="swap-balances"></ul>
+  <label for="swap-symbol">Token</label>
+  <select id="swap-symbol"><option>KET</option><option>KEU</option></select>
+  <button id="swap-deploy" disabled>Deploy Token</button>
+  <button id="swap-distribute" disabled>Distribute Token</button>
+  <h2>Swap Panel</h2>
+  <label for="swap-mode">Exchange</label>
+  <select id="swap-mode"><option value="kas">100 KET for 50 KAS</option><option value="token">100 KET for 200 KEU</option></select>
+  <p id="swap-rate"></p>
+  <label for="swap-role">Taker or wallet to return KAS</label>
+  <select id="swap-role"><option value="bob">Bob</option><option value="carol">Carol</option><option value="alice">Alice</option><option value="issuer">Issuer</option></select>
+  <div class="sample-actions">
+    <button id="swap-plan" disabled>Create Swap</button>
+    <button id="swap-preview" disabled>Preview Swap</button>
+    <button id="swap-sigalice" disabled>Sign as Alice</button>
+    <button id="swap-signbob" disabled>Sign as Bob</button>
+    <button id="swap-execute" disabled>Execute Swap</button>
+    <button id="swap-verify">Verify Swap</button>
+    <button id="swap-refresh">Refresh</button>
+    <button id="swap-sweep" disabled>Return Selected Wallet KAS</button>
+  </div>
+  <h2>Transaction Inspector</h2>
+  <pre id="swap-draft"></pre>
+  <pre id="swap-utxos"></pre>
+  <pre id="swap-history"></pre>
+  <details><summary>Silverscript source</summary><pre id="swap-source"></pre></details>
+  <h2>Verification</h2>
+  <label for="swap-scenario">Invalid swap</label>
+  <select id="swap-scenario"><option value="inflation">Inflate token output</option><option value="wrongid">Change covenant ID</option><option value="missing">Missing owner approval</option><option value="changed">Remove signed KAS payment</option></select>
+  <button id="swap-test" disabled>Test Invalid Swap</button>
+  <pre id="swap-tests"></pre>
+  <p id="status" role="status"></p>
+</main></body>
+</html>

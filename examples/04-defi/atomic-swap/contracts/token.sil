@@ -1,0 +1,29 @@
+pragma silverscript ^0.1.0;
+
+contract SwapToken(int initial_quantity, pubkey initial_owner) {
+    int quantity = initial_quantity;
+    pubkey owner = initial_owner;
+
+    entry move(pubkey recipient, int amount, sig approval) {
+        int active = this.activeInputIndex;
+        byte[32] id = OpInputCovenantId(active);
+        require(OpCovInputCount(id) == 1);
+        require(quantity > 0 && quantity <= 1000);
+        require(amount > 0 && amount <= quantity);
+        require(tx.inputs[active].value == 100000000);
+        int destination = OpAuthOutputIdx(active, 0);
+        require(OpOutputCovenantId(destination) == id);
+        require(tx.outputs[destination].value == 100000000);
+        validateOutputState(destination, State { quantity: amount, owner: recipient });
+        if (amount == quantity) {
+            require(OpAuthOutputCount(active) == 1);
+        } else {
+            require(OpAuthOutputCount(active) == 2);
+            int change = OpAuthOutputIdx(active, 1);
+            require(OpOutputCovenantId(change) == id);
+            require(tx.outputs[change].value == 100000000);
+            validateOutputState(change, State { quantity: quantity - amount, owner: owner });
+        }
+        require(checkSig(approval, owner));
+    }
+}

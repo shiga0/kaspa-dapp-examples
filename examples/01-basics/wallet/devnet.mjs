@@ -1,3 +1,4 @@
+import { createSwap } from '../04-defi/atomic-swap/scripts/swap.mjs';
 import { createTicket } from '../03-assets/ticket/scripts/ticket.mjs';
 import { createMarketplace } from '../03-assets/marketplace/scripts/marketplace.mjs';
 import { createNft } from '../03-assets/nft/scripts/nft.mjs';
@@ -159,6 +160,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.nft?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.marketplace?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.ticket?.roles ?? {})) role.key.free();
+        for (const role of Object.values(wallet.atomicSwap?.roles ?? {})) role.key.free();
         sessions.delete(id);
       }
     }
@@ -343,6 +345,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runMultisig = createMultisig({ ...covenantDependencies, preview, updateDraft, discardDraft,
     makeWallet, address, parseAmount });
 
+  const runSwap = createSwap({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runTicket = createTicket({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runMarketplace = createMarketplace({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runNft = createNft({ ...covenantDependencies, makeWallet, getFaucet });
@@ -372,11 +375,13 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
 
-      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|token|nft|marketplace|ticket)\/([a-z]+)$/.exec(path);
+      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|token|nft|marketplace|ticket|swap)\/([a-z]+)$/.exec(path);
       if (securityRoute) {
         const [, sample, action] = securityRoute;
         const timelock = sample === 'timelock';
-        const actions = sample === 'ticket'
+        const actions = sample === 'swap'
+          ? ['status', 'verify', 'generate', 'deploy', 'distribute', 'plan', 'signalice', 'signbob', 'execute', 'test', 'race', 'sweep']
+          : sample === 'ticket'
           ? ['status', 'verify', 'generate', 'create', 'compile', 'issue', 'transfer', 'signowner', 'signvalidator', 'redeem', 'test', 'race', 'sweep']
           : sample === 'marketplace'
           ? ['status', 'generate', 'compile', 'mint', 'transfer', 'list', 'buy', 'cancel', 'race', 'verify', 'testbuy', 'testcancel', 'sweep']
@@ -403,7 +408,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           locked = wallet;
           body = await readBody(request);
         }
-        const run = sample === 'ticket' ? runTicket : sample === 'marketplace' ? runMarketplace : sample === 'nft' ? runNft : sample === 'token' ? runToken : sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
+        const run = sample === 'swap' ? runSwap : sample === 'ticket' ? runTicket : sample === 'marketplace' ? runMarketplace : sample === 'nft' ? runNft : sample === 'token' ? runToken : sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
         return send(200, await withNode((rpc, info, signal) => run({ action, rpc, info, signal, wallet, body })));
       }
 

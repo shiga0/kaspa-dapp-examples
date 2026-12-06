@@ -45,12 +45,12 @@ export function createAssetTransactions({ sdk, RequestError, withUtxos, label })
     }
   }
 
-  function output(destination, value, covenantId) {
+  function output(destination, value, covenantId, authorizingInput = 0) {
     const script = typeof destination === 'string' ? sdk.payToAddressScript(destination)
       : new sdk.ScriptPublicKey(destination.version, destination.script);
     try {
       return new sdk.TransactionOutput(value, script, covenantId
-        ? new sdk.CovenantBinding(0, new sdk.Hash(covenantId)) : undefined);
+        ? new sdk.CovenantBinding(authorizingInput, new sdk.Hash(covenantId)) : undefined);
     } finally {
       script.free();
     }

@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('swap-plan')) return initializeSwap(wallet);
   if ($('ticket-issue')) return initializeTicket(wallet);
   if ($('market-mint')) return initializeMarketplace(wallet);
   if ($('nft-mint')) return initializeNft(wallet);
@@ -1231,6 +1232,79 @@ async function initializeTicket(wallet) {
     });
   }
   el('asset').onchange = render;
+  el('verify').onclick = event => perform(event, () => refresh(true));
+  el('refresh').onclick = event => perform(event, () => refresh());
+  await refresh();
+}
+
+async function initializeSwap(wallet) {
+  const el = id => $('swap-' + id);
+  let data;
+  const enable = (id, allowed) => {
+    el(id).dataset.available = String(Boolean(allowed));
+    el(id).disabled = !allowed;
+  };
+  function describe(row) {
+    return [
+      row.txid, `Inputs: ${[...row.spent, row.feeInput].join(', ')}`,
+      ...row.outputs.map(out => `Output: ${out.quantity} ${out.symbol} → ${out.role} · ${out.outpoint}\nCovenant: ${out.covenantId}`),
+      row.payment && `Payment: ${kas(row.paymentAmount)} → ${row.payment}`,
+      row.payment && `Buyer pays: ${kas(BigInt(row.paymentAmount) + BigInt(row.fee))}`,
+      `Fee: ${kas(row.fee)} · Change: ${kas(row.change)} · Mass: ${row.mass}`,
+    ].filter(Boolean).join('\n');
+  }
+  function render() {
+    const pending = data.history.at(-1)?.confirmation?.state;
+    const ready = data.roles && (!data.history.length || pending === 'accepted');
+    const draft = data.draft;
+    const mode = el('mode').value;
+    el('rate').textContent = mode === 'kas' ? 'Alice → taker: 100 KET · Taker → Alice: 50 KAS · Rate: 0.5 KAS per KET'
+      : 'Alice → Bob: 100 KET · Bob → Alice: 200 KEU · Rate: 2 KEU per KET';
+    enable('generate', wallet && !data.roles);
+    for (const id of ['deploy', 'distribute', 'plan', 'test']) enable(id, ready);
+    enable('preview', draft);
+    enable('sigalice', draft && !draft.alice);
+    enable('signbob', draft && !draft.takerSigned);
+    el('signbob').textContent = draft?.taker === 'carol' ? 'Sign as Carol' : 'Sign as Bob';
+    enable('execute', draft?.alice && draft.takerSigned);
+    enable('sweep', data.roles);
+    el('draft').textContent = draft
+      ? `${describe(draft.record)}\nAlice: ${draft.alice ? 'signed' : 'waiting'} · ${draft.taker}: ${draft.takerSigned ? 'signed' : 'waiting'}`
+      : '';
+  }
+  async function refresh(verify = false) {
+    data = await api('swap/' + (verify ? 'verify' : 'status'));
+    el('wallet').textContent = wallet ? `Wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
+    el('balances').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, item]) => {
+      const li = document.createElement('li');
+      const balances = ['KET', 'KEU'].map(symbol => `${data.live.filter(row => row.role === role && row.symbol === symbol)
+        .reduce((sum, row) => sum + row.quantity, 0)} ${symbol}`);
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: item.address });
+      link.textContent = 'Fund ' + role;
+      li.append(`${role} · ${kas(item.kas)} · ${balances.join(' · ')} · `, link);
+      return li;
+    }));
+    el('utxos').textContent = ['KET', 'KEU'].map(symbol => {
+      const rows = data.live.filter(row => row.symbol === symbol);
+      return `${symbol} verified live supply: ${rows.reduce((sum, row) => sum + row.quantity, 0)}\n` +
+        rows.map(row => `${row.quantity} · ${row.role} · ${row.outpoint} · ${row.covenantId}`).join('\n');
+    }).join('\n\n');
+    el('history').textContent = data.history.toReversed().map(row =>
+      `${row.action} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}\n${describe(row)}`).join('\n\n');
+    el('source').textContent = data.source;
+    render();
+  }
+  for (const id of ['generate', 'deploy', 'distribute', 'plan', 'sigalice', 'signbob', 'execute', 'test', 'sweep']) {
+    el(id).onclick = event => perform(event, async () => {
+      const result = await api('swap/' + id, { symbol: el('symbol').value, mode: el('mode').value,
+        role: el('role').value, taker: el('role').value, txid: data.draft?.record.txid, scenario: el('scenario').value });
+      if (result.reason) el('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+      await refresh();
+    });
+  }
+  el('mode').onchange = render;
+  el('preview').onclick = () => el('draft').scrollIntoView();
   el('verify').onclick = event => perform(event, () => refresh(true));
   el('refresh').onclick = event => perform(event, () => refresh());
   await refresh();

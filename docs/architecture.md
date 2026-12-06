@@ -91,3 +91,7 @@ NFT と共通の公開メタデータ、SHA-256、Python SDK、WASM 取引・署
 ## Assets / Native Ticket
 
 KIP-20 の genesis ID を Ticket ID とします。Ticket contract は所有者、Validator、Event ID、metadata hash、Used フラグを持ち、利用には所有者と Validator の署名を要求します。Used の状態 UTXO は終端です。入力・出力と KAS の照合は既存の asset SDK ヘルパー、競合試験は Marketplace と同様に独立 wRPC 接続を利用します。検証ランナーは読み取りだけを期限付きで再試行し、公開の操作記録を保存して、アプリと Chrome から独立して再開できます。 [Ticket README](../examples/03-assets/ticket/README.md)
+
+## DeFi / Native Atomic Swap
+
+WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID のプレビューに SIGHASH ALL で署名します。新しい Token テンプレートは KIP-20 ID ごとの単一 Token 入力、数量、所有権、後継出力と担保を検査します。別々の ID が同じ取引で決済できます。Phase 11 の公開ジャーナルと照合用ポーリング、Marketplace の独立 wRPC 接続での競合試験を再利用します。 [Native Atomic Swap README](../examples/04-defi/atomic-swap/README.md)

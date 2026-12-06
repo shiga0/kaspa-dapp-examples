@@ -112,3 +112,12 @@
 !03-assets/ticket/scripts/
 !03-assets/ticket/scripts/ticket.mjs
 !03-assets/ticket/scripts/compile.py
+
+!04-defi/
+!04-defi/atomic-swap/
+!04-defi/atomic-swap/index.html
+!04-defi/atomic-swap/contracts/
+!04-defi/atomic-swap/contracts/token.sil
+!04-defi/atomic-swap/scripts/
+!04-defi/atomic-swap/scripts/swap.mjs
+!04-defi/atomic-swap/scripts/compile.py

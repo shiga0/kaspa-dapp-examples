@@ -24,6 +24,7 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Assets · Native NFT](examples/03-assets/nft/USAGE.md)
 - [Assets · Native Ticket](examples/03-assets/ticket/USAGE.md)
 - [Assets · NFT Marketplace](examples/03-assets/marketplace/USAGE.md)
+- [DeFi · Native Atomic Swap](examples/04-defi/atomic-swap/USAGE.md)
 - [Payments · Escrow](examples/02-payments/escrow/USAGE.md)
 - [Security · Timelock](examples/06-security/timelock/USAGE.md)
 - [Security · Multisig](examples/06-security/multisig/README.md)

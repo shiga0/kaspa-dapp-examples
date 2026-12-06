@@ -42,6 +42,7 @@ const assets = new Map([
   ['/voting', ['05-governance/voting/index.html', 'text/html']],
   ['/timelock', ['06-security/timelock/index.html', 'text/html']],
   ['/multisig', ['06-security/multisig/index.html', 'text/html']],
+  ['/atomic-swap', ['04-defi/atomic-swap/index.html', 'text/html']],
   ['/ticket', ['03-assets/ticket/index.html', 'text/html']],
   ['/ticket/metadata.json', ['03-assets/ticket/metadata.json', 'application/json']],
   ['/marketplace', ['03-assets/marketplace/index.html', 'text/html']],
