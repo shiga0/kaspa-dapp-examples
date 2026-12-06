@@ -42,6 +42,7 @@ const assets = new Map([
   ['/voting', ['05-governance/voting/index.html', 'text/html']],
   ['/timelock', ['06-security/timelock/index.html', 'text/html']],
   ['/multisig', ['06-security/multisig/index.html', 'text/html']],
+  ['/marketplace', ['03-assets/marketplace/index.html', 'text/html']],
   ['/nft', ['03-assets/nft/index.html', 'text/html']],
   ['/nft/crystal.png', ['03-assets/nft/assets/crystal.png', 'image/png']],
   ['/nft/metadata.json', ['03-assets/nft/assets/metadata.json', 'application/json']],

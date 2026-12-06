@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFT Marketplace · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/nft">Native NFT</a></nav>
+    <h1>NFT Marketplace</h1>
+    <p>Local Devnet. The app holds four temporary demo keys. Fixed-price sales use Marketplace-enabled NFTs issued here.</p>
+    <p id="market-wallet"></p>
+    <ul id="market-roles"></ul>
+    <div class="sample-actions">
+      <button id="market-generate" disabled>Generate Participants</button>
+      <button id="market-compile" disabled>Compile</button>
+      <button id="market-mint" disabled>Mint NFT</button>
+      <button id="market-refresh">Refresh</button>
+    </div>
+    <h2>Explore</h2>
+    <img src="/nft/crystal.png" width="180" height="180" alt="Teal crystal above basalt">
+    <p id="market-explore"></p>
+    <h2>My Assets</h2>
+    <label for="market-asset">NFT or listing</label>
+    <select id="market-asset"></select>
+    <label for="market-role">Recipient, buyer, or wallet for KAS return</label>
+    <select id="market-role"><option value="seller">Seller</option><option value="buyer">Buyer</option><option value="buyer2">Buyer2</option><option value="issuer">Issuer</option></select>
+    <label for="market-price">Listing price (KAS)</label>
+    <input id="market-price" inputmode="decimal" value="100">
+    <div class="sample-actions">
+      <button id="market-transfer" disabled>Transfer NFT</button>
+      <button id="market-list" disabled>Create Listing</button>
+      <button id="market-buy" disabled>Buy NFT</button>
+      <button id="market-cancel" disabled>Cancel Listing</button>
+      <button id="market-verify" disabled>Verify Listing</button>
+      <button id="market-sweep" disabled>Return Selected Wallet KAS</button>
+    </div>
+    <h2>Transaction Inspector</h2>
+    <pre id="market-state"></pre>
+    <pre id="market-history"></pre>
+    <details><summary>Silverscript source and bytecode</summary><pre id="market-source"></pre><pre id="market-code"></pre></details>
+    <h2>Verification</h2>
+    <label for="market-scenario">Invalid purchase case</label>
+    <select id="market-scenario"><option value="underpay">Underpay</option><option value="omit">Omit seller payment</option><option value="redirect">Redirect payment</option><option value="duplicate">Duplicate NFT</option><option value="metadata">Change metadata</option><option value="collateral">Reduce collateral</option><option value="no-nft">Omit NFT</option><option value="wrong-id">Change Covenant ID</option></select>
+    <button id="market-testbuy" disabled>Test Invalid Purchase</button>
+    <button id="market-testcancel" disabled>Test Unauthorized Cancellation</button>
+    <pre id="market-tests"></pre>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

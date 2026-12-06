@@ -83,3 +83,7 @@ KIP-20 genesis の Covenant ID が1,000 KETの系譜を識別します。Python 
 ## Assets / Native NFT
 
 Token と NFT は SDK の取引・Covenant genesis・UTXO 照合処理を共有します。NFT の Python SDK コンパイル入力は所有者公開鍵と Metadata Hash です。Covenant ID を Asset ID とし、署名付き 1:1 遷移で所有者だけを変更します。各出力の1 KASを保存し、別の通常 KAS 入力で手数料を払います。JSON と画像は既存 HTTP サーバーの静的アセットです。ブラウザがそのバイト列をハッシュして、Covenant の状態にコミットされた SHA-256 と比較します。 [NFT README](../examples/03-assets/nft/README.md)
+
+## Assets / Native NFT Marketplace
+
+NFT と共通の公開メタデータ、SHA-256、Python SDK、WASM 取引・署名ヘルパーを使います。Marketplace 専用の NFT state は所有者・metadata hash・販売価格を持ちます。出品は NFT の 1:1 遷移で、購入は同じ取引に Buyer NFT と固定額の Seller 支払いを要求します。取消は Seller の署名を要求します。Phase 10 契約は同一テンプレート継承を強制するため、専用テンプレートで新規発行します。 [Marketplace README](../examples/03-assets/marketplace/README.md)

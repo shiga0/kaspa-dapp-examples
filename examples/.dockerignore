@@ -95,3 +95,11 @@
 !03-assets/nft/assets/
 !03-assets/nft/assets/metadata.json
 !03-assets/nft/assets/crystal.png
+
+!03-assets/marketplace/
+!03-assets/marketplace/index.html
+!03-assets/marketplace/contracts/
+!03-assets/marketplace/contracts/listing.sil
+!03-assets/marketplace/scripts/
+!03-assets/marketplace/scripts/marketplace.mjs
+!03-assets/marketplace/scripts/compile.py

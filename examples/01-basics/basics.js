@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('market-mint')) return initializeMarketplace(wallet);
   if ($('nft-mint')) return initializeNft(wallet);
   if ($('ket-deploy')) return initializeToken(wallet);
   if ($('crowd-create')) return initializeCrowdfunding(wallet);
@@ -1057,5 +1058,96 @@ async function initializeNft(wallet) {
   element('asset').onchange = renderAsset;
   element('verify').onclick = event => perform(event, () => refresh(true));
   element('refresh').onclick = event => perform(event, () => refresh());
+  await refresh();
+}
+
+async function initializeMarketplace(wallet) {
+  const el = id => $('market-' + id);
+  let data;
+  let metadataVerified;
+  const current = () => data.assets.find(asset => asset.id === el('asset').value);
+  function enable(id, value) {
+    el(id).disabled = !value;
+    el(id).dataset.available = String(Boolean(value));
+  }
+  function render() {
+    const asset = current();
+    const row = asset?.history.at(-1);
+    const listed = asset?.live && row.price !== '0';
+    const buyer = ['buyer', 'buyer2'].includes(el('role').value);
+    for (const id of ['buy', 'testbuy']) enable(id, listed && buyer);
+    for (const id of ['cancel', 'testcancel']) enable(id, listed);
+    for (const id of ['transfer', 'list']) enable(id, asset?.live && !listed);
+    enable('verify', asset?.live);
+    el('state').textContent = row ? [
+      `Asset / Covenant ID: ${asset.id}`,
+      `Status: ${asset.live ? row.stage : 'Awaiting live output'}`,
+      `Owner / seller: ${row.role} · ${data.roles[row.role].address}`,
+      `Current NFT UTXO: ${row.outpoint}`,
+      `Listing ID / UTXO: ${listed ? row.outpoint : row.listing ?? '—'}`,
+      `Price: ${kas(row.price)} · NFT collateral: ${kas(row.kas)}`,
+      `Metadata hash: ${row.metadataHash}`,
+      asset.verified && metadataVerified ? 'Listing state and metadata verified' : '',
+    ].filter(Boolean).join('\n') : 'No Marketplace NFT in this session.';
+  }
+  async function refresh(verify = false) {
+    data = await api('marketplace/' + (verify ? 'verify' : 'status'));
+    if (verify) {
+      const response = await fetch('/nft/metadata.json');
+      if (!response.ok) throw new Error('Metadata unavailable.');
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.arrayBuffer()));
+      metadataVerified = [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('') === data.metadataHash;
+    }
+    const listings = data.assets.filter(asset => asset.live && asset.history.at(-1).price !== '0');
+    el('explore').textContent = listings.length ? listings.map(asset => {
+      const row = asset.history.at(-1);
+      return `${JSON.parse(data.metadata).name} · ${row.role} · ${kas(row.price)} · ${asset.id}`;
+    }).join('\n') : 'No accepted listings in this session.';
+    el('wallet').textContent = wallet ? `Wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
+    el('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, item]) => {
+      const li = document.createElement('li');
+      li.className = 'hashes';
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: item.address });
+      link.textContent = 'Fund ' + role;
+      li.append(role + ' · ' + item.address + ' · ', link);
+      return li;
+    }));
+    const selection = el('asset').value;
+    el('asset').replaceChildren(...data.assets.map(asset => {
+      const row = asset.history.at(-1);
+      return new Option(`${row.stage} · ${row.role} · ${asset.id}`, asset.id);
+    }));
+    if (data.assets.some(asset => asset.id === selection)) el('asset').value = selection;
+    el('source').textContent = data.source;
+    el('history').textContent = [...data.assets.flatMap(asset => asset.history), ...data.sweeps].toReversed()
+      .map(row => [
+        `${row.stage ?? 'KAS return'} · ${row.role} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
+        `TXID: ${row.txid}`,
+        `Inputs: ${row.spent ?? '—'} ${row.feeInput ?? ''}`,
+        `Output: ${row.outpoint} · ${kas(row.amount)}`,
+        row.paid && `Seller output: ${row.txid}:1 · ${kas(row.paid)} → ${row.seller} · Buyer paid ${kas(BigInt(row.paid) + BigInt(row.fee))}`,
+        `Change: ${kas(row.change)} · Fee: ${kas(row.fee)} · Mass: ${row.mass}`,
+      ].filter(Boolean).join('\n')).join('\n\n');
+    enable('generate', wallet && !data.roles);
+    enable('compile', data.roles);
+    enable('mint', data.roles && data.assets.length < 3);
+    enable('sweep', data.roles);
+    render();
+  }
+  for (const action of ['generate', 'compile', 'mint', 'transfer', 'list', 'buy', 'cancel', 'testbuy', 'testcancel', 'sweep']) {
+    el(action).onclick = event => perform(event, async () => {
+      const asset = current();
+      const result = await api('marketplace/' + action, { asset: asset?.id, outpoint: asset?.history.at(-1)?.outpoint,
+        role: el('role').value, price: el('price').value, scenario: el('scenario').value });
+      if (result.bytecode) el('code').textContent = result.bytecode;
+      if (result.reason) el('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+      await refresh();
+    });
+  }
+  el('asset').onchange = render;
+  el('role').onchange = render;
+  el('verify').onclick = event => perform(event, () => refresh(true));
+  el('refresh').onclick = event => perform(event, () => refresh());
   await refresh();
 }

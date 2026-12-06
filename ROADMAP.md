@@ -13,7 +13,8 @@
 | 8 | Basic Crowdfunding。受取・個別返金を Devnet で検証済み。契約での拠出期限上限は [未達](docs/phase-8-crowdfunding-verification.md) |
 | 9 | Native Fixed Supply Token。 [検証記録](docs/phase-9-token-verification.md) |
 | 10 | Native NFT。単一資産の発行・移転・検証。 [検証記録](docs/phase-10-nft-verification.md) |
-| 将来 | Mintable Token、NFT Collection、Marketplace、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
+| 12 | Native Fixed Price NFT Marketplace。 [検証記録](docs/phase-12-marketplace-verification.md) |
+| 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
 
 学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。
 
