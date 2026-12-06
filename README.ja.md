@@ -15,6 +15,18 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 - [構成と技術選定](docs/architecture.md)
 - [セキュリティ](docs/security.md)
 - [ロードマップ](ROADMAP.md)
-- [ノード接続サンプル](examples/01-basics/node-connection/README.md)
 
-- [Wallet](examples/01-basics/wallet/README.md) · [Balance](examples/01-basics/balance/README.md) · [UTXO Management](examples/01-basics/utxo-management/README.md) · [Transfer](examples/01-basics/transfer/README.md) · [Faucet](examples/01-basics/faucet/README.md) · [Counter](examples/01-basics/counter/README.md)
+## 各サンプルの使い方
+
+初めて操作するときは **Node Connection → Wallet → Faucet** の順に進みます。入金を確認したら、残高照会・送金・Counter・Voting を試せます。
+
+| 画面 | 日本語の操作ガイド |
+|---|---|
+| Node Connection | [既存ノードとの接続を確認](examples/01-basics/node-connection/USAGE.md) |
+| Wallet | [Devnet ウォレットを作る](examples/01-basics/wallet/USAGE.md) |
+| Faucet | [テスト KAS を受け取る](examples/01-basics/faucet/USAGE.md) |
+| Balance | [アドレスの残高を確認](examples/01-basics/balance/USAGE.md) |
+| UTXO Management | [UTXO を照会し、送金入力を選ぶ](examples/01-basics/utxo-management/USAGE.md) |
+| Transfer | [送金を作成・署名して承認を確認](examples/01-basics/transfer/USAGE.md) |
+| Counter | [カウンターを作成して 0 → 1 に更新](examples/01-basics/counter/USAGE.md) |
+| Governance · Voting | [投票を作成し、Vote Yes / Vote No で投票](examples/05-governance/voting/USAGE.md) |

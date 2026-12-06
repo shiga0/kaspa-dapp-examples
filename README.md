@@ -1,6 +1,6 @@
 # Kaspa DApp Examples
 
-[日本語](README.ja.md)
+[日本語](README.ja.md) · [Japanese usage guides](README.ja.md#各サンプルの使い方)
 
 Learn how to build DApps on Kaspa L1 with UTXOs, covenants, and Silverscript. The browser hub includes Node Connection and Devnet Wallet, Balance, UTXO Management, Transfer, and Faucet.
 
@@ -18,3 +18,4 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Node connection sample](examples/01-basics/node-connection/README.md)
 
 - [Wallet](examples/01-basics/wallet/README.md) · [Balance](examples/01-basics/balance/README.md) · [UTXO Management](examples/01-basics/utxo-management/README.md) · [Transfer](examples/01-basics/transfer/README.md) · [Faucet](examples/01-basics/faucet/README.md) · [Counter](examples/01-basics/counter/README.md)
+- [Governance · Voting](examples/05-governance/voting/README.md)

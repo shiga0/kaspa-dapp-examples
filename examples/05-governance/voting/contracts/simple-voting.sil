@@ -1,0 +1,17 @@
+pragma silverscript ^0.1.0;
+
+contract SimpleVoting(int initial_yes, int initial_no) {
+    int yes = initial_yes;
+    int no = initial_no;
+
+    #[covenant(binding = auth, from = 1, to = 1, mode = transition)]
+    function vote(State previous, int choice) : (State) {
+        require(choice >= 0);
+        require(choice <= 1);
+        require(previous.yes >= 0);
+        require(previous.no >= 0);
+        require(previous.yes <= 2147483647 - choice);
+        require(previous.no <= 2147483647 - (1 - choice));
+        return(State { yes: previous.yes + choice, no: previous.no + (1 - choice) });
+    }
+}

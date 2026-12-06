@@ -1,5 +1,7 @@
 # Counter
 
+[画面操作ガイド（日本語）](USAGE.md)
+
 [アプリを起動](../../../docs/getting-started.md)し、Wallet を生成して [Faucet](../faucet/README.md) で入金します。Counter は当該ブラウザの一時ウォレットにつき 1 つ作れます。送金用の変更可能な UTXO には手数料と釣り銭に必要な余裕を含め、1 KAS を超える金額を用意してください。
 
 1. `/counter` でソースを読み、**Compile** を押します。初期状態の bytecode と P2SH アドレスを確認できます。

@@ -26,8 +26,8 @@ Docker Desktop の [ホストアクセス](https://docs.docker.com/desktop/featu
 - **RPC エラー** — ポートとエンコード方式、Borsh の場合は SDK とノードのバージョンを確認します。
 - **ネットワーク不一致** — ノードから取得したネットワーク ID と `KASPA_NETWORK` を照合してください。テストネットの番号も一致させます。
 
-## Phase 1 の操作
+## ブラウザでサンプルを使う
 
-ルート URL の一覧から **Wallet → Balance / UTXO Management → Transfer** と進みます。Node Connection は同じ一覧の **Node Connection** または `/node-connection` です。Wallet の手順に沿って Devnet のテスト資金を受け取り、送金の承認に必要なブロックを既存 Miner で生成します。[Wallet と採掘手順](../examples/01-basics/wallet/README.md)
+最初にトップページの **Node Connection** で接続を確認し、**Wallet → Faucet** の順でテスト KAS を用意します。入金が承認されたら、Balance、UTXO Management、Transfer、Counter、Voting を試せます。サンプルごとのボタンの順番と確認ポイントは [日本語の操作ガイド一覧](../README.ja.md#各サンプルの使い方)にあります。
 
 REST の接続先は `KASPA_REST_URL` で指定します。 `/info/health` の database の同期状態を確認してください。送信直後に REST が承認を返さない場合は、Indexer が次のブロックを読み取った後に再照会します。

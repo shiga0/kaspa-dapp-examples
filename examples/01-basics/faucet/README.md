@@ -1,5 +1,7 @@
 # Devnet Faucet
 
+[画面操作ガイド（日本語）](USAGE.md)
+
 `/faucet` で受取先の `kaspadev:` アドレスと金額を指定し、**Request KAS** を押します。既定値は 100 KAS、リクエストの上限は 1,000 KAS です。`.env` の `KASPA_FAUCET_DEFAULT_KAS` と `KASPA_FAUCET_MAX_KAS` で変更できます。ノードが取引を受け取ったら、表示された ID の **Check acceptance** を押します。
 
 ## 初回の資金供給

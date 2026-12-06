@@ -39,6 +39,7 @@ const assets = new Map([
   ['/transfer', ['transfer/index.html', 'text/html']],
   ['/faucet', ['faucet/index.html', 'text/html']],
   ['/counter', ['counter/index.html', 'text/html']],
+  ['/voting', ['05-governance/voting/index.html', 'text/html']],
   ['/basics.js', ['basics.js', 'text/javascript']],
   ['/browser.js', ['node-connection/browser.js', 'text/javascript']],
   ['/style.css', ['node-connection/style.css', 'text/css']],

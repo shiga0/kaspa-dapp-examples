@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Voting · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/counter">Counter</a></nav>
+    <h1>Simple Voting</h1>
+    <p>Network: Devnet · <span id="voting-wallet"></span></p>
+    <p>Anyone can vote repeatedly in this sample. Each accepted vote consumes the current UTXO and creates its successor. Fees reduce the locked amount.</p>
+    <p id="voting-state" role="status"></p>
+    <p id="voting-next-step" hidden><a id="voting-setup-link" href="/wallet">Open Wallet</a></p>
+    <dl id="voting-current" hidden>
+      <div><dt>YES</dt><dd id="voting-yes"></dd></div>
+      <div><dt>NO</dt><dd id="voting-no"></dd></div>
+      <div><dt>Total votes</dt><dd id="voting-total"></dd></div>
+      <div><dt>Locked KAS</dt><dd id="voting-amount"></dd></div>
+      <div class="hashes"><dt>Current UTXO</dt><dd id="voting-outpoint"></dd></div>
+      <div class="hashes"><dt>Covenant ID</dt><dd id="voting-id"></dd></div>
+    </dl>
+    <div class="sample-actions">
+      <button id="vote-yes" type="button" disabled>Vote Yes</button>
+      <button id="vote-no" type="button" disabled>Vote No</button>
+      <button id="voting-create" type="button" disabled>Create Voting · lock 1 KAS</button>
+      <button id="voting-refresh" type="button">Refresh</button>
+    </div>
+    <p id="status" role="status"></p>
+    <details open>
+      <summary>Silverscript source</summary>
+      <pre id="voting-source"></pre>
+      <button id="voting-compile" type="button">Compile</button>
+      <p id="voting-artifact" class="hashes"></p>
+    </details>
+    <section id="voting-transactions" hidden>
+      <h2>Voting history and transaction inspector</h2>
+      <p id="voting-sequence"></p>
+      <div id="voting-history"></div>
+    </section>
+    <section>
+      <h2>Security tests</h2>
+      <button id="voting-check" type="button" disabled>Test Invalid Vote</button>
+      <p id="voting-check-result" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

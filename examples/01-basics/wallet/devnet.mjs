@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { loadFaucetWallet } from '../faucet/key.mjs';
-import { createCounter } from '../counter/counter.mjs';
+import { createCounter, createStateCovenant } from '../counter/counter.mjs';
+import { voting } from '../05-governance/voting/scripts/voting.mjs';
 
 const COINBASE_MATURITY = 1000n;
 const MAX_SOMPI = 2_870_000_000_000_000_000n;
@@ -318,7 +319,9 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig 
     return { txid, state: 'not-yet-indexed' };
   }
 
-  const runCounter = createCounter({ sdk, RequestError, withUtxos, inputId, acceptance });
+  const covenantDependencies = { sdk, RequestError, withUtxos, inputId, acceptance };
+  const runCounter = createCounter(covenantDependencies);
+  const runVoting = createStateCovenant(covenantDependencies, voting);
 
   return async function handle(request, response, route) {
     function send(status, data) {
@@ -341,11 +344,15 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig 
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
 
-      const counterAction = /^\/api\/devnet\/counter\/(status|compile|create|add|check)$/.exec(path)?.[1];
-      if (counterAction) {
-        const readOnly = counterAction === 'status' || counterAction === 'compile';
-        let body;
+      const covenantRoute = /^\/api\/devnet\/(counter|voting)\/(status|compile|create|add|vote|check)$/.exec(path);
+      if (covenantRoute) {
+        const [, sample, operation] = covenantRoute;
+        if ((sample === 'counter' && operation === 'vote') || (sample === 'voting' && operation === 'add')) {
+          throw new RequestError(404, 'Unknown covenant action.');
+        }
+        const readOnly = operation === 'status' || operation === 'compile';
         if (method !== (readOnly ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        let body;
         if (!readOnly) {
           if (!wallet) throw new RequestError(409, 'Generate and fund a wallet first.');
           if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
@@ -353,8 +360,10 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig 
           locked = wallet;
           body = await readBody(request);
         }
+        const run = sample === 'counter' ? runCounter : runVoting;
         return send(200, await withNode((rpc, info, signal) =>
-          runCounter({ action: counterAction, rpc, info, signal, wallet, expectedOutpoint: body?.outpoint })));
+          run({ action: operation === 'vote' ? 'add' : operation, rpc, info, signal, wallet,
+            expectedOutpoint: body?.outpoint, choice: body?.choice })));
       }
       if (path === '/api/devnet/faucet' && method === 'GET') {
         const result = await withNode(async (rpc, info, signal) => {

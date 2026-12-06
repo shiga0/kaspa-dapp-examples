@@ -49,3 +49,9 @@ Faucet はアプリ内で Transfer と同じ SDK の生成・署名・送信処�
 ## Counter のコンパイルとローカル検証
 
 既存アプリコンテナ内の Node.js が、固定ソースと公開の状態値を Python SDK 2.1.0 の短時間プロセスに渡します。Python は Silverscript bytecode、呼び出し script、またはローカル検証結果を返します。WASM SDK 2.1.0 が P2SH、genesis binding、取引作成・署名・送信を担当し、REST と wRPC の組み合わせで承認と最新 UTXO を確認します。glibc を必要とする公式 Python wheel に合わせ、実行イメージに Debian Bookworm ベースを採用しました。追加される常駐サービスはありません。[Counter](../examples/01-basics/counter/README.md)
+
+## Governance / Simple Voting
+
+Voting は Counter の状態 Covenant 共通処理を使い、初期化のウォレット署名、取引 v1 の構築、手数料見積り、ローカル検証、REST／wRPC 承認を同じアプリ内で実行します。Python SDK 2.1.0 には固定の契約ソースと公開状態のみを渡します。サンプルの状態は `yes` と `no` を初期値として持つ P2SH へコミットされます。REST の承認と wRPC の UTXO を照合し、再コンパイルした script と実出力が一致した場合だけ現在票数を表示します。
+
+一つの状態 UTXO を消費して後続を作ります。同一セッションの書き込みは直列化し、更新要求には期待する outpoint を含めます。チェーン上では独立した投票者の競合が起こり得ます。投票資格と期限は今後の設計対象です。 [Voting README](../examples/05-governance/voting/README.ja.md)

@@ -1,8 +1,8 @@
 services:
   node-connection:
     build:
-      context: ./examples/01-basics
-      dockerfile: node-connection/Dockerfile
+      context: ./examples
+      dockerfile: 01-basics/node-connection/Dockerfile
     ports:
       - "127.0.0.1:${APP_PORT:-8787}:8787"
     environment:

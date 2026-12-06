@@ -27,3 +27,5 @@ td, th { text-align: left; border-bottom: 1px solid #40534c; padding: .45rem; }
 td:first-child { overflow-wrap: anywhere; min-width: 11rem; }
 #counter-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 #counter-history article { border-top: 1px solid #40534c; padding-top: .5rem; }
+.sample-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#voting-history article { border-top: 1px solid #40534c; padding-top: .5rem; }

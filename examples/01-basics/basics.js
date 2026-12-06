@@ -231,10 +231,123 @@ async function initializeCounter(wallet) {
   await refresh();
 }
 
+async function initializeVoting(wallet) {
+  let current;
+  let acting = false;
+  let hasFunding = false;
+  $('voting-wallet').textContent = wallet ? 'Wallet connected' : 'Wallet not connected';
+
+  function controls() {
+    const canVote = Boolean(current?.unspent);
+    for (const [id, available] of [
+      ['voting-create', Boolean(wallet && hasFunding && !current)], ['vote-yes', canVote],
+      ['vote-no', canVote], ['voting-check', canVote],
+    ]) {
+      $(id).dataset.available = String(available && !acting);
+      $(id).disabled = !available || acting;
+    }
+  }
+
+  const describe = ({ yes, no }) => `YES ${yes} / NO ${no}`;
+  async function refresh() {
+    const { source, history, current: updated } = await api('voting/status');
+    $('voting-source').textContent = source;
+    current = updated;
+    const confirmed = current?.confirmation.state === 'accepted' && current.unspent;
+    $('voting-current').hidden = !current;
+    const setup = $('voting-setup-link');
+    $('voting-next-step').hidden = true;
+    if (current) {
+      $('voting-state').textContent = current.unspent
+        ? acceptanceText(current.confirmation) + ' You can vote now.'
+        : current.unspent === false
+          ? 'The recorded output is spent or unavailable.'
+          : acceptanceText(current.confirmation) + ' Select Refresh before voting again.';
+    } else if (!wallet) {
+      $('voting-state').textContent = 'Create a Devnet wallet, then get test KAS to set up voting.';
+      setup.href = '/wallet';
+      setup.textContent = 'Open Wallet';
+      $('voting-next-step').hidden = false;
+    } else {
+      const account = await lookup(wallet.address);
+      hasFunding = BigInt(account.spendable) > 100_000_000n;
+      $('voting-state').textContent = hasFunding
+        ? 'Select Create Voting, then Refresh until the initial state is accepted.'
+        : 'Get test KAS first. Creating a voting state locks 1 KAS plus a transaction fee.';
+      setup.href = '/faucet?' + new URLSearchParams({ address: wallet.address });
+      setup.textContent = 'Get test KAS from Faucet';
+      $('voting-next-step').hidden = hasFunding;
+    }
+    if (current) {
+      $('voting-yes').textContent = confirmed ? current.yes : '—';
+      $('voting-no').textContent = confirmed ? current.no : '—';
+      $('voting-total').textContent = confirmed ? current.yes + current.no : '—';
+      $('voting-amount').textContent = confirmed ? kas(current.amount) : '—';
+      $('voting-outpoint').textContent = current.outpoint;
+      $('voting-id').textContent = current.covenantId;
+    }
+    $('voting-transactions').hidden = history.length === 0;
+    $('voting-sequence').textContent = history.filter(step => step.choice).map(step =>
+      step.choice.toUpperCase() + (step.txid === current?.confirmation.txid && current.confirmation.state !== 'accepted' ? ' (unconfirmed)' : '')).join(' → ');
+    $('voting-history').replaceChildren(...history.toReversed().map(step => {
+      const article = document.createElement('article');
+      const heading = document.createElement('h3');
+      heading.textContent = step.before ? `${describe(step.before)} → ${describe(step.after)}` : 'Genesis · YES 0 / NO 0';
+      article.append(heading);
+      for (const label of [
+        `TXID: ${step.txid}`, `Input: ${step.spent} · ${kas(step.inputAmount)}`,
+        `State output: ${step.after.outpoint} · ${kas(step.after.amount)}`,
+        ...(BigInt(step.change) > 0n ? [`Change output: ${step.txid}:1 · ${kas(step.change)}`] : []),
+        `Covenant ID: ${step.after.covenantId}`, `Fee: ${kas(step.fee)}`,
+        step.txid === current?.confirmation.txid ? acceptanceText(current.confirmation)
+          : step.observedAcceptance ? `Previously observed: ${acceptanceText(step.observedAcceptance)}`
+            : 'Acceptance not recorded in this session.',
+      ]) {
+        const line = document.createElement('p');
+        line.className = 'hashes';
+        line.textContent = label;
+        article.append(line);
+      }
+      return article;
+    }));
+    controls();
+  }
+
+  async function mutate(path, body) {
+    acting = true;
+    controls();
+    try {
+      await api('voting/' + path, body);
+      await refresh();
+    } finally {
+      acting = false;
+      controls();
+    }
+  }
+  $('voting-create').onclick = event => perform(event, () => mutate('create', {}));
+  for (const choice of ['yes', 'no']) {
+    $('vote-' + choice).onclick = event => perform(event,
+      () => mutate('vote', { choice, outpoint: current.outpoint }));
+  }
+  $('voting-refresh').onclick = event => perform(event, refresh);
+  $('voting-compile').onclick = event => perform(event, async () => {
+    const artifact = await api('voting/compile');
+    $('voting-artifact').textContent = `${artifact.bytes} bytes · ${artifact.address}\n${artifact.bytecode}`;
+  });
+  $('voting-check').onclick = event => perform(event, async () => {
+    $('voting-check-result').textContent = '';
+    const result = await api('voting/check', {});
+    $('voting-check-result').textContent = `${describe(result.before)} → ${describe(result.proposed)}: `
+      + (result.valid ? 'unexpectedly accepted' : 'rejected by SilverScript locally');
+  });
+  await refresh();
+}
+
 async function initialize() {
   const wallet = await api('wallet');
   if ($('faucet-form')) return initializeFaucet(wallet);
   if ($('counter-current')) return initializeCounter(wallet);
+  if ($('voting-current')) return initializeVoting(wallet);
   if ($('generate')) {
     showWallet(wallet);
     $('generate').disabled = false;
