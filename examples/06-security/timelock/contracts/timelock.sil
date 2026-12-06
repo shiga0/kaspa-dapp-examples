@@ -1,0 +1,8 @@
+pragma silverscript ^0.1.0;
+
+contract Timelock(pubkey owner, int unlock_daa) {
+    entry spend(sig owner_signature) {
+        require(tx.daa >= unlock_daa);
+        require(checkSig(owner_signature, owner));
+    }
+}

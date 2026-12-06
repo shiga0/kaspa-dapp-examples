@@ -40,6 +40,7 @@ const assets = new Map([
   ['/faucet', ['faucet/index.html', 'text/html']],
   ['/counter', ['counter/index.html', 'text/html']],
   ['/voting', ['05-governance/voting/index.html', 'text/html']],
+  ['/timelock', ['06-security/timelock/index.html', 'text/html']],
   ['/basics.js', ['basics.js', 'text/javascript']],
   ['/browser.js', ['node-connection/browser.js', 'text/javascript']],
   ['/style.css', ['node-connection/style.css', 'text/css']],
@@ -104,7 +105,7 @@ const faucetConfig = localRpc && process.env.KASPA_FAUCET_DIRECTORY ? {
   defaultAmount: process.env.KASPA_FAUCET_DEFAULT_KAS ?? '100',
   maxAmount: process.env.KASPA_FAUCET_MAX_KAS ?? '1000',
 } : undefined;
-const devnetApi = createDevnetApi({ sdk, network, restUrl, faucetConfig,
+const devnetApi = createDevnetApi({ sdk, network, restUrl, faucetConfig, localRpc,
   withNode: action => withNode(action, 9000) });
 
 let pending;

@@ -343,11 +343,117 @@ async function initializeVoting(wallet) {
   await refresh();
 }
 
+async function initializeTimelock(wallet) {
+  let lock;
+  let busy = false;
+  const setup = $('timelock-setup');
+  if (wallet) {
+    setup.href = '/faucet?' + new URLSearchParams({ address: wallet.address });
+    setup.textContent = 'Get Devnet test KAS from Faucet';
+  }
+
+  function controls() {
+    for (const [id, enabled] of [
+      ['timelock-create', Boolean(wallet && !lock)],
+      ['timelock-compile', Boolean(wallet && !lock)],
+      ['timelock-test', Boolean(lock?.unspent && !lock?.recovery)],
+      ['timelock-unlock', Boolean(lock?.ready)],
+      ['timelock-refresh', true],
+    ]) {
+      $(id).dataset.available = String(enabled && !busy);
+      $(id).disabled = !enabled || busy;
+    }
+  }
+
+  function showArtifact(artifact) {
+    $('timelock-artifact').textContent =
+      `Target DAA ${artifact.unlockDaa} · ${artifact.bytecode.length / 2} bytes\n${artifact.address}\n${artifact.bytecode}`;
+  }
+
+  function renderHistory() {
+    $('timelock-history-section').hidden = !lock;
+    if (!lock) return;
+    $('timelock-history').replaceChildren(...[
+      ['Lock', lock.funding, lock.outpoint, lock.amount],
+      ...(lock.recovery ? [['Recovery', lock.recovery, lock.recovery.outpoint, lock.recovery.amount]] : []),
+    ].map(([label, tx, outpoint, amount]) => {
+      const article = document.createElement('article');
+      const heading = document.createElement('h3');
+      heading.textContent = label;
+      article.append(heading);
+      for (const text of [
+        `TXID: ${tx.txid}`, `Output: ${outpoint} · ${kas(amount)}`, `Fee: ${kas(tx.fee)}`,
+        ...(tx.spent ? [`Consumed input: ${tx.spent}`] : []), acceptanceText(tx.confirmation),
+      ]) {
+        const line = document.createElement('p');
+        line.className = 'hashes';
+        line.textContent = text;
+        article.append(line);
+      }
+      return article;
+    }));
+  }
+
+  async function refresh() {
+    const data = await api('timelock/status');
+    lock = data.lock;
+    for (const [id, value] of Object.entries({
+      'timelock-owner': data.owner, 'timelock-daa': data.daa, 'timelock-target': lock?.unlockDaa,
+      'timelock-remaining': lock?.remaining, 'timelock-locked': lock && kas(lock.amount),
+      'timelock-outpoint': lock?.outpoint,
+    })) $(id).textContent = value ?? '—';
+    let state = wallet ? 'Create a lock from your funded wallet.' : 'Create and fund a wallet first.';
+    if (lock) {
+      showArtifact(lock);
+      if (lock.recovery) state = acceptanceText(lock.recovery.confirmation);
+      else if (lock.funding.confirmation.state !== 'accepted') state = acceptanceText(lock.funding.confirmation);
+      else if (!lock.unspent) state = 'The recorded UTXO is spent or unavailable.';
+      else state = lock.ready ? 'Ready to unlock.' : 'Locked. Refresh as the DAA score advances.';
+    }
+    $('timelock-state').textContent = state;
+    $('timelock-source').textContent = data.source;
+    renderHistory();
+    controls();
+  }
+
+  async function mutate(path, body) {
+    busy = true;
+    controls();
+    try {
+      return await api('timelock/' + path, body);
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+
+  $('timelock-form').onsubmit = event => perform(event, async () => {
+    await mutate('create', { amount: $('timelock-amount').value.trim(), delay: $('timelock-delay').value });
+    await refresh();
+  });
+  $('timelock-compile').onclick = event => perform(event, async () => {
+    showArtifact(await api('timelock/compile', { delay: $('timelock-delay').value }));
+    status.textContent = 'Preview compiled. Creating a lock recalculates the target from the current DAA score.';
+  });
+  $('timelock-refresh').onclick = event => perform(event, refresh);
+  $('timelock-test').onclick = event => perform(event, async () => {
+    const result = await mutate('test', { outpoint: lock.outpoint });
+    $('timelock-test-results').textContent =
+      `Local script simulation: ${result.local.detail}\nDevnet node: ${result.reason}\nRejected TXID: ${result.txid}`;
+  });
+  $('timelock-unlock').onclick = event => perform(event, async () => {
+    await mutate('unlock', { outpoint: lock.outpoint });
+    await refresh();
+  });
+  await refresh();
+}
+
 async function initialize() {
   const wallet = await api('wallet');
   if ($('faucet-form')) return initializeFaucet(wallet);
   if ($('counter-current')) return initializeCounter(wallet);
   if ($('voting-current')) return initializeVoting(wallet);
+  if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('generate')) {
     showWallet(wallet);
     $('generate').disabled = false;

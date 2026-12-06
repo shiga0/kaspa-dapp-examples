@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timelock · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+    <h1>Timelock</h1>
+    <p>Devnet · DAA score measures chain progress. Keep the wallet session open until recovery is confirmed.</p>
+    <p><a id="timelock-setup" href="/wallet">Create a wallet to fund and recover the lock</a></p>
+    <dl>
+      <div class="hashes"><dt>Owner address</dt><dd id="timelock-owner">—</dd></div>
+      <div><dt>Current virtual DAA</dt><dd id="timelock-daa">—</dd></div>
+      <div><dt>Unlock when DAA exceeds</dt><dd id="timelock-target">—</dd></div>
+      <div><dt>Remaining DAA units</dt><dd id="timelock-remaining">—</dd></div>
+      <div><dt>Original locked amount</dt><dd id="timelock-locked">—</dd></div>
+      <div class="hashes"><dt>Locked outpoint</dt><dd id="timelock-outpoint">—</dd></div>
+    </dl>
+    <p id="timelock-state" role="status"></p>
+    <form id="timelock-form">
+      <label for="timelock-amount">Lock amount (KAS)</label>
+      <input id="timelock-amount" inputmode="decimal" value="1" required>
+      <label for="timelock-delay">DAA score units to wait</label>
+      <input id="timelock-delay" type="number" min="1" max="100000" value="600" required>
+      <button id="timelock-create" disabled>Create Timelock</button>
+    </form>
+    <div class="sample-actions">
+      <button id="timelock-test" type="button" disabled>Test Early Unlock</button>
+      <button id="timelock-unlock" type="button" disabled>Unlock</button>
+      <button id="timelock-refresh" type="button">Refresh</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="timelock-test-results" class="hashes" role="status"></div>
+    <details open>
+      <summary>Silverscript source</summary>
+      <pre id="timelock-source"></pre>
+      <button id="timelock-compile" type="button" disabled>Compile</button>
+      <p id="timelock-artifact" class="hashes"></p>
+    </details>
+    <section id="timelock-history-section" hidden>
+      <h2>Transaction history</h2>
+      <div id="timelock-history"></div>
+    </section>
+  </main>
+</body>
+</html>

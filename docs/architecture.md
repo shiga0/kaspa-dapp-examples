@@ -55,3 +55,7 @@ Faucet はアプリ内で Transfer と同じ SDK の生成・署名・送信処�
 Voting は Counter の状態 Covenant 共通処理を使い、初期化のウォレット署名、取引 v1 の構築、手数料見積り、ローカル検証、REST／wRPC 承認を同じアプリ内で実行します。Python SDK 2.1.0 には固定の契約ソースと公開状態のみを渡します。サンプルの状態は `yes` と `no` を初期値として持つ P2SH へコミットされます。REST の承認と wRPC の UTXO を照合し、再コンパイルした script と実出力が一致した場合だけ現在票数を表示します。
 
 一つの状態 UTXO を消費して後続を作ります。同一セッションの書き込みは直列化し、更新要求には期待する outpoint を含めます。チェーン上では独立した投票者の競合が起こり得ます。投票資格と期限は今後の設計対象です。 [Voting README](../examples/05-governance/voting/README.ja.md)
+
+## Security / Timelock
+
+Timelock は既存 Wallet と Faucet を利用し、送金の出力検証、署名、送信を通常の Transfer と共有します。Python SDK 2.1.0 は固定ソースを公開鍵と絶対 DAA でコンパイルし、ローカル検証では公開データの合成取引を実行します。WASM SDK 2.1.0 は回収取引を構築し、正規所有者の署名と redeem script を入力に組み込みます。P2SH の CLTV と署名検証はノードが強制します。既存の REST／wRPC で入金と回収の承認および outpoint を照合します。 [Timelock README](../examples/06-security/timelock/README.md)

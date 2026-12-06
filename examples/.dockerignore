@@ -34,3 +34,11 @@
 !05-governance/voting/scripts/
 !05-governance/voting/scripts/voting.mjs
 !05-governance/voting/scripts/silverscript.py
+!06-security/
+!06-security/timelock/
+!06-security/timelock/index.html
+!06-security/timelock/contracts/
+!06-security/timelock/contracts/timelock.sil
+!06-security/timelock/scripts/
+!06-security/timelock/scripts/timelock.mjs
+!06-security/timelock/scripts/silverscript.py

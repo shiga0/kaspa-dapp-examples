@@ -27,5 +27,8 @@ COPY 01-basics/counter/counter.mjs 01-basics/counter/counter.sil 01-basics/count
 COPY 05-governance/voting/index.html ./05-governance/voting/
 COPY 05-governance/voting/contracts/simple-voting.sil ./05-governance/voting/contracts/
 COPY 05-governance/voting/scripts/voting.mjs 05-governance/voting/scripts/silverscript.py ./05-governance/voting/scripts/
+COPY 06-security/timelock/index.html ./06-security/timelock/
+COPY 06-security/timelock/contracts/timelock.sil ./06-security/timelock/contracts/
+COPY 06-security/timelock/scripts/timelock.mjs 06-security/timelock/scripts/silverscript.py ./06-security/timelock/scripts/
 USER node
 CMD ["node", "server.mjs"]

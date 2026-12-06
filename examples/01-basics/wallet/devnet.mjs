@@ -1,3 +1,4 @@
+import { createTimelock } from '../06-security/timelock/scripts/timelock.mjs';
 import { randomBytes } from 'node:crypto';
 import { loadFaucetWallet } from '../faucet/key.mjs';
 import { createCounter, createStateCovenant } from '../counter/counter.mjs';
@@ -110,7 +111,7 @@ function matchesOutputs(sdk, pending, to, amount, changeAddress) {
   }
 }
 
-export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig }) {
+export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig, localRpc }) {
   const sessions = new Map();
   let faucet;
   const defaultFaucetAmount = faucetConfig ? parseAmount(faucetConfig.defaultAmount) : 0n;
@@ -322,6 +323,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig 
   const covenantDependencies = { sdk, RequestError, withUtxos, inputId, acceptance };
   const runCounter = createCounter(covenantDependencies);
   const runVoting = createStateCovenant(covenantDependencies, voting);
+  const runTimelock = createTimelock({ ...covenantDependencies, preview, updateDraft, discardDraft });
 
   return async function handle(request, response, route) {
     function send(status, data) {
@@ -343,6 +345,23 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig 
       const session = sessions.get(sid);
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
+
+      const timelockAction = /^\/api\/devnet\/timelock\/(status|compile|create|test|unlock)$/.exec(path)?.[1];
+      if (timelockAction) {
+        if (!localRpc) throw new RequestError(403, 'Timelock requires the local Devnet endpoint.');
+        const readOnly = timelockAction === 'status';
+        if (method !== (readOnly ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        let body;
+        if (!readOnly) {
+          if (!wallet) throw new RequestError(409, 'Generate and fund a wallet first.');
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+          body = await readBody(request);
+        }
+        return send(200, await withNode((rpc, info, signal) =>
+          runTimelock({ action: timelockAction, rpc, info, signal, wallet, body })));
+      }
 
       const covenantRoute = /^\/api\/devnet\/(counter|voting)\/(status|compile|create|add|vote|check)$/.exec(path);
       if (covenantRoute) {
