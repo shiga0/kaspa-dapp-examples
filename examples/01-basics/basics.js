@@ -692,6 +692,7 @@ async function initialize() {
   if ($('multisig-form')) return initializeMultisig(wallet);
   if ($('amm-initialize')) return initializeAmm(wallet);
   if ($('dao-proposal')) return initializeDao(wallet);
+  if ($('pq-algorithm')) return initializePqLab(wallet);
   if ($('book-place')) return initializeOrderbook(wallet);
   if ($('swap-plan')) return initializeSwap(wallet);
   if ($('ticket-issue')) return initializeTicket(wallet);
@@ -1562,4 +1563,69 @@ async function initializeDao(wallet) {
   el('no').onclick = () => run('vote', { ...params(), choice: 0 });
   el('test').onclick = () => run('test', { ...params(), choice: 1, scenario: el('scenario').value });
   await run();
+}
+
+async function initializePqLab(wallet) {
+  const el = name => $('pq-' + name);
+  const timing = ms => ms.toFixed(3) + ' ms';
+  let state;
+  let busy = false;
+  const values = {
+    'ml-dsa-44': [1312, 2420],
+    'slh-dsa-sha2-128s': [32, 7856],
+  };
+
+  function render() {
+    const algorithm = el('algorithm').value;
+    const ready = state?.algorithm === algorithm;
+    const [publicKeyBytes, signatureBytes] = values[algorithm];
+    el('wallet').textContent = wallet ? 'Local wallet session connected. No balance required.' : 'Create a Devnet wallet to start the session.';
+    el('generate').disabled = busy || !wallet;
+    el('sign').disabled = busy || !ready;
+    el('verify').disabled = el('test').disabled = busy || !ready || !state.signed;
+    el('details').textContent = [
+      'Public key ' + publicKeyBytes + ' bytes · Signature ' + signatureBytes + ' bytes',
+      ...(ready ? ['Public key fingerprint ' + state.keyFingerprint, 'Key generation ' + timing(state.keygenMs)] : []),
+      ...(ready && state.signed ? ['Signed message SHA-256 ' + state.signed.hash,
+        'Signature ' + state.signed.signatureBytes + ' bytes · Signing ' + timing(state.signed.signMs)] : []),
+    ].join('\n');
+  }
+
+  async function run(action, body) {
+    if (busy) return;
+    busy = true;
+    el('algorithm').disabled = true;
+    el('results').textContent = '';
+    $('status').textContent = '';
+    render();
+    try {
+      const result = await api('pq-lab/' + action, body);
+      if (action === 'verify') {
+        el('results').textContent = (result.valid ? 'Valid signature' : 'Rejected signature') +
+          ' · Verification ' + timing(result.ms) + '\nMessage SHA-256 ' + result.hash;
+      } else if (action === 'test') {
+        el('results').textContent = Object.entries(result).map(([name, check]) =>
+          name.replaceAll('-', ' ') + ' · ' + (check.valid ? 'unexpectedly valid' : 'rejected') + ' · ' + timing(check.ms)).join('\n');
+      } else {
+        state = result;
+        if (state && action === 'status') el('algorithm').value = state.algorithm;
+      }
+    } catch (error) {
+      $('status').textContent = error.message;
+    } finally {
+      busy = false;
+      el('algorithm').disabled = false;
+      render();
+    }
+  }
+
+  el('algorithm').onchange = () => {
+    el('results').textContent = '';
+    render();
+  };
+  el('generate').onclick = () => run('generate', { algorithm: el('algorithm').value });
+  for (const action of ['sign', 'verify', 'test']) {
+    el(action).onclick = () => run(action, { message: el('message').value });
+  }
+  await run('status');
 }

@@ -43,3 +43,4 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Security · Timelock | [指定した DAA まで KAS をロック・回収](examples/06-security/timelock/USAGE.md) |
 | Security · Multisig | [異なる二人の署名で 10 KAS のロックを支出](examples/06-security/multisig/USAGE.md) |
 | Security · Vault | [待機付き出金と Cold 回収](examples/06-security/vault/USAGE.md) |
+| Security · Post-Quantum Vault | [暗号ラボで耐量子署名を検証](examples/06-security/post-quantum-vault/USAGE.md) |

@@ -107,3 +107,7 @@ WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID
 ### Native DAO
 
 `/dao` は既存のローカル Devnet 接続、Wallet、Faucet を用い、Python SDK v2.1.0 で提案の Silverscript をコンパイルし、WASM SDK v2.1.0 で genesis と投票トランザクションを構築・署名します。提案の中身を表すコミットメントと、メンバーの投票済みビット・票数を含む単一 Covenant UTXO を提案ごとに持ちます。REST の承認ブロックを wRPC と照合し、UTXO の outpoint・Covenant ID・元本額・Script が一致した状態を表示します。Vault と同様に元本を維持し、手数料用の通常 UTXO を別に使用します。History は Wallet セッションに保存します。Treasury と提案実行は将来の対象です。
+
+### Post-Quantum Vault 暗号ラボ
+
+`/post-quantum-vault` は既存の Security 画面とローカル Devnet Wallet セッションを再利用します。`/api/devnet/pq-lab/` は同一オリジンと Devnet のガードを通り、鍵生成、署名、検証を Node.js 24.11.1 の OpenSSL に委譲します。暗号ラボ処理は Kaspa RPC、REST、Faucet や UTXO にアクセスしません。秘密鍵と最後の署名はサーバーのセッション内に保持し、レスポンスには測定値と公開フィンガープリントを返します。[調査資料](research/post-quantum-cryptography.md)

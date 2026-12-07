@@ -18,7 +18,8 @@
 | 13 | Native Atomic Swap。 [検証記録](docs/phase-13-atomic-swap-verification.md) |
 | 14 | Native Orderbook。売り注文と部分約定を検証済み。買い注文・交差マッチング・価格時間優先のコンセンサス保証は未実装。 [検証記録](docs/phase-14-orderbook-verification.md) |
 | 15 | Native AMM Level 1。手数料なしの単一プール。Level 2 の 0.3% 手数料、Level 3 の LP 出し入れ、Level 4 の LP Token は未実装。 [検証記録](docs/phase-15-amm-verification.md) |
-| 16 | Native DAO。固定メンバー投票と提案。Treasury と自律実行は未実装。 [検証記録](docs/phase-16-dao-verification.md) |
+| 16 | Native DAO。固定メンバー投票と提案。Level 3 Treasury と Level 4 Proposal Execution は未達。 [検証記録](docs/phase-16-dao-verification.md) |
+| 17 | Post-Quantum Vault。Level 1 の暗号ラボを実装。Level 2 の実ノード認証、Level 3 Vault、Level 4 Hybrid は未達。 [検証記録](docs/phase-17-post-quantum-vault-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
 
 学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。

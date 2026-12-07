@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post-Quantum Vault · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css"><script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/vault">Vault</a></nav>
+  <h1>Post-Quantum Vault</h1>
+  <p>Level 1 · Off-chain signature laboratory. The laboratory signs public messages and does not move KAS.</p>
+  <details><summary>Threat model</summary>
+    <p>Classical threats include key theft and unauthorized changes to a signed message. A sufficiently capable quantum computer could use Shor’s algorithm to attack exposed Schnorr public keys. Grover’s algorithm reduces the ideal search cost of a hash preimage. Security still depends on correctly managed keys, the selected algorithm and its implementation.</p>
+  </details>
+  <h2>Cryptography Laboratory</h2>
+  <p id="pq-wallet"></p>
+  <label for="pq-algorithm">Algorithm</label>
+  <select id="pq-algorithm"><option value="ml-dsa-44">ML-DSA-44</option><option value="slh-dsa-sha2-128s">SLH-DSA-SHA2-128s</option></select>
+  <label for="pq-message">Public message</label>
+  <textarea id="pq-message" maxlength="2048">Kaspa Devnet post-quantum signature laboratory</textarea>
+  <div class="sample-actions">
+    <button id="pq-generate" disabled>Generate Key</button>
+    <button id="pq-sign" disabled>Sign Message</button>
+    <button id="pq-verify" disabled>Verify Signature</button>
+    <button id="pq-test" disabled>Test Invalid Signature</button>
+  </div>
+  <p>Both algorithms support multiple messages per key. Keys and the latest signature are held in the temporary server-side session.</p>
+  <pre id="pq-details"></pre>
+  <pre id="pq-results" aria-live="polite"></pre>
+  <p id="status" role="status"></p>
+</main></body>
+</html>

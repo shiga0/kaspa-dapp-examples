@@ -65,6 +65,8 @@ COPY 02-payments/crowdfunding/scripts/crowdfunding.mjs 02-payments/crowdfunding/
 COPY 02-payments/escrow/index.html ./02-payments/escrow/
 COPY 02-payments/escrow/contracts/escrow.sil ./02-payments/escrow/contracts/
 COPY 02-payments/escrow/scripts/escrow.mjs 02-payments/escrow/scripts/silverscript.py ./02-payments/escrow/scripts/
+COPY 06-security/post-quantum-vault/index.html ./06-security/post-quantum-vault/
+COPY 06-security/post-quantum-vault/scripts/lab.mjs ./06-security/post-quantum-vault/scripts/
 COPY 06-security/vault/index.html ./06-security/vault/
 COPY 06-security/vault/contracts/vault.sil ./06-security/vault/contracts/
 COPY 06-security/vault/scripts/vault.mjs 06-security/vault/scripts/silverscript.py ./06-security/vault/scripts/

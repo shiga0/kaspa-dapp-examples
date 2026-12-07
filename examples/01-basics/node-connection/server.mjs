@@ -55,6 +55,7 @@ const assets = new Map([
   ['/token', ['03-assets/token/index.html', 'text/html']],
   ['/crowdfunding', ['02-payments/crowdfunding/index.html', 'text/html']],
   ['/escrow', ['02-payments/escrow/index.html', 'text/html']],
+  ['/post-quantum-vault', ['06-security/post-quantum-vault/index.html', 'text/html']],
   ['/vault', ['06-security/vault/index.html', 'text/html']],
   ['/basics.js', ['basics.js', 'text/javascript']],
   ['/browser.js', ['node-connection/browser.js', 'text/javascript']],

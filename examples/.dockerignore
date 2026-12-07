@@ -145,3 +145,8 @@
 !05-governance/dao/scripts/
 !05-governance/dao/scripts/dao.mjs
 !05-governance/dao/scripts/compile.py
+
+!06-security/post-quantum-vault/
+!06-security/post-quantum-vault/index.html
+!06-security/post-quantum-vault/scripts/
+!06-security/post-quantum-vault/scripts/lab.mjs

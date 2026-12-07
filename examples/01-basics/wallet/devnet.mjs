@@ -1,3 +1,4 @@
+import { runLab } from '../06-security/post-quantum-vault/scripts/lab.mjs';
 import { createDao } from '../05-governance/dao/scripts/dao.mjs';
 import { createAmm } from '../04-defi/amm/scripts/amm.mjs';
 import { createOrderbook } from '../04-defi/orderbook/scripts/orderbook.mjs';
@@ -383,6 +384,18 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       const session = sessions.get(sid);
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
+
+      const pqLab = /^\/api\/devnet\/pq-lab\/(status|generate|sign|verify|test)$/.exec(path);
+      if (pqLab) {
+        const action = pqLab[1];
+        if (action === 'status' && method === 'GET') return send(200, await runLab(wallet, action));
+        if (action === 'status' || method !== 'POST') throw new RequestError(405, 'Method not allowed.');
+        if (!wallet) throw new RequestError(409, 'Generate a local Devnet wallet first.');
+        if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+        wallet.busy = true;
+        locked = wallet;
+        return send(200, await runLab(wallet, action, await readBody(request), RequestError));
+      }
 
       const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|token|nft|marketplace|ticket|swap|orderbook|amm|dao)\/([a-z]+)$/.exec(path);
       if (securityRoute) {
