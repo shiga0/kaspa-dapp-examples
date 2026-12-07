@@ -48,3 +48,7 @@ Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です
 ## Phase 33 — Speedrun Kaspa
 
 教材は 00〜02 を実装し、03〜17 は設計案を整理しました。[教材](docs/speedrun-kaspa/README.md) · [検証](docs/phase-33-speedrun-verification.md) · [最終レビュー](docs/speedrun-kaspa/final-review.md)
+
+## v0.1.0 Release Candidate
+
+Phase 0〜33 の成果、回帰、資金台帳、再現性、公開前の判断事項を整理しました。[リリース候補](docs/release/v0.1.0-release-candidate.md)

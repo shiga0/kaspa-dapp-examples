@@ -2,7 +2,11 @@
 
 [English](README.md)
 
-Kaspa L1 の UTXO、Covenants、Silverscript を使った DApp 開発を学ぶためのサンプル集です。ブラウザから Node Connection、Devnet Wallet、Balance、UTXO Management、Transfer、Faucet を操作できます。
+Kaspa L1 の UTXO、Covenant、Silverscript を学ぶ開発者向けの非公式コミュニティプロジェクトです。ローカル Devnet で送金、状態遷移、契約の検証を試せます。
+
+## クイックスタート
+
+Docker Desktop と Compose v2、および稼働中の kaspa-dev-lab を用意します。Rusty Kaspa Devnet v2.1.0、Borsh wRPC、REST、同期済み Indexer が前提です。次のコマンドは初回起動用です。
 
 ```sh
 cp -n .env.example .env
@@ -77,3 +81,13 @@ Phase 18 の棚卸し対象（Phase 0〜17）は18フェーズ、22サンプル�
 ### コントリビューション
 
 サンプルを変更するときは対応バージョン、入出力、支出条件、再現手順、検証レイヤーを記録してください。合成 UTXO の試験から始め、既存のライブセッションを維持します。秘密鍵とブラウザ認証情報は報告に含めません。[サンプル雛形](docs/design-patterns/dapp-template.md) · [リポジトリ方針](AGENTS.md)
+
+## リリース候補とコントリビューション
+
+[サンプル棚卸し](docs/sample-inventory.md) と [検証結果の一覧](docs/release/verification-summary.md) から、実 Devnet で確認した機能、部分実装、実験、研究を確認できます。[構成](docs/architecture.md) · [既知の制約](docs/release/known-limitations.md) · [再現手順](docs/release/reproducibility.md)
+
+[Scaffold Kaspa](docs/scaffold-kaspa/README.md) は DApp 開発用ワークスペースです。[Speedrun Kaspa](docs/speedrun-kaspa/README.md) では3課題の Starter を編集し、テストとブラウザで達成条件を確認できます。新規 Faucet ボリュームには原資が必要です。資金入りの既存セッションを維持し、別インスタンスは専用ブラウザプロファイルで操作してください。
+
+外部のセキュリティ監査は受けていません。テスト資金を使用し、ループバックで起動してください。[セキュリティ](SECURITY.md) · [コントリビューション](CONTRIBUTING.md) · [第三者ライセンス](THIRD_PARTY_NOTICES.md)
+
+プロジェクトのコードと教材のライセンスは権利者の承認待ちです。[リリース候補](docs/release/v0.1.0-release-candidate.md)

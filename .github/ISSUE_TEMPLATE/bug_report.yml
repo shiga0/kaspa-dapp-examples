@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible issue with the local Devnet examples
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Commit and affected sample
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and reproduction
+      description: Include OS, Docker, SDK version, and the exact steps. Omit secrets and session cookies.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Include the verification layer and any outstanding test funds. Report sensitive issues through the security policy.
+    validations:
+      required: true

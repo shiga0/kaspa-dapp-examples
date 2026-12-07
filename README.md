@@ -2,7 +2,11 @@
 
 [日本語](README.ja.md) · [Japanese usage guides](README.ja.md#各サンプルの使い方)
 
-Learn how to build DApps on Kaspa L1 with UTXOs, covenants, and Silverscript. The browser hub includes Node Connection and Devnet Wallet, Balance, UTXO Management, Transfer, and Faucet.
+Learn how to build DApps on Kaspa L1 with UTXOs, covenants, and Silverscript. This unofficial community project is for developers learning local Devnet transactions, state transitions, and contract verification.
+
+## Quick start
+
+Install Docker Desktop and Compose v2 and prepare a running kaspa-dev-lab with Rusty Kaspa Devnet v2.1.0, Borsh wRPC, REST and a synced Indexer. These commands assume a first-time app setup.
 
 ```sh
 cp -n .env.example .env
@@ -64,3 +68,13 @@ The Phase 18 baseline (Phase 0–17) contains 18 phases and 22 browser samples. 
 ### Contributing
 
 For a sample change, document the supported version, inputs and outputs, security invariants, steps and verification layer. Start with synthetic tests. Keep keys and session credentials out of reports and preserve existing live sessions. [Sample template](docs/design-patterns/dapp-template.md) · [Repository guidance](AGENTS.md)
+
+## Release candidate and contribution
+
+The [sample inventory](docs/sample-inventory.md) and [release verification summary](docs/release/verification-summary.md) distinguish local Devnet verification, partial implementations, experiments and research. See the [architecture](docs/architecture.md), [known limitations](docs/release/known-limitations.md), and [reproducibility report](docs/release/reproducibility.md).
+
+[Scaffold Kaspa](docs/scaffold-kaspa/README.md) provides the development workspace. [Speedrun Kaspa](docs/speedrun-kaspa/README.md) adds editable starters and browser verification for three challenges. A fresh Faucet volume needs funding. Keep existing funded browser sessions active and use a dedicated browser profile for each additional local instance.
+
+This project has received no external security audit. Use test funds and keep the app on loopback. [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+The source and teaching content license awaits maintainer approval. [Release candidate](docs/release/v0.1.0-release-candidate.md)

@@ -1,6 +1,6 @@
 # Phase 0〜33 最終レビュー
 
-[サンプル棚卸し](../sample-inventory.md) の Verified、Partial、Experimental を各サンプルの根拠とします。現行トップページのリンクはルートと開発ツールを除いて42画面です。このうち Phase 31 の新規暗号画面は Cryptography Lab と Hash Authorization の2画面で、暗号機能の確認範囲は [暗号能力表](../research/cryptographic-capability-matrix.md) に記録しています。Scaffold と Speedrun は開発ツール2画面として別に集計します。[Capability Matrix](../capability-matrix.md) は支出条件や署名、費用など個々の機能の証跡を示します。
+[サンプル棚卸し](../sample-inventory.md) の Verified、Partial、Experimental を各サンプルの根拠とします。集計単位の違いは [RC 検証集約](../release/verification-summary.md) に記載しています。Phase 31 の暗号画面は Cryptography Lab と Hash Authorization の2画面で、暗号機能の確認範囲は [暗号能力表](../research/cryptographic-capability-matrix.md) に記録しています。Scaffold と Speedrun は開発ツール2画面として別に集計します。[Capability Matrix](../capability-matrix.md) は支出条件や署名、費用など個々の機能の証跡を示します。
 
 - **実装済みの主な領域**は接続、Wallet／Transfer、Counter、Voting、Timelock、Multisig、Vault、Escrow、Token／NFT／Ticket、専用 Marketplace、Atomic Swap、Payment Suite と Subscription です。Covenant の認証、元本維持、A→B 状態継承、外部費用入力が繰り返し使われています。[設計パターン](../design-patterns/)
 - **部分完了**には共通資産の互換性、Crowdfunding の期限、汎用注文、移転可能 LP、Oracle の厳格な期限、Lending と Stablecoin の市場清算、汎用 DAO 実行が含まれます。[既知の制約](../known-limitations.md)

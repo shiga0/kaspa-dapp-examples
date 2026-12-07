@@ -5,3 +5,6 @@ node_modules/
 .DS_Store
 *.pem
 *.key
+__pycache__/
+*.py[cod]
+faucet-state/
