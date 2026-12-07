@@ -1,0 +1,27 @@
+pragma silverscript ^0.1.0;
+
+contract StarterCounter(pubkey owner, int initial_count) {
+    int count = initial_count;
+
+    entry increment(int delta, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(tx.inputs[0].value == 300000000 && tx.outputs[0].value == tx.inputs[0].value);
+        require(count >= 0 && delta >= 1 && delta <= 100 && count <= 2147483647 - delta);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { count: count + delta });
+    }
+
+    entry close(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.inputs[0].value == 300000000 && tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(checkSig(approval, owner));
+    }
+}

@@ -34,6 +34,7 @@
 | 29 | Native Privacy。SHA-256 Commit-Reveal と固定3人の秘密投票。ZK Voting・Authentication は研究。 [検証記録](docs/phase-29-privacy-verification.md) |
 | 30 | Native Games。盤面・勝敗、Commit-Reveal 抽選、Mock Oracle による予測結果の確定。 [検証記録](docs/phase-30-games-verification.md) |
 | 31 | Advanced Cryptography。SHA-256・Merkle 認可と回収、Lamport／PQ Lab。Native ZK と PQ Vault は研究段階。 [検証記録](docs/phase-31-cryptography-verification.md) |
+| 32 | Scaffold Kaspa。Counter／Relative Timelock、Preview・署名・Inspector・回収を共通化。 [検証記録](docs/phase-32-scaffold-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
 
 Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です。Phase 1 の5サンプルを分けた結果と分類の根拠は [棚卸し](docs/sample-inventory.md)、未達と研究候補は [Known Limitations](docs/known-limitations.md) と [Research Backlog](docs/research/backlog.md) に記載しています。

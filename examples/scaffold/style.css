@@ -1,0 +1,9 @@
+main { max-width: 70rem; }
+section { border-top: 1px solid #36534f; padding-block: 1rem; }
+.section-heading, .fields { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.overview { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(13rem,1fr)); }
+.overview div { background: #192926; padding: .8rem; border: 1px solid #36534f; border-radius: .35rem; }
+.overview dt { font-weight: 700; }
+.overview dd { margin: .4rem 0 0; overflow-wrap: anywhere; }
+pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+#history details { margin-block: .5rem; }

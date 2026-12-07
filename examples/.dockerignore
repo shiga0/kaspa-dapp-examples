@@ -273,3 +273,13 @@
 !09-cryptography/hash-authorization/scripts/*.mjs
 !09-cryptography/hash-authorization/scripts/*.js
 !09-cryptography/hash-authorization/scripts/compile.py
+
+!scaffold/
+!scaffold/index.html
+!scaffold/style.css
+!scaffold/browser.js
+!scaffold/lib/
+!scaffold/lib/*.mjs
+!scaffold/lib/compile.py
+!scaffold/templates/
+!scaffold/templates/*.sil

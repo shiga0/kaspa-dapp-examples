@@ -114,5 +114,8 @@ COPY 09-cryptography/hash-authorization/index.html ./09-cryptography/hash-author
 COPY 09-cryptography/hash-authorization/contracts/authorization.sil ./09-cryptography/hash-authorization/contracts/
 COPY 09-cryptography/hash-authorization/scripts/ ./09-cryptography/hash-authorization/scripts/
 COPY 09-cryptography/hash/index.html 09-cryptography/hash/browser.js ./09-cryptography/hash/
+COPY scaffold/index.html scaffold/style.css scaffold/browser.js ./scaffold/
+COPY scaffold/lib/ ./scaffold/lib/
+COPY scaffold/templates/*.sil ./scaffold/templates/
 USER node
 CMD ["node", "server.mjs"]

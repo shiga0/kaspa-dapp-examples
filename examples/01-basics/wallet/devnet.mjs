@@ -1,3 +1,5 @@
+import { createWorkspace, freeWorkspace } from '../scaffold/lib/workspace.mjs';
+import { createReadClient } from '../scaffold/lib/client.mjs';
 import { createAuthorization } from '../09-cryptography/hash-authorization/scripts/authorization.mjs';
 import { createMarket } from '../08-games/prediction-market/scripts/market.mjs';
 import { createDraw } from '../08-games/dice/scripts/draw.mjs';
@@ -167,6 +169,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       if (wallet.busy) continue;
       if (wallet.draft?.expires <= now) discardDraft(wallet);
       if (wallet.expires <= now) {
+        freeWorkspace(wallet);
         wallet.key.free();
         for (const signer of wallet.multisig?.signers ?? []) signer.key.free();
         for (const role of Object.values(wallet.vault?.roles ?? {})) role.key.free();
@@ -348,42 +351,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
     return wallet.lastTransfer;
   }
 
-  async function rest(path, signal, options) {
-    const result = await fetch(new URL(path, restUrl), {
-      ...options, redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
-    });
-    if (!result.ok) throw new Error('REST request failed.');
-    return result.json();
-  }
-
-  async function acceptance(rpc, signal, txid, withTimestamp = false) {
-    try {
-      const dag = await rpc.getBlockDagInfo();
-      const restNetwork = await rest('/info/network', signal);
-      if (restNetwork.networkName !== 'kaspa-devnet' || dag.network !== 'devnet' || !HASH.test(restNetwork.sink)) {
-        throw new Error('REST node mismatch.');
-      }
-      signal.throwIfAborted();
-      await rpc.getBlock({ hash: restNetwork.sink, includeTransactions: false });
-      const results = await rest('/transactions/acceptance', signal, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transactionIds: [txid] }),
-      });
-      const record = results.find(row => row.transactionId === txid);
-      if (!record || typeof record.accepted !== 'boolean') throw new Error('Invalid acceptance response.');
-      if (record.accepted && HASH.test(record.acceptingBlockHash)) {
-        signal.throwIfAborted();
-        const block = await rpc.getBlock({ hash: record.acceptingBlockHash, includeTransactions: false });
-        if (block.block?.verboseData?.isChainBlock) {
-          return { txid, state: 'accepted', block: record.acceptingBlockHash, source: 'REST indexer and wRPC',
-            ...(withTimestamp ? { acceptedAt: Number(block.block.header?.timestamp) } : {}) };
-        }
-      }
-    } catch {
-      return { txid, state: 'indexer-unavailable' };
-    }
-    return { txid, state: 'not-yet-indexed' };
-  }
+  const { rest, acceptance, indexer } = createReadClient(restUrl);
 
   const covenantDependencies = { sdk, RequestError, withUtxos, inputId, acceptance };
   const runCounter = createCounter(covenantDependencies);
@@ -401,6 +369,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runLending = createLending({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle });
   const runStableOracle = createOracle({ ...covenantDependencies, makeWallet, getFaucet, withNode }, stableOracleOptions);
   const runStablecoin = createStablecoin({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle: runStableOracle });
+  const runWorkspace = createWorkspace({ ...covenantDependencies, withNode, indexer, accountInfo, getFaucet });
   const runAuthorization = createAuthorization({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runMarket = createMarket({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runDraw = createDraw({ ...covenantDependencies, makeWallet, getFaucet, withNode });
@@ -484,6 +453,25 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         wallet.busy = true;
         locked = wallet;
         return send(200, await runLab(wallet, action, await readBody(request), RequestError));
+      }
+
+      const workspaceRoute = /^\/api\/devnet\/scaffold\/([a-z]+)$/.exec(path);
+      if (workspaceRoute) {
+        const [, action] = workspaceRoute;
+        if (!['status', 'compile', 'preview', 'sign', 'submit', 'discard', 'test', 'sweep'].includes(action)) {
+          throw new RequestError(404, 'Unknown Scaffold action.');
+        }
+        if (!localRpc) throw new RequestError(403, 'Scaffold requires the local Devnet endpoint.');
+        if (method !== (action === 'status' ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        let body;
+        if (action !== 'status') {
+          if (!wallet) throw new RequestError(409, 'Generate a development wallet first.');
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+          body = await readBody(request);
+        }
+        return send(200, await withNode((rpc, info, signal) => runWorkspace({ action, rpc, info, signal, wallet, body, localRpc })));
       }
 
       const authorizationRoute = /^\/api\/devnet\/hash-authorization\/([a-z]+)$/.exec(path);

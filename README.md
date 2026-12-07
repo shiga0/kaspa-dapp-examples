@@ -37,6 +37,7 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Privacy · Native Commit-Reveal](examples/07-privacy/commit-reveal/USAGE.md)
 - [Privacy · Secret Voting](examples/07-privacy/secret-voting/USAGE.md)
 - [Games · Tic-Tac-Toe](examples/08-games/tic-tac-toe/USAGE.md) · [Dice](examples/08-games/dice/USAGE.md) · [Lottery](examples/08-games/lottery/USAGE.md) · [Prediction Market](examples/08-games/prediction-market/USAGE.md)
+- [Scaffold Kaspa · Devnet starter workspace](docs/scaffold-kaspa/README.md)
 - [Cryptography · Hash and Lamport Lab](examples/09-cryptography/hash/README.md) · [Native Merkle Authorization](examples/09-cryptography/hash-authorization/USAGE.md)
 - [Security · Native Social Recovery](examples/06-security/recovery/USAGE.md)
 - [Governance · DAO Treasury and approved spending](examples/05-governance/treasury/USAGE.md)

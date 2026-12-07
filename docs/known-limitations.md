@@ -33,3 +33,5 @@ Phase 29 の投票内容は開示時に公開されます。匿名性、強制�
 Native Games は非換金の学習用結果のみ。Dice・Lottery は Selective Reveal、Tic-Tac-Toe は Timeout と Move の競合、Prediction は mock Oracle の共謀・可用性に依存します。Phase 29 初回試行の通常 UTXO 12 KAS は未回収です。[設計](research/games-design.md) · [Phase 29 資金記録](phase-29-privacy-verification.md)
 
 Phase 31 の Merkle・Preimage は公開され、Owner の Schnorr に依存する。full-size Native Lamport、Native PQ Vault、実 Proof による ZK 認可は未達。[検証](phase-31-cryptography-verification.md)
+
+Scaffold Kaspa の Prototype は Counter と Relative Timelock の固定テンプレートのみ。任意の Script・外部 Wallet・複数入力の資金集約・reorg 時の履歴再構築は未対応。[検証](phase-32-scaffold-verification.md)

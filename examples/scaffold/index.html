@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scaffold Kaspa</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/scaffold.css">
+  <script type="module" src="/scaffold.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Navigation"><a href="/">Examples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="#workspace">Workspace</a> <a href="#inspector">Inspector</a></nav>
+  <h1>Scaffold Kaspa</h1>
+  <p>Local Devnet development workspace · Community prototype</p>
+  <section aria-labelledby="dashboard-title">
+    <div class="section-heading"><h2 id="dashboard-title">Dashboard</h2><button id="refresh">Refresh</button></div>
+    <dl class="overview">
+      <div><dt>Node / RPC</dt><dd id="node">Connecting…</dd></div>
+      <div><dt>REST / Indexer</dt><dd id="indexer">—</dd></div>
+      <div><dt>Wallet / UTXOs</dt><dd id="wallet-status">—</dd></div>
+    </dl>
+    <p id="status" role="status"></p>
+    <p id="setup">Create a development wallet and fund one UTXO with more than 3 KAS before preparing genesis.</p>
+    <a href="/wallet">Open Wallet</a> · <a href="/faucet" id="faucet">Request Devnet KAS</a>
+  </section>
+  <section id="workspace" aria-labelledby="workspace-title">
+    <h2 id="workspace-title">Contract workspace</h2>
+    <div class="fields">
+      <label>Starter <select id="template"><option value="counter">Counter</option><option value="timelock">Relative Timelock</option></select></label>
+      <label id="parameter-label">Initial count <input id="parameter" value="0" inputmode="numeric"></label>
+      <button id="compile" disabled>Compile</button>
+      <button id="genesis" disabled>Preview Genesis</button>
+    </div>
+    <details><summary>Silverscript and ABI</summary><pre id="source"></pre><pre id="abi"></pre><pre id="artifact"></pre></details>
+    <div class="fields">
+      <label>Increment amount <input id="delta" value="1" inputmode="numeric"></label>
+      <button id="increment" disabled>Preview Increment</button>
+      <button id="close" disabled>Preview Close</button>
+    </div>
+    <p id="instance"></p>
+  </section>
+  <section id="inspector" aria-labelledby="inspector-title">
+    <h2 id="inspector-title">Transaction inspector</h2>
+    <pre id="preview">Prepare a transaction to inspect inputs, outputs and fees.</pre>
+    <button id="sign" disabled>Sign Preview</button>
+    <button id="submit" disabled>Submit Signed Transaction</button>
+    <button id="discard" disabled>Discard Preview</button>
+    <h3>Recent transactions</h3>
+    <div id="history"></div>
+  </section>
+  <section aria-labelledby="tests-title">
+    <h2 id="tests-title">Verification</h2>
+    <label>Devnet rejection test
+      <select id="scenario"><option value="signature">Invalid signature</option><option value="successor">Unexpected successor</option><option value="covenant">Covenant ID substitution</option><option value="amount">Principal reduction</option></select>
+    </label>
+    <button id="test" disabled>Run Rejection Test</button>
+    <pre id="test-result" aria-live="polite"></pre>
+    <button id="sweep" disabled>Return Test KAS to Faucet</button>
+  </section>
+</main></body>
+</html>
