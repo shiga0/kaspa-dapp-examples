@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Oracle · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Native Oracle</h1>
+  <p>Local Devnet · Simulated KAS/USD prices · No on-chain expiry</p>
+  <p id="oracle-wallet"></p>
+  <button id="oracle-generate" disabled>Generate Participants</button>
+  <button id="oracle-refresh">Refresh</button>
+  <ul id="oracle-roles"></ul>
+  <p id="status" role="status"></p>
+  <h2>Publisher Dashboard</h2>
+  <label for="oracle-publisher">Publisher</label>
+  <select id="oracle-publisher"><option value="a">Publisher A</option><option value="b">Publisher B</option><option value="c">Publisher C</option></select>
+  <label for="oracle-price">Price (scale 100,000,000)</label><input id="oracle-price" inputmode="numeric" value="5000000">
+  <label for="oracle-round">Report round</label><input id="oracle-round" inputmode="numeric" value="1">
+  <button id="oracle-message" disabled>Create Price Message</button>
+  <button id="oracle-sign" disabled>Sign Report</button>
+  <button id="oracle-verifymessage" disabled>Verify Signed Report</button>
+  <pre id="oracle-report"></pre>
+  <h2>Aggregation</h2>
+  <pre id="oracle-reports"></pre>
+  <button id="oracle-aggregate" disabled>Verify Reports and Calculate Median</button>
+  <p id="oracle-median"></p>
+  <label for="oracle-approvals">Publish approvals</label>
+  <select id="oracle-approvals"><option value="ab">A + B</option><option value="ac">A + C</option><option value="bc">B + C</option></select>
+  <button id="oracle-initialize" disabled>Initialize Feed · lock 1 KAS</button>
+  <button id="oracle-publish" disabled>Publish Price</button>
+  <button id="oracle-close" disabled>Close Feed</button>
+  <h2>Oracle Dashboard</h2>
+  <pre id="oracle-feed"></pre>
+  <h2>Consumer</h2>
+  <label for="oracle-threshold">Maximum price (scale 100,000,000)</label><input id="oracle-threshold" inputmode="numeric" value="4000000">
+  <label for="oracle-minimum">Minimum Oracle round</label><input id="oracle-minimum" inputmode="numeric" value="1">
+  <button id="oracle-lock" disabled>Lock 1 KAS for Payment</button>
+  <label for="oracle-payment">Active payment</label><select id="oracle-payment"></select>
+  <p id="oracle-condition"></p>
+  <button id="oracle-pay" disabled>Execute Conditional Payment</button>
+  <button id="oracle-refund" disabled>Refund Payment</button>
+  <h2>Return Test Funds</h2>
+  <label for="oracle-return-role">Wallet</label>
+  <select id="oracle-return-role"><option value="aggregator">Aggregator</option><option value="consumer">Consumer</option></select>
+  <button id="oracle-sweep" disabled>Return KAS to Faucet</button>
+  <h2>Transaction Inspector</h2>
+  <pre id="oracle-history"></pre>
+  <details><summary>Silverscript source</summary><pre id="oracle-source"></pre></details>
+</main></body>
+</html>

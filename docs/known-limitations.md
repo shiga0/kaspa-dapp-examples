@@ -17,3 +17,5 @@ Payment Suite は通常 P2PK と一時セッションで請求を管理します
 Subscription は1期ずつの相対 DAA 支払いと即時解約を採用しました。厳密な実時間上限、遅延分の一括精算、独立 UTXO スケジュール、チャネル、サービス提供の証明は対象外です。[設計](../examples/02-payments/subscription/README.md)
 
 Phase 22 は売り UTXO を固定した全量原子的マッチと Buy の取消を追加しました。独立した汎用 Buy、買い部分約定、価格改善、ネットワーク全体の検索・優先順位、共通資産は未達です。[検証](phase-22-advanced-orderbook-verification.md)
+
+Native Oracle は署名、Covenant ID、テンプレートと価格閾値を検証します。実市場の正確性と厳密なオンチェーン鮮度は未達です。後継 UTXO の DAA は元の観測 DAA として使えません。[設計](research/oracle-design.md)

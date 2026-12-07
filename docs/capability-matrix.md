@@ -77,3 +77,5 @@ Phase 21 は Phase 20 の通常請求と、相対 DAA・固定支払先・固定
 Phase 22 は Native Orderbook 行の機能に加え、KIP-20・入力 Script・outpoint を照合する別 Buy Covenant と同一取引で決済します。[検証記録](phase-22-advanced-orderbook-verification.md)
 
 Phase 23 Advanced Native AMM は別 Covenant 上で価格手数料・固定 LP・全回収を扱います。任意 LP と共通資産は未実装です。[検証記録](phase-23-advanced-amm-verification.md)
+
+Phase 24 はメッセージ署名、定足数承認、別 Covenant との同時消費による状態照合を扱います。厳密な鮮度は未達です。[検証](phase-24-oracle-verification.md)

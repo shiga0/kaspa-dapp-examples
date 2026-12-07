@@ -25,7 +25,8 @@
 | 20 | Native Payment Suite Level 1〜3。Invoice、Tipping、Micropayment。Level 4 Batch と Level 5 Native Token Payment は未実装。 [検証記録](docs/phase-20-payment-suite-verification.md) |
 | 21 | Native Subscription。手動更新、事前払い、相対 DAA の Covenant 支払い、固定先への解約返金。 [検証記録](docs/phase-21-subscription-verification.md) |
 | 22 | Advanced Native Orderbook。Phase 14 売り契約を維持し、売りを指定した全量 Buy、取消、同一価格の原子的マッチを検証。汎用 Buy・部分 Buy・価格改善・共通資産は未達。 [検証記録](docs/phase-22-advanced-orderbook-verification.md) |
-| 23 | Advanced Native AMM。0.3% Swap 手数料と固定 2 LP の比例入金・部分回収・全回収。移転可能な LP と共通資産は未達。 [検証記録](docs/phase-23-advanced-amm-verification.md) |
+| 23 | Advanced Native AMM。0.3% Swap 手数料と固定 2 LP の比例入金・部分回収・全回収。移転可能な LP、任意参加型 LP、共通 Token は未達。 [検証記録](docs/phase-23-advanced-amm-verification.md) |
+| 24 | Native Oracle。署名付き価格、定足数承認、別 Covenant の価格条件付き支払い。厳密なオンチェーン鮮度と高度な Oracle は未達。 [検証記録](docs/phase-24-oracle-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
 
 Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です。Phase 1 の5サンプルを分けた結果と分類の根拠は [棚卸し](docs/sample-inventory.md)、未達と研究候補は [Known Limitations](docs/known-limitations.md) と [Research Backlog](docs/research/backlog.md) に記載しています。

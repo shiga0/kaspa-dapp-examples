@@ -173,3 +173,11 @@
 
 !04-defi/amm/contracts/advanced.sil
 !04-defi/amm/scripts/compile_advanced.py
+
+!04-defi/oracle/
+!04-defi/oracle/index.html
+!04-defi/oracle/contracts/
+!04-defi/oracle/contracts/*.sil
+!04-defi/oracle/scripts/
+!04-defi/oracle/scripts/*.mjs
+!04-defi/oracle/scripts/compile.py

@@ -142,3 +142,7 @@ Phase 14 の全量と部分約定は数量・費用と取引形状が異なり�
 ## Phase 23 Advanced Native AMM
 
 初期化・双方向 Swap・LP 追加・部分および全回収の入力数、出力数、Script 長、mass、ネットワーク手数料は [Phase 23 実測](../phase-23-advanced-amm-verification.md) に記録します。Phase 15 と Phase 23 は支出 Script、入力構成、Reserve、fee estimate が異なります。
+
+## Phase 24 Native Oracle
+
+署名レポート、Script サイズ、初期化・更新・Consumer 決済・回収の mass、入出力数、ネットワーク手数料と承認観測時間を [Phase 24 検証記録](../phase-24-oracle-verification.md) に記録します。

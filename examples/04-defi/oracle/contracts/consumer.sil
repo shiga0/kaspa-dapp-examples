@@ -1,0 +1,31 @@
+pragma silverscript ^0.1.0;
+
+contract OraclePayment(byte[32] oracle_id, byte[32] oracle_template, byte[32] identity, int prefix, int suffix, int threshold,
+                       int minimum_round, pubkey beneficiary, pubkey recovery) {
+    struct Quote {
+        int price;
+        int round;
+        int observed;
+        byte[32] oracle;
+    }
+
+    entry pay() {
+        require(this.activeInputIndex == 1 && tx.inputs.length == 3 && tx.outputs.length == 3);
+        require(OpInputCovenantId(0) == oracle_id && OpOutputCovenantId(0) == oracle_id);
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputIdx(0, 0) == 0);
+        require(tx.outputs[0].scriptPubKey == tx.inputs[0].scriptPubKey);
+        require(tx.inputs[0].value == 100000000 && tx.outputs[0].value == tx.inputs[0].value);
+        Quote quote = readInputStateWithTemplate(0, prefix, suffix, oracle_template);
+        require(quote.oracle == identity);
+        require(quote.price > 0 && quote.price <= threshold && quote.round >= minimum_round);
+        require(tx.inputs[1].value == 100000000 && tx.outputs[1].value == tx.inputs[1].value);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(beneficiary)));
+    }
+
+    entry refund(sig approval) {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.inputs[0].value == 100000000 && tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(recovery)));
+        require(checkSig(approval, recovery));
+    }
+}

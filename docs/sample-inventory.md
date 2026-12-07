@@ -45,3 +45,4 @@ Phase 番号は ROADMAP の実装行に対応します。**Verified** は基本�
 
 | 22 / defi | [Advanced Native Orderbook](../examples/04-defi/orderbook/README.md) | Partial | 固定された売り UTXO に対する全量 Buy、取消、原子的マッチ。汎用 Buy・部分 Buy・共通資産は未達 |
 | 23 / defi | [Advanced Native AMM](../examples/04-defi/amm/README.md) | Partial | 専用 genesis、手数料、固定 2 LP、部分回収と Pool 終了。移転可能 LP・共通資産は未達 |
+| 24 / defi | [Native Oracle](../examples/04-defi/oracle/README.md) | Partial | 模擬価格、固定 3 発行者中2署名、系譜を認証した決済。厳密な期限上限は未達 |

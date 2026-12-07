@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('oracle-generate')) return initializeOracle(wallet);
   if ($('amm-initialize')) return initializeAmm(wallet);
   if ($('dao-proposal')) return initializeDao(wallet);
   if ($('pq-algorithm')) return initializePqLab(wallet);
@@ -1990,4 +1991,86 @@ async function initializeSubscription(wallet) {
   for (const action of ['pay', 'cancel']) el(action).onclick = () => run(action, interval());
   for (const id of ['plans', 'manual', 'contract']) el(id).onchange = () => { draftId = null; render(); };
   await run();
+}
+
+async function initializeOracle(wallet) {
+  const el = id => $('oracle-' + id);
+  let data;
+  let signedReport;
+  const price = value => (value / 100_000_000).toFixed(8) + ' USD';
+  function enable(id, available) {
+    el(id).disabled = !available;
+    el(id).dataset.available = String(Boolean(available));
+  }
+  function condition() {
+    const payment = data.payments.find(row => row.outpoint === el('payment').value);
+    const satisfied = payment && data.feed && data.feed.price <= payment.threshold && data.feed.round >= payment.minimumRound;
+    el('condition').textContent = payment
+      ? `Price ≤ ${price(payment.threshold)} · Round ≥ ${payment.minimumRound} · ${satisfied ? 'Satisfied' : 'Waiting for a qualifying price and round'}`
+      : 'Select an accepted payment.';
+    enable('pay', satisfied);
+    enable('refund', payment);
+  }
+  async function refresh() {
+    data = await api('oracle/status');
+    const feed = data.feed;
+    const previous = data.history.filter(row => ['initialize', 'publish'].includes(row.action) &&
+      row.confirmation?.state === 'accepted').at(-2)?.created[0];
+    el('wallet').textContent = wallet ? `Temporary key session expires at ${wallet.expiresAt}.` : 'Create a temporary wallet first.';
+    el('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, address]) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address });
+      link.textContent = 'Fund ' + role;
+      item.append(role, ' · ', link);
+      if ('abc'.includes(role)) item.append(' · ' + data.publisherKeys['abc'.indexOf(role)]);
+      return item;
+    }));
+    el('feed').textContent = feed ? [
+      `Oracle ID: ${data.identity}`, `Covenant ID: ${feed.covenantId}`, `Current UTXO: ${feed.outpoint}`,
+      `Price: ${price(feed.price)} · Round ${feed.round}`,
+      previous && `Previous price: ${price(previous.price)}`,
+      `Publisher observation: ${new Date(feed.observed * 1000).toISOString()}`,
+      'Accepted · 1 KAS locked',
+    ].filter(Boolean).join('\n') : 'No accepted feed.';
+    const selected = el('payment').value;
+    el('payment').replaceChildren(...data.payments.map(row =>
+      new Option(`${price(row.threshold)} · ${row.outpoint}`, row.outpoint)));
+    if (data.payments.some(row => row.outpoint === selected)) el('payment').value = selected;
+    condition();
+    enable('generate', wallet && !data.roles);
+    for (const id of ['message', 'sign', 'sweep']) enable(id, data.roles);
+    enable('aggregate', data.reports.length === 3);
+    enable('verifymessage', signedReport);
+    enable('initialize', data.roles && !data.history.some(row => row.action === 'initialize'));
+    for (const id of ['publish', 'close', 'lock']) enable(id, feed);
+    el('reports').textContent = data.reports.map(row => `Publisher ${row.role.toUpperCase()} · Round ${row.round} · ${price(row.price)}`).join('\n');
+    el('median').textContent = data.median ? `Verified off-chain median: ${price(data.median)}` : '';
+    el('source').textContent = [data.source.feed, data.source.consumer].join('\n\n');
+    el('history').textContent = data.history.toReversed().map(row => [
+      `${row.action} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`, row.txid,
+      `Inputs: ${[...row.spent, row.feeInput].join(', ')}`,
+      ...row.created.map(out => `Output: ${out.outpoint} · ${kas(out.kas)} · ${out.address}${out.round ? ` · Round ${out.round} · ${price(out.price)} · ${out.covenantId}` : ''}`),
+      `Mass: ${row.mass} · Network fee: ${kas(row.fee)}`,
+    ].join('\n')).join('\n\n');
+  }
+  el('payment').onchange = condition;
+  el('refresh').onclick = event => perform(event, refresh);
+  for (const action of ['generate', 'message', 'sign', 'verifymessage', 'aggregate', 'initialize', 'publish', 'close', 'lock', 'pay', 'refund', 'sweep']) {
+    el(action).onclick = event => perform(event, async () => {
+      const result = await api('oracle/' + action, {
+        outpoint: data.feed?.outpoint, payment: el('payment').value, price: el('price').value,
+        round: el('round').value, threshold: el('threshold').value, minimumRound: el('minimum').value,
+        report: signedReport, approvals: [...el('approvals').value], role: el(action === 'sweep' ? 'return-role' : 'publisher').value,
+      });
+      if (action === 'sign') signedReport = result;
+      if (action === 'verifymessage') status.textContent = 'Signature, domain and round verified.';
+      if (action === 'message' || action === 'sign') {
+        el('report').textContent = [result.message, result.signature].filter(Boolean).join('\n\n');
+      }
+      if (result.txid) status.textContent = result.txid;
+      await refresh();
+    });
+  }
+  await refresh();
 }

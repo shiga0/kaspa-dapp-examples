@@ -23,3 +23,5 @@ Phase 21 は相対 DAA、固定元本と固定返金先を検証しました。�
 Phase 22 の対象固定型 Buy を起点に、別資産テンプレートの認証、買い部分約定の後継、価格改善の差額配分、公開注文検索を研究します。[方式比較](orderbook-composability.md)
 
 Advanced AMM の次の研究項目は正規の LP 発行・移転・焼却を Pool の Reserve と結ぶ方法、共通 Token の条件付き委任、および複数 Pool と競合を含む mass 測定です。[設計比較](amm-liquidity.md)
+
+Oracle の研究課題は厳密なオンチェーン鮮度、認証済みの独立レポート集約、分散 Publisher、独立 Attestation UTXO と回収です。Lending と Stablecoin の清算は価格停止・期限・乖離・認証条件に依存します。[設計](oracle-design.md)
