@@ -16,3 +16,5 @@
 | Governance | 関連 31–32、35 Designing and Partially Implementing a Kaspa Application | [Voting](../examples/05-governance/voting/USAGE.md) · [DAO](../examples/05-governance/dao/USAGE.md) |
 | Security | 20 Kaspa Network Security & Finality、28 Devnet & Integration Testing | [アプリのセキュリティモデル](security/README.md) |
 | Post-Quantum Cryptography | 関連 03 Cryptographic Foundations | [署名ラボと調査](research/post-quantum-cryptography.md) |
+
+Phase 31 はハッシュのドメイン分離、*ordered* Merkle tree、outpoint・出力の拘束、ワンタイム鍵の状態をローカル実験に対応付ける。[暗号能力表](research/cryptographic-capability-matrix.md)

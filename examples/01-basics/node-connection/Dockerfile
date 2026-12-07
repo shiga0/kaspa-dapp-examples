@@ -110,5 +110,9 @@ COPY 08-games/lottery/index.html ./08-games/lottery/
 COPY 08-games/prediction-market/index.html ./08-games/prediction-market/
 COPY 08-games/prediction-market/contracts/prediction.sil ./08-games/prediction-market/contracts/
 COPY 08-games/prediction-market/scripts/ ./08-games/prediction-market/scripts/
+COPY 09-cryptography/hash-authorization/index.html ./09-cryptography/hash-authorization/
+COPY 09-cryptography/hash-authorization/contracts/authorization.sil ./09-cryptography/hash-authorization/contracts/
+COPY 09-cryptography/hash-authorization/scripts/ ./09-cryptography/hash-authorization/scripts/
+COPY 09-cryptography/hash/index.html 09-cryptography/hash/browser.js ./09-cryptography/hash/
 USER node
 CMD ["node", "server.mjs"]

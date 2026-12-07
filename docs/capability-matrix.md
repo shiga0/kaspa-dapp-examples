@@ -91,3 +91,5 @@ Phase 28 は単一 KAS Covenant の残額継承、2-of-3 Schnorr 署名と候補
 Phase 29 は SHA-256 の開示照合、CSV 下限、署名付き固定メンバー投票、Covenant の集計継承を扱います。[検証](phase-29-privacy-verification.md)
 
 Phase 30 は 3×3 盤面の単一セル更新と勝敗、抽選の Commitment と決定論的な集計、Phase 24 Oracle の正規系譜に結び付く予測を扱います。[検証](phase-30-games-verification.md)
+
+Phase 31 の SHA-256 と深度2 Merkle は実 Devnet で元本拘束を確認。Lamport はブラウザと縮小 VM、PQ は既存オフチェーン Lab、ZK は仕様調査。[暗号能力表](research/cryptographic-capability-matrix.md)

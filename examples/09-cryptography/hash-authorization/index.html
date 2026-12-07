@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hash Authorization · Kaspa DApp Examples</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/hash-authorization.js"></script>
+</head>
+<body><main>
+<nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/cryptography">Cryptography Lab</a></nav>
+<h1>Hash Authorization</h1>
+<p>Local Devnet · Four leaves · SHA-256 · Schnorr owner signature · 3 KAS principal</p>
+<p>Fund Owner and Executor. Keep this tab open to preserve the opening. Recovery after the DAA delay only requires the Owner key.</p>
+<button id="auth-generate" disabled>Generate Participants</button>
+<button id="auth-refresh">Refresh</button>
+<p id="auth-status" role="status"></p>
+<details><summary>Roles and public keys</summary><ul id="auth-roles"></ul></details>
+<h2>Merkle Proof</h2>
+<pre id="auth-tree"></pre>
+<button id="auth-verify" disabled>Verify Proof Locally</button>
+<h2>Authorization</h2>
+<label for="auth-delay">Recovery delay (DAA units)</label><input id="auth-delay" value="300" inputmode="numeric">
+<button id="auth-create" disabled>Generate Secret and Commit</button>
+<button id="auth-redeem" disabled>Redeem to Fixed Recipient</button>
+<button id="auth-recover" disabled>Recover to Owner</button>
+<pre id="auth-state"></pre>
+<details><summary>Silverscript</summary><pre id="auth-source"></pre></details>
+<h2>Transaction Inspector</h2>
+<pre id="auth-history"></pre>
+<label for="auth-role">Wallet</label><select id="auth-role"></select>
+<button id="auth-sweep" disabled>Return to Faucet</button>
+</main></body></html>

@@ -1,3 +1,4 @@
+import { createAuthorization } from '../09-cryptography/hash-authorization/scripts/authorization.mjs';
 import { createMarket } from '../08-games/prediction-market/scripts/market.mjs';
 import { createDraw } from '../08-games/dice/scripts/draw.mjs';
 import { createGame } from '../08-games/tic-tac-toe/scripts/game.mjs';
@@ -184,6 +185,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.lending?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.stablecoin?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.stableOracle?.roles ?? {})) role.key.free();
+        for (const role of Object.values(wallet.authorization?.roles ?? {})) role.key.free();
         for (const sample of [wallet.prediction, wallet.predictionOracle]) {
           for (const role of Object.values(sample?.roles ?? {})) role.key.free();
         }
@@ -399,6 +401,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runLending = createLending({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle });
   const runStableOracle = createOracle({ ...covenantDependencies, makeWallet, getFaucet, withNode }, stableOracleOptions);
   const runStablecoin = createStablecoin({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle: runStableOracle });
+  const runAuthorization = createAuthorization({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runMarket = createMarket({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runDraw = createDraw({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runGame = createGame({ ...covenantDependencies, makeWallet, getFaucet, withNode });
@@ -481,6 +484,25 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         wallet.busy = true;
         locked = wallet;
         return send(200, await runLab(wallet, action, await readBody(request), RequestError));
+      }
+
+      const authorizationRoute = /^\/api\/devnet\/hash-authorization\/([a-z]+)$/.exec(path);
+      if (authorizationRoute) {
+        const [, action] = authorizationRoute;
+        if (!['status', 'generate', 'create', 'redeem', 'recover', 'test', 'sweep'].includes(action)) {
+          throw new RequestError(404, 'Unknown authorization action.');
+        }
+        if (!localRpc) throw new RequestError(403, 'Hash authorization requires the local Devnet endpoint.');
+        if (method !== (action === 'status' ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        let body;
+        if (action !== 'status') {
+          if (!wallet) throw new RequestError(409, 'Generate and fund a wallet first.');
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+          body = await readBody(request);
+        }
+        return send(200, await withNode((rpc, info, signal) => runAuthorization({ action, rpc, info, signal, wallet, body })));
       }
 
       const gameRoute = /^\/api\/devnet\/(tic-tac-toe|dice|lottery|prediction-market)\/([a-z]+)$/.exec(path);

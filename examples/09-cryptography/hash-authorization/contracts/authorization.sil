@@ -1,0 +1,38 @@
+pragma silverscript ^0.1.0;
+
+contract MerkleAuthorization(pubkey owner, pubkey recipient, byte[32] context, byte[32] root, byte[32] commitment,
+                             byte[9] domain, byte[1] leaf_tag, byte[1] node_tag, int delay) {
+    function preserve(pubkey destination) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.inputs[0].value == 300000000);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(destination)));
+    }
+
+    entry redeem(byte[32] secret, byte[32] sibling, byte[32] uncle, int directions, sig approval) {
+        require(directions >= 0 && directions <= 3);
+        byte[32] value = sha256(leaf_tag + context + byte[](owner));
+        if (directions % 2 == 0) {
+            value = sha256(byte[](node_tag) + value + sibling);
+        } else {
+            value = sha256(byte[](node_tag) + sibling + value);
+        }
+        if (directions < 2) {
+            value = sha256(byte[](node_tag) + value + uncle);
+        } else {
+            value = sha256(byte[](node_tag) + uncle + value);
+        }
+        require(value == root);
+        require(sha256(byte[](domain) + context + secret) == commitment);
+        preserve(recipient);
+        require(checkSig(approval, owner));
+    }
+
+    entry recover(sig approval) {
+        require(this.ageDaa >= delay);
+        preserve(owner);
+        require(checkSig(approval, owner));
+    }
+}

@@ -260,3 +260,16 @@
 !08-games/prediction-market/scripts/*.mjs
 !08-games/prediction-market/scripts/*.js
 !08-games/prediction-market/scripts/compile.py
+
+!09-cryptography/
+!09-cryptography/hash/
+!09-cryptography/hash/index.html
+!09-cryptography/hash/browser.js
+!09-cryptography/hash-authorization/
+!09-cryptography/hash-authorization/index.html
+!09-cryptography/hash-authorization/contracts/
+!09-cryptography/hash-authorization/contracts/*.sil
+!09-cryptography/hash-authorization/scripts/
+!09-cryptography/hash-authorization/scripts/*.mjs
+!09-cryptography/hash-authorization/scripts/*.js
+!09-cryptography/hash-authorization/scripts/compile.py

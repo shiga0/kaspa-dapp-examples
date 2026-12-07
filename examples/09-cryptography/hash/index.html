@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptography Lab · Kaspa DApp Examples</title>
+<link rel="stylesheet" href="/style.css"><script type="module" src="/cryptography.js"></script>
+</head><body><main>
+<nav aria-label="Samples"><a href="/">Samples</a> <a href="/hash-authorization">Hash Authorization</a> <a href="/post-quantum-vault">Post-Quantum Lab</a></nav>
+<h1>Cryptography Lab</h1>
+<h2>SHA-256</h2>
+<label for="hash-input">UTF-8 input</label><textarea id="hash-input"></textarea>
+<label for="hash-domain">Optional UTF-8 domain</label><input id="hash-domain" maxlength="64">
+<button id="hash-run">Calculate SHA-256</button>
+<pre id="hash-result" aria-live="polite"></pre>
+<h2>Lamport One-Time Signature</h2>
+<p>Browser-only teaching lab. SHA-256 digest, 512 independent 32-byte secret values. Generate a fresh key for each signature.</p>
+<label for="lamport-input">Message to sign or verify</label><textarea id="lamport-input"></textarea>
+<button id="lamport-generate">Generate One-Time Key</button>
+<button id="lamport-sign" disabled>Sign Once</button>
+<button id="lamport-verify" disabled>Verify Against Current Message</button>
+<p id="lamport-status" role="status">No key</p>
+<pre id="lamport-result"></pre>
+<details><summary>Public signature bytes</summary><pre id="lamport-signature"></pre></details>
+</main></body></html>

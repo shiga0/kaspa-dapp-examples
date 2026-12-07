@@ -164,3 +164,5 @@ Genesis、入金、提案、投票、実行、全額終了と carrier 返却の 
 - Phase 29 は Salt／hash の固定長、Script サイズ、入力予算、取引 mass と手数料を記録します。[計測](../phase-29-privacy-verification.md)
 
 - Phase 30 は Genesis、ゲーム内更新、Oracle 同時消費、終端と回収の SDK mass・手数料・compute budget を記録します。[計測](../phase-30-games-verification.md)
+
+- Phase 31 の実 Devnet mass・手数料と、既存 PQ Lab の7回のオフチェーン測定を分けて掲載。[計測](../phase-31-cryptography-verification.md)

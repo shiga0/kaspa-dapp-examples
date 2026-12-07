@@ -29,3 +29,5 @@
 - Phase 29 の Salt はブラウザタブで生成し、Commit は digest のみを送信します。Reveal は開示データを公開します。[秘匿範囲](../research/privacy-design.md)
 
 - Native Games はゲームのルール、署名、取引元本を検証します。乱数の可用性や Beacon、価格の真実性や取引順序の公平性は別の信頼条件です。[乱数](../research/randomness-security.md) · [Games 設計](../research/games-design.md)
+
+- メンバー証明と Preimage 照合は受取先・金額・認可の拘束と組み合わせる。Lamport の鍵は UTXO の消費とは別に一回限りで管理する。[取引拘束](../research/hash-based-authorization.md) · [鍵の移行](../research/post-quantum-migration.md)
