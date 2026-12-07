@@ -43,6 +43,7 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | DeFi · Native Orderbook | [売り注文と部分約定・対象指定の買い注文](examples/04-defi/orderbook/USAGE.md) |
 | Privacy · Commit-Reveal | [Commit と開示、資金回収](examples/07-privacy/commit-reveal/USAGE.md) |
 | Privacy · Secret Voting | [固定3名の秘密投票](examples/07-privacy/secret-voting/USAGE.md) |
+| Games · Native Games | [Tic-Tac-Toe](examples/08-games/tic-tac-toe/USAGE.md) · [Dice](examples/08-games/dice/USAGE.md) · [Lottery](examples/08-games/lottery/USAGE.md) · [Prediction Market](examples/08-games/prediction-market/USAGE.md) |
 | Security · Native Social Recovery | [2-of-3 Guardian による遅延付き鍵回復](examples/06-security/recovery/USAGE.md) |
 | Governance · DAO Treasury | [固定メンバーの投票と承認支出](examples/05-governance/treasury/USAGE.md) |
 | DeFi · Native Stablecoin | [担保付き発行・焼却・担保回収](examples/04-defi/stablecoin/USAGE.md) |

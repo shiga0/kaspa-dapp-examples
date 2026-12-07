@@ -99,5 +99,16 @@ COPY 07-privacy/commit-reveal/contracts/*.sil ./07-privacy/commit-reveal/contrac
 COPY 07-privacy/commit-reveal/scripts/ ./07-privacy/commit-reveal/scripts/
 COPY 07-privacy/secret-voting/index.html ./07-privacy/secret-voting/
 COPY 07-privacy/secret-voting/contracts/*.sil ./07-privacy/secret-voting/contracts/
+COPY 08-games/tic-tac-toe/index.html 08-games/tic-tac-toe/style.css ./08-games/tic-tac-toe/
+COPY 08-games/tic-tac-toe/contracts/board.sil ./08-games/tic-tac-toe/contracts/
+COPY 08-games/tic-tac-toe/scripts/ ./08-games/tic-tac-toe/scripts/
+COPY 08-games/shared/transactions.mjs ./08-games/shared/
+COPY 08-games/dice/index.html ./08-games/dice/
+COPY 08-games/dice/contracts/draw.sil ./08-games/dice/contracts/
+COPY 08-games/dice/scripts/ ./08-games/dice/scripts/
+COPY 08-games/lottery/index.html ./08-games/lottery/
+COPY 08-games/prediction-market/index.html ./08-games/prediction-market/
+COPY 08-games/prediction-market/contracts/prediction.sil ./08-games/prediction-market/contracts/
+COPY 08-games/prediction-market/scripts/ ./08-games/prediction-market/scripts/
 USER node
 CMD ["node", "server.mjs"]

@@ -1,0 +1,13 @@
+#game-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(3.25rem, 5rem));
+  gap: .4rem;
+  margin-block: .75rem;
+  width: fit-content;
+}
+
+#game-board button {
+  aspect-ratio: 1;
+  margin: 0;
+  font-size: 1.6rem;
+}

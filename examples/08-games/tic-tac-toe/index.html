@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic-Tac-Toe · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tic-tac-toe.css">
+  <script type="module" src="/tic-tac-toe.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Tic-Tac-Toe</h1>
+  <p>Local Devnet · 3 KAS recoverable principal · Separate inputs pay fees</p>
+  <p>Fund Owner for the principal and Executor for fees. Player X and Player O use separate keys in this development session.</p>
+  <button id="game-generate" disabled>Generate Players</button>
+  <button id="game-refresh">Refresh</button>
+  <p id="game-status" role="status"></p>
+  <details><summary>Players and fee wallets</summary><ul id="game-roles"></ul></details>
+  <label for="game-delay">Inactivity timeout (DAA score units)</label><input id="game-delay" inputmode="numeric" value="300">
+  <button id="game-create" disabled>Create Game</button>
+  <h2>Board</h2>
+  <p id="game-turn"></p>
+  <div id="game-board" aria-label="Tic-Tac-Toe board"></div>
+  <pre id="game-state"></pre>
+  <label><input type="checkbox" id="game-x"> Player X approves cancellation</label>
+  <label><input type="checkbox" id="game-o"> Player O approves cancellation</label>
+  <button id="game-cancel" disabled>Cancel Game</button>
+  <button id="game-timeout" disabled>Recover by Timeout</button>
+  <button id="game-close" disabled>Close and Recover Principal</button>
+  <details><summary>Silverscript source</summary><pre id="game-source"></pre></details>
+  <h2>Transaction Inspector</h2>
+  <pre id="game-history"></pre>
+  <h2>Return test funds</h2>
+  <label for="game-role">Wallet</label><select id="game-role"></select>
+  <button id="game-sweep" disabled>Return to Faucet</button>
+</main></body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prediction Market · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/prediction.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Prediction Market</h1>
+  <p>Will the mock KAS/USD price reach 0.05 at round 2?</p>
+  <p>Local Devnet · No wagers or prizes · Two mock publishers authorize the observation</p>
+  <button id="market-generate" disabled>Generate Participants</button>
+  <button id="market-refresh">Refresh</button>
+  <p id="market-status" role="status"></p>
+  <details><summary>Participants and funding addresses</summary><ul id="market-roles"></ul></details>
+  <p>Fund Owner for the Oracle carrier and market principal. Fund Executor separately for market fees.</p>
+  <h2>Mock Oracle</h2>
+  <pre id="market-feed"></pre>
+  <label for="market-price">Mock price in units of 10⁻⁸ USD</label><input id="market-price" inputmode="numeric" value="5000000">
+  <button id="market-feedinitialize" disabled>Initialize Oracle Round 1</button>
+  <button id="market-feedpublish" disabled>Publish as Two Mock Publishers</button>
+  <button id="market-feedclose" disabled>Close Oracle</button>
+  <h2>Predictions</h2>
+  <pre id="market-state"></pre>
+  <button id="market-create" disabled>Create Market</button>
+  <label for="market-member">Participant</label><select id="market-member"><option value="alice">Alice</option><option value="bob">Bob</option></select>
+  <label for="market-choice">Prediction</label><select id="market-choice"><option value="2">YES</option><option value="1">NO</option></select>
+  <button id="market-predict" disabled>Register Prediction</button>
+  <button id="market-seal" disabled>Close Registration</button>
+  <button id="market-resolve" disabled>Resolve With Oracle</button>
+  <button id="market-recover" disabled>Recover Principal</button>
+  <details><summary>Silverscript source</summary><pre id="market-source"></pre></details>
+  <h2>Transaction Inspector</h2><pre id="market-history"></pre>
+  <label for="market-role">Wallet</label><select id="market-role"></select>
+  <button id="market-sweep" disabled>Return to Faucet</button>
+</main></body>
+</html>

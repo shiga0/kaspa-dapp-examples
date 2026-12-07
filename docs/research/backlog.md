@@ -35,3 +35,5 @@ DAO Treasury の次の課題は固定メンバーの変更、委任、予算の�
 - Native Social Recovery の Level 4–5。Guardian・閾値変更の遅延、旧認可の失効、独立端末の署名連携、監視・バックアップ・履歴再発見。[設計](recovery-design.md)
 
 - Native Privacy の ZK Voting／Authentication。回路、正規 root・nullifier、challenge、実ノードの検証費用を計測する。[実現性](zk-verification-feasibility.md)
+
+- Native Games の候補。Beacon／VRF の検証、状態チャネル、複数の Price Feed と対象 Round の失効処理を調査する。[Games 設計](games-design.md)

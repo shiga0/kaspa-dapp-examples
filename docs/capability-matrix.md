@@ -89,3 +89,5 @@ Phase 27 は独立 Proposal、固定3人中2 YES、別 Treasury の条件付き 
 Phase 28 は単一 KAS Covenant の残額継承、2-of-3 Schnorr 署名と候補者の鍵保有証明、DAA 下限、Owner 取消と独立 Executor による鍵変更を扱います。[検証](phase-28-recovery-verification.md)
 
 Phase 29 は SHA-256 の開示照合、CSV 下限、署名付き固定メンバー投票、Covenant の集計継承を扱います。[検証](phase-29-privacy-verification.md)
+
+Phase 30 は 3×3 盤面の単一セル更新と勝敗、抽選の Commitment と決定論的な集計、Phase 24 Oracle の正規系譜に結び付く予測を扱います。[検証](phase-30-games-verification.md)

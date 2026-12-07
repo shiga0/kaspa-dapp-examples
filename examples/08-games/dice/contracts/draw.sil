@@ -1,0 +1,191 @@
+pragma silverscript ^0.1.0;
+
+contract RandomDraw(pubkey owner, pubkey a, pubkey b, pubkey c, byte[9] domain,
+                    int seats, int faces, int delay, byte[32] initial_round,
+                    byte[32] initial_h0, byte[32] initial_h1, byte[32] initial_h2, int initial_registered, int initial_committed, int initial_revealed, int initial_total, int initial_phase) {
+    byte[32] round_id = initial_round;
+    byte[32] h0 = initial_h0;
+    byte[32] h1 = initial_h1;
+    byte[32] h2 = initial_h2;
+    int registered = initial_registered;
+    int committed = initial_committed;
+    int revealed = initial_revealed;
+    int total = initial_total;
+    int phase = initial_phase;
+
+    entry register(int member, int ticket, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(phase == 0 && seats == 3);
+        require(ticket == member + 1);
+        require(member >= 0 && member < seats);
+        int bit = 1;
+        pubkey voter = a;
+        if (member == 1) {
+            bit = 2;
+            voter = b;
+        } else if (member == 2) {
+            bit = 4;
+            voter = c;
+        }
+        require(checkSig(approval, voter));
+        require((registered / bit) % 2 == 0);
+        validateOutputState(0, State { round_id: round_id, h0: h0, h1: h1, h2: h2, registered: registered + bit, committed: committed, revealed: revealed, total: total, phase: phase });
+    }
+
+    entry seal(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(phase == 0 && seats == 3 && registered == 7);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { round_id: round_id, h0: h0, h1: h1, h2: h2, registered: registered, committed: committed, revealed: revealed, total: total, phase: 1 });
+    }
+
+    entry commit(int member, byte[32] digest, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(phase == 1);
+        require(member >= 0 && member < seats);
+        int bit = 1;
+        pubkey voter = a;
+        if (member == 1) {
+            bit = 2;
+            voter = b;
+        } else if (member == 2) {
+            bit = 4;
+            voter = c;
+        }
+        require(checkSig(approval, voter));
+        require((registered / bit) % 2 == 1);
+        require((committed / bit) % 2 == 0);
+        byte[32] next0 = h0;
+        byte[32] next1 = h1;
+        byte[32] next2 = h2;
+        if (member == 0) {
+            next0 = digest;
+        } else if (member == 1) {
+            next1 = digest;
+        } else {
+            next2 = digest;
+        }
+        validateOutputState(0, State { round_id: round_id, h0: next0, h1: next1, h2: next2, registered: registered, committed: committed + bit, revealed: revealed, total: total, phase: phase });
+    }
+
+    entry openReveal() {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(phase == 1 && committed == registered);
+        validateOutputState(0, State { round_id: round_id, h0: h0, h1: h1, h2: h2, registered: registered, committed: committed, revealed: revealed, total: total, phase: 2 });
+    }
+
+    entry reveal(int member, byte[1] share, byte[32] salt, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(phase == 2);
+        require(member >= 0 && member < seats);
+        int bit = 1;
+        pubkey voter = a;
+        if (member == 1) {
+            bit = 2;
+            voter = b;
+        } else if (member == 2) {
+            bit = 4;
+            voter = c;
+        }
+        require(checkSig(approval, voter));
+        require((committed / bit) % 2 == 1);
+        require((revealed / bit) % 2 == 0);
+        byte[32] digest = h0;
+        if (member == 1) {
+            digest = h1;
+        } else if (member == 2) {
+            digest = h2;
+        }
+        require(sha256(domain + round_id + byte[](voter) + share + salt) == digest);
+        int value = -1;
+        if (share == (0x00 as byte[1])) {
+            value = 0;
+        }
+        if (share == (0x01 as byte[1])) {
+            value = 1;
+        }
+        if (share == (0x02 as byte[1])) {
+            value = 2;
+        }
+        if (share == (0x03 as byte[1])) {
+            value = 3;
+        }
+        if (share == (0x04 as byte[1])) {
+            value = 4;
+        }
+        if (share == (0x05 as byte[1])) {
+            value = 5;
+        }
+        require(value >= 0 && value < faces);
+        validateOutputState(0, State { round_id: round_id, h0: h0, h1: h1, h2: h2, registered: registered, committed: committed, revealed: revealed + bit, total: (total + value) % faces, phase: phase });
+    }
+
+    entry resolve() {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(phase == 2 && revealed == registered);
+        validateOutputState(0, State { round_id: round_id, h0: h0, h1: h1, h2: h2, registered: registered, committed: committed, revealed: revealed, total: total, phase: 3 });
+    }
+
+    entry close(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(checkSig(approval, owner));
+        require(phase == 3);
+    }
+
+    entry refund(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(checkSig(approval, owner));
+        require(phase != 3);
+        require(this.ageDaa >= delay);
+    }
+}

@@ -27,3 +27,5 @@
 - Native Social Recovery は 2-of-3 Guardian と候補鍵の保有を検証します。相対 DAA は異議を唱える機会を設けます。鍵漏洩、共謀、競合の限界は設計記録を参照してください。[設計](../research/recovery-design.md)
 
 - Phase 29 の Salt はブラウザタブで生成し、Commit は digest のみを送信します。Reveal は開示データを公開します。[秘匿範囲](../research/privacy-design.md)
+
+- Native Games はゲームのルール、署名、取引元本を検証します。乱数の可用性や Beacon、価格の真実性や取引順序の公平性は別の信頼条件です。[乱数](../research/randomness-security.md) · [Games 設計](../research/games-design.md)

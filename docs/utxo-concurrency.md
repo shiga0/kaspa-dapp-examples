@@ -30,3 +30,5 @@ DAO Treasury の入金と Proposal 実行は同じ Treasury を消費します�
 Recovery の支払いと Request は同じ Active UTXO、Cancel と Finalize は同じ Pending UTXO を消費します。両者が有効になっても合意が選ぶのは一方です。承認済み後継を照合し、古いドラフトの承認を引き継がずに作り直します。[検証](phase-28-recovery-verification.md)
 
 Secret Voting は Commit・Open・Reveal・Finalize が単一の状態 UTXO を消費します。独立 Commit-Reveal は別 UTXO で実施できます。いずれも同一スポンサー入力を同時に消費すると競合します。[設計](research/privacy-design.md)
+
+Native Games の Move・Cancel・Timeout、登録、開示は同じ状態 UTXO を消費します。Prediction の Seal と Resolve はゲームと Oracle の2入力を消費し、それぞれの後継を維持します。銘柄やゲームが別でも手数料入力の共有で競合しえます。[検証](phase-30-games-verification.md)

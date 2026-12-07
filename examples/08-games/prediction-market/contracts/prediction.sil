@@ -1,0 +1,91 @@
+pragma silverscript ^0.1.0;
+
+contract Prediction(pubkey owner, pubkey alice, pubkey bob, int refund_daa, byte[32] market_id,
+                    byte[32] oracle_id, byte[32] oracle_template, byte[32] oracle_identity,
+                    int prefix, int suffix, int price_scale, int target_price, int target_round,
+                    int initial_alice, int initial_bob, int initial_phase, int initial_outcome) {
+    int alice_choice = initial_alice;
+    int bob_choice = initial_bob;
+    int phase = initial_phase;
+    int outcome = initial_outcome;
+
+    struct Quote {
+        int price;
+        int round;
+        int observed;
+        byte[32] oracle;
+    }
+
+    function preserve(int index) {
+        require(this.activeInputIndex == index);
+        byte[32] id = OpInputCovenantId(index);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(index) == 1 && OpAuthOutputIdx(index, 0) == index);
+        require(OpOutputCovenantId(index) == id);
+        require(tx.inputs[index].value == 300000000);
+        require(tx.outputs[index].value == tx.inputs[index].value);
+    }
+
+    function preserveFeed() {
+        require(tx.inputs.length == 3 && tx.outputs.length == 3);
+        require(OpInputCovenantId(0) == oracle_id && OpOutputCovenantId(0) == oracle_id);
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputIdx(0, 0) == 0);
+        require(tx.inputs[0].value == 100000000 && tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == tx.inputs[0].scriptPubKey);
+    }
+
+    entry predict(int member, int choice, sig approval) {
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        preserve(0);
+        require(phase == 0);
+        require(choice == 1 || choice == 2);
+        require(member == 0 || member == 1);
+        int next_alice = alice_choice;
+        int next_bob = bob_choice;
+        if (member == 0) {
+            require(alice_choice == 0 && checkSig(approval, alice));
+            next_alice = choice;
+        } else {
+            require(bob_choice == 0 && checkSig(approval, bob));
+            next_bob = choice;
+        }
+        validateOutputState(0, State { alice_choice: next_alice, bob_choice: next_bob, phase: 0, outcome: 0 });
+    }
+
+    entry seal(sig approval) {
+        preserveFeed();
+        preserve(1);
+        require(phase == 0 && alice_choice != 0 && bob_choice != 0);
+        require(checkSig(approval, owner));
+        Quote quote = readInputStateWithTemplate(0, prefix, suffix, oracle_template);
+        require(quote.oracle == oracle_identity && quote.round < target_round);
+        validateOutputState(1, State { alice_choice: alice_choice, bob_choice: bob_choice, phase: 1, outcome: 0 });
+    }
+
+    entry resolve() {
+        preserveFeed();
+        preserve(1);
+        require(phase == 1);
+        require(price_scale == 100000000);
+        require(target_price > 0);
+        Quote quote = readInputStateWithTemplate(0, prefix, suffix, oracle_template);
+        require(quote.oracle == oracle_identity);
+        require(quote.round == target_round && quote.price > 0 && quote.price <= 1000000000000);
+        int next = 1;
+        if (quote.price >= target_price) {
+            next = 2;
+        }
+        validateOutputState(1, State { alice_choice: alice_choice, bob_choice: bob_choice, phase: 2, outcome: next });
+    }
+
+    entry recover(sig approval) {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.inputs[0].value == 300000000 && tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        if (phase != 2) {
+            require(this.ageDaa >= refund_daa);
+        }
+        require(checkSig(approval, owner));
+    }
+}

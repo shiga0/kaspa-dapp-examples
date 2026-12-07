@@ -103,3 +103,7 @@ WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID
 ## Native Privacy
 
 Web Crypto がタブ内で開示情報から SHA-256 を計算する。Commit API は digest を受け取り、Python SDK が固定契約、WASM SDK が Covenant と別手数料入力を構築する。Reveal では承認者の署名と開示情報を Script が検証する。状態の承認は既存 REST／wRPC とライブ UTXO で照合する。[設計](research/privacy-design.md)
+
+## Native Games
+
+Tic-Tac-Toe は三進整数で盤面を保持し、Dice・Lottery は固定長の SHA-256 Commitment を承認済み Covenant に記録する。Prediction Market は Phase 24 Feed の別インスタンスと市場 UTXO を同時に使い、系譜と Round を検証する。既存 Devnet、Faucet、 wRPC と REST を共用する。[Games 設計](research/games-design.md)

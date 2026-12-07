@@ -51,3 +51,4 @@ Phase 番号は ROADMAP の実装行に対応します。**Verified** は基本�
 | 27 / governance | [DAO Treasury](../examples/05-governance/treasury/README.md) | Partial | 固定投票、別 Covenant の支出、待機、全額終了。任意参加・多資産は未達 |
 | 28 / security | [Native Social Recovery](../examples/06-security/recovery/README.md) | Level 1–3 | 固定 Guardian と候補鍵証明、相対 DAA 下限、取消、全額終了。[検証](phase-28-recovery-verification.md) |
 | 29 / privacy | [Commit-Reveal](../examples/07-privacy/commit-reveal/README.md) · [Secret Voting](../examples/07-privacy/secret-voting/README.md) | Level 1–3 | 開示前の内容秘匿と実ノードでの開示・集計。匿名性と ZK は研究範囲 |
+| 30 / games | [Tic-Tac-Toe](../examples/08-games/tic-tac-toe/README.md) · [Dice](../examples/08-games/dice/README.md) · [Lottery](../examples/08-games/lottery/README.md) · [Prediction Market](../examples/08-games/prediction-market/README.md) | Level 1–4 | ルールと結果を Covenant で検証。抽選の中断と mock Oracle の信頼条件あり |

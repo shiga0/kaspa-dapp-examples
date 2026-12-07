@@ -37,3 +37,10 @@ python3 -B examples/03-assets/shared/verification/test_session.py
 HTTP checks use GET only. To test a non-Devnet setting without connecting to another network, start a temporary isolated app with an unreachable loopback RPC endpoint and check for HTTP 403 on Devnet-only routes. Browser scripts require `websockets`, a local Chrome CDP port, and the matching app port from the report. See the environment variables and setup in [Getting Started](getting-started.md).
 
 Candidate consolidation is limited to a shared CDP navigation and status-poll utility, a regression entry point, and a uniform journal schema. Shared CDP code would affect Ticket, Swap, Orderbook, AMM, DAO and PQ browser scripts; a common journal schema must preserve existing checkpoints and prevent resubmission on migration. Keep per-contract security cases and expected outputs in each sample. No test harness or runtime refactoring was needed for this review.
+
+## ブラウザと稼働環境の分離
+
+- アプリのポートを変えても、同じホストの Cookie は分離されない。実資金のある開発セッションを維持するため、検証ごとに専用 Chrome プロファイルを作り、アプリの URL、Chrome プロファイル、公開ジャーナル、公開ロールアドレスを対応付ける。他のプロファイルを流用しない。
+- Wallet を生成する前に対象アプリと検証プロファイルを照合する。再開時は既存の公開ロールとアウトポイントが公開ジャーナルと一致することを確認する。鍵、Cookie、Salt、未開示の乱数はジャーナルに書かない。Phase 29 の Cookie 上書きで通常 UTXO 12 KAS が未回収。認証を迂回した回収は行わない。
+- 実行前と長時間の検証中は既存ノード、Miner、Indexer、REST の状態、Docker メモリ、OOMKilled、wRPC の応答を読み取り専用で確認する。Phase 29 のノード停止では Docker が OOMKilled を記録した。メモリ圧迫の詳細原因は特定していない。
+- ノード切断後は TXID・承認・ライブ UTXO を再確認する。送信結果不明の取引や Faucet 入金は自動再送しない。ノードや Docker の設定変更には既存のユーザー確認ルールを使う。検証終了前にすべての Covenant を戻し、通常 UTXO を Faucet に返す。[Phase 29 の記録](phase-29-privacy-verification.md) · [Phase 30 の記録](phase-30-games-verification.md)

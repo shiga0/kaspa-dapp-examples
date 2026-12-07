@@ -36,6 +36,7 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [DeFi · Native Stablecoin mint, burn and recovery](examples/04-defi/stablecoin/USAGE.md)
 - [Privacy · Native Commit-Reveal](examples/07-privacy/commit-reveal/USAGE.md)
 - [Privacy · Secret Voting](examples/07-privacy/secret-voting/USAGE.md)
+- [Games · Tic-Tac-Toe](examples/08-games/tic-tac-toe/USAGE.md) · [Dice](examples/08-games/dice/USAGE.md) · [Lottery](examples/08-games/lottery/USAGE.md) · [Prediction Market](examples/08-games/prediction-market/USAGE.md)
 - [Security · Native Social Recovery](examples/06-security/recovery/USAGE.md)
 - [Governance · DAO Treasury and approved spending](examples/05-governance/treasury/USAGE.md)
 - [Payments · Escrow](examples/02-payments/escrow/USAGE.md)

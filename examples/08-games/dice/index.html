@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dice · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/draw.js"></script>
+</head>
+<body data-draw="dice"><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Dice</h1>
+  <p>Local Devnet · 3 KAS recoverable principal · No wagers or prizes</p>
+  <p>Fund Owner for the principal and Executor for fees. Openings stay in this browser tab until you reveal them. Keep the tab and app session open through recovery.</p>
+  <button id="draw-generate" disabled>Generate Participants</button>
+  <button id="draw-refresh">Refresh</button>
+  <details><summary>Participant public keys and funding addresses</summary><ul id="draw-roles"></ul></details>
+  <p id="draw-status" role="status"></p>
+  <pre id="draw-state"></pre>
+  <label for="draw-delay">Inactivity refund delay (DAA score units)</label><input id="draw-delay" inputmode="numeric" value="300">
+  <button id="draw-create" disabled>Create Round</button>
+  <label for="draw-member">Participant</label><select id="draw-member"></select>
+  <button id="draw-commit" disabled>Generate Share and Commit</button>
+  <button id="draw-open" disabled>Open Reveal</button>
+  <button id="draw-reveal" disabled>Reveal My Share</button>
+  <button id="draw-resolve" disabled>Finalize Result</button>
+  <button id="draw-close" disabled>Close and Recover Principal</button>
+  <button id="draw-refund" disabled>Recover Incomplete Round</button>
+  <details><summary>Silverscript source</summary><pre id="draw-source"></pre></details>
+  <h2>Transaction Inspector</h2>
+  <pre id="draw-history"></pre>
+  <h2>Return test funds</h2>
+  <label for="draw-role">Wallet</label><select id="draw-role"></select>
+  <button id="draw-sweep" disabled>Return to Faucet</button>
+</main></body>
+</html>

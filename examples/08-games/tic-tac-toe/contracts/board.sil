@@ -1,0 +1,116 @@
+pragma silverscript ^0.1.0;
+
+contract TicTacToe(pubkey owner, pubkey x, pubkey o, int timeout_daa,
+                   byte[32] initial_game, int initial_board, int initial_turn, int initial_moves, int initial_result) {
+    byte[32] game = initial_game;
+    int board = initial_board;
+    int turn = initial_turn;
+    int moves = initial_moves;
+    int result = initial_result;
+
+    entry move(int cell, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(result == 0 && moves < 9);
+        require(cell >= 0 && cell < 9);
+        require(turn == 1 || turn == 2);
+        if (turn == 1) {
+            require(checkSig(approval, x));
+        } else {
+            require(checkSig(approval, o));
+        }
+
+        // A cell is a ternary digit. Adding to an empty digit cannot carry.
+        int weight = 1;
+        if (cell == 1) {
+            weight = 3;
+        }
+        if (cell == 2) {
+            weight = 9;
+        }
+        if (cell == 3) {
+            weight = 27;
+        }
+        if (cell == 4) {
+            weight = 81;
+        }
+        if (cell == 5) {
+            weight = 243;
+        }
+        if (cell == 6) {
+            weight = 729;
+        }
+        if (cell == 7) {
+            weight = 2187;
+        }
+        if (cell == 8) {
+            weight = 6561;
+        }
+        require((board / weight) % 3 == 0);
+        int next = board + turn * weight;
+        int c0 = next % 3;
+        int c1 = (next / 3) % 3;
+        int c2 = (next / 9) % 3;
+        int c3 = (next / 27) % 3;
+        int c4 = (next / 81) % 3;
+        int c5 = (next / 243) % 3;
+        int c6 = (next / 729) % 3;
+        int c7 = (next / 2187) % 3;
+        int c8 = (next / 6561) % 3;
+        int outcome = 0;
+        if (moves == 8) {
+            outcome = 3;
+        }
+        // The other player's cells did not change, so only the mover can win.
+        if ((c0 == turn && c1 == turn && c2 == turn)
+            || (c3 == turn && c4 == turn && c5 == turn)
+            || (c6 == turn && c7 == turn && c8 == turn)
+            || (c0 == turn && c3 == turn && c6 == turn)
+            || (c1 == turn && c4 == turn && c7 == turn)
+            || (c2 == turn && c5 == turn && c8 == turn)
+            || (c0 == turn && c4 == turn && c8 == turn)
+            || (c2 == turn && c4 == turn && c6 == turn)) {
+            outcome = turn;
+        }
+        validateOutputState(0, State { game: game, board: next, turn: 3 - turn, moves: moves + 1, result: outcome });
+    }
+
+    entry close(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(result != 0);
+        require(checkSig(approval, owner));
+    }
+
+    entry cancel(sig x_approval, sig o_approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(result == 0);
+        require(x != o);
+        require(checkSig(x_approval, x));
+        require(checkSig(o_approval, o));
+    }
+
+    entry timeout(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(result == 0);
+        require(this.ageDaa >= timeout_daa);
+        require(checkSig(approval, owner));
+    }
+}

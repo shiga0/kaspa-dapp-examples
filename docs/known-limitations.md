@@ -29,3 +29,5 @@ DAO Treasury は固定メンバーと KAS 専用です。承認時の残高予�
 Native Social Recovery は固定 Guardian に限定されます。Active の Owner 鍵漏洩、2人の共謀、成熟後の取消競合、セッション失効による鍵消失に注意が必要です。[設計](research/recovery-design.md)
 
 Phase 29 の投票内容は開示時に公開されます。匿名性、強制耐性、厳密な期限上限、ZK 投票・認証は未実装です。全員開示に依存し、不参加時は遅延付き返金を使います。[設計](research/privacy-design.md)
+
+Native Games は非換金の学習用結果のみ。Dice・Lottery は Selective Reveal、Tic-Tac-Toe は Timeout と Move の競合、Prediction は mock Oracle の共謀・可用性に依存します。Phase 29 初回試行の通常 UTXO 12 KAS は未回収です。[設計](research/games-design.md) · [Phase 29 資金記録](phase-29-privacy-verification.md)

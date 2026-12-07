@@ -1,3 +1,6 @@
+import { createMarket } from '../08-games/prediction-market/scripts/market.mjs';
+import { createDraw } from '../08-games/dice/scripts/draw.mjs';
+import { createGame } from '../08-games/tic-tac-toe/scripts/game.mjs';
 import { createPrivacy } from '../07-privacy/commit-reveal/scripts/privacy.mjs';
 import { createRecovery } from '../06-security/recovery/scripts/recovery.mjs';
 import { createTreasury } from '../05-governance/treasury/scripts/treasury.mjs';
@@ -181,6 +184,13 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.lending?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.stablecoin?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.stableOracle?.roles ?? {})) role.key.free();
+        for (const sample of [wallet.prediction, wallet.predictionOracle]) {
+          for (const role of Object.values(sample?.roles ?? {})) role.key.free();
+        }
+        for (const draw of Object.values(wallet.draw ?? {})) {
+          for (const role of Object.values(draw.roles)) role.key.free();
+        }
+        for (const role of Object.values(wallet.tictactoe?.roles ?? {})) role.key.free();
         for (const sample of Object.values(wallet.privacy ?? {})) {
           for (const role of Object.values(sample.roles)) role.key.free();
         }
@@ -389,6 +399,9 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runLending = createLending({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle });
   const runStableOracle = createOracle({ ...covenantDependencies, makeWallet, getFaucet, withNode }, stableOracleOptions);
   const runStablecoin = createStablecoin({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle: runStableOracle });
+  const runMarket = createMarket({ ...covenantDependencies, makeWallet, getFaucet, withNode });
+  const runDraw = createDraw({ ...covenantDependencies, makeWallet, getFaucet, withNode });
+  const runGame = createGame({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runPrivacy = createPrivacy({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runRecovery = createRecovery({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runTreasury = createTreasury({ ...covenantDependencies, makeWallet, getFaucet, withNode });
@@ -468,6 +481,31 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         wallet.busy = true;
         locked = wallet;
         return send(200, await runLab(wallet, action, await readBody(request), RequestError));
+      }
+
+      const gameRoute = /^\/api\/devnet\/(tic-tac-toe|dice|lottery|prediction-market)\/([a-z]+)$/.exec(path);
+      if (gameRoute) {
+        const [, sample, action] = gameRoute;
+        const actions = sample === 'tic-tac-toe' ? ['move', 'cancel', 'timeout']
+          : sample === 'prediction-market' ? ['feedinitialize', 'feedpublish', 'feedclose', 'feedclone', 'feedcloseclone', 'predict', 'seal', 'resolve', 'recover']
+          : [...(sample === 'lottery' ? ['register', 'seal'] : []), 'commit', 'open', 'reveal', 'resolve', 'refund'];
+        const common = ['status', 'generate', 'create', 'test', 'sweep'];
+        if (sample !== 'prediction-market') common.push('close', 'race');
+        if (![...actions, ...common].includes(action)) {
+          throw new RequestError(404, 'Unknown game action.');
+        }
+        if (!localRpc) throw new RequestError(403, 'Games require the local Devnet endpoint.');
+        if (method !== (action === 'status' ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        let body;
+        if (action !== 'status') {
+          if (!wallet) throw new RequestError(409, 'Generate and fund a wallet first.');
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+          body = await readBody(request);
+        }
+        const run = sample === 'tic-tac-toe' ? runGame : sample === 'prediction-market' ? runMarket : runDraw;
+        return send(200, await withNode((rpc, info, signal) => run({ sample, action, rpc, info, signal, wallet, body })));
       }
 
       const privacyRoute = /^\/api\/devnet\/(commit-reveal|secret-voting)\/([a-z]+)$/.exec(path);
