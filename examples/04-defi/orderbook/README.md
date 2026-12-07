@@ -31,3 +31,9 @@ RossKU/kob は KCC-20 の個別 Order UTXO、買い・売り・マッチング�
 中央集権型取引所では運営者が台帳・注文順序・資産管理を持ちます。Ethereum の Orderbook DEX はコントラクトアカウントやオフチェーン注文を利用できます。このサンプルは共有台帳に頼らず、個別 UTXO と同一取引で支払いと後継を検査します。Phase 13 Atomic Swap は交換時に双方が署名しました。ここでは Maker の出品署名後に第三者が約定を送信できます。AMM のプール曲線や価格改善分の配分は扱いません。
 
 [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) · [Silverscript v1.0.0](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/TUTORIAL.md) · [KIP-9 Storage Mass](https://github.com/kaspanet/kips/blob/master/kip-0009.md)
+
+## Phase 22 Targeted Buy Order
+
+選択した売り outpoint の残数量全体を、同じ単価で購入する独立した KAS Covenant を追加しました。既存の売りと同時に消費し、KET の移転と対価を同じ取引で成立させます。買い注文は対価＋1.1 KASをロックし、マッチで買い手へ1 KASを戻し0.1 KASを費用に使います。取消には買い手の署名と別の費用入力が必要で、ロック全額を返します。
+
+売りの部分約定は従来どおりです。対象の売りが消費された買い注文は stale となり、取消で回収できます。独立した汎用 Buy、Buy の部分約定、価格改善、ExampleToken の直接取引は未実装です。[設計比較](../../../docs/research/orderbook-composability.md) · [Phase 22 検証](../../../docs/phase-22-advanced-orderbook-verification.md)

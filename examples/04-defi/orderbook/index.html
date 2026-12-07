@@ -38,4 +38,13 @@
 <select id="book-case"><option value="underpay">Underpay</option><option value="redirect">Redirect payment</option><option value="omit">Omit payment</option><option value="inflate">Inflate quantity</option><option value="wrongid">Change ID</option><option value="cancel">Unauthorized cancellation</option><option value="remainder">Inflate remaining quantity</option><option value="reprice">Change remaining price</option></select>
 <button id="book-test" disabled>Test Invalid Order</button>
 <pre id="book-tests"></pre><p id="status" role="status"></p>
+<section>
+<h2>Targeted Buy Orders</h2>
+<p>Select an open sell output and a different buyer above. The bid covers the entire listing at its existing price, plus 1 KAS returned on match and a fixed 0.1 KAS match fee. Results cover this session’s verified UTXOs.</p>
+<div class="sample-actions"><button id="book-bid" disabled>Lock Buy Order</button><button id="book-match" disabled>Execute Match</button><button id="book-cancelbid" disabled>Cancel Buy Order</button></div>
+<label for="book-bids">Buy order</label><select id="book-bids"></select>
+<label for="book-search">Filter live orders by outpoint or role</label><input id="book-search">
+<pre id="book-depth"></pre><pre id="book-buyhistory"></pre>
+<details><summary>Buy order Silverscript</summary><pre id="book-bidsource"></pre></details>
+</section>
 </main></body></html>

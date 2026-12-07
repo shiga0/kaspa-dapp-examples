@@ -126,3 +126,15 @@ Phase 17 ラボの ML-DSA-44 署名は2,420 B、SLH-DSA-SHA2-128s は7,856 B、�
 | Covenant A 最終支払い | 1,693 | 0.008393 |
 
 Covenant 初期元本は6 KAS、各支払は2 KAS。固定返金先・元本を Script が拘束し、手数料は別入力から支払います。Script サイズ、競合、全取引の実測は検証記録を参照してください。[Phase 21](../phase-21-subscription-verification.md)
+
+## Phase 22 Advanced Native Orderbook
+
+| 経路 | SDK mass | 手数料 KAS | 条件 |
+|---|---:|---:|---|
+| Sell 作成 | 24,519 | 0.031219 | 20 KET |
+| Sell 部分約定 | 77,377 | 0.084077 | 5 / 20 KET |
+| Buy 作成 | 5,549 | 0.009249 | 15 KET、8.6 KASをロック |
+| Cross Match | 34,669 | 0.100000 | 15 KET / 7.5 KAS、2入力 / 3出力 |
+| Buy 取消 | 46,260 | 0.100000 | 6.1 KAS全額返却、2入力 / 2出力 |
+
+Phase 14 の全量と部分約定は数量・費用と取引形状が異なります。Storage Mass と Compute Mass の内訳は記録していません。[Phase 22](../phase-22-advanced-orderbook-verification.md)

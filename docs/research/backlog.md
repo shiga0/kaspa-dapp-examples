@@ -19,3 +19,5 @@
 | Post-Quantum Authentication | 標準署名ラボと BLAKE3 の VM 試験 | KAT、既知方式の Script、支出意図の拘束、使い捨て鍵状態と回復を検証 |
 
 Phase 21 は相対 DAA、固定元本と固定返金先を検証しました。独立 Timelock UTXO による並列請求と、Channel によるオフチェーン更新は別の資金保管・解約・費用モデルとして比較する候補です。[Subscription](../phase-21-subscription-verification.md)
+
+Phase 22 の対象固定型 Buy を起点に、別資産テンプレートの認証、買い部分約定の後継、価格改善の差額配分、公開注文検索を研究します。[方式比較](orderbook-composability.md)

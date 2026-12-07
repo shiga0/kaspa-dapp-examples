@@ -1,0 +1,31 @@
+pragma silverscript ^0.1.0;
+
+contract TargetedBid(pubkey buyer, pubkey seller, byte[32] asset,
+                     byte[32] listing_txid, int listing_index,
+                     byte[] listing_script, byte[] delivery_script, int principal) {
+    entry matchOrder() {
+        require(this.activeInputIndex == 1);
+        require(tx.inputs.length == 2 && tx.outputs.length == 3);
+        require(OpAuthOutputCount(1) == 0);
+        require(OpInputCovenantId(0) == asset && OpOutputCovenantId(0) == asset);
+        require(OpOutpointTxId(0) == listing_txid && OpOutpointIndex(0) == listing_index);
+        require(tx.inputs[0].scriptPubKey == listing_script);
+        require(tx.inputs[0].value == 100000000 && tx.outputs[0].value == 100000000);
+        require(tx.outputs[0].scriptPubKey == delivery_script);
+        require(tx.inputs[1].value == principal + 110000000);
+        require(tx.outputs[1].value == principal);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(seller)));
+        require(tx.outputs[2].value == 100000000);
+        require(tx.outputs[2].scriptPubKey == byte[](new ScriptPubKeyP2PK(buyer)));
+    }
+
+    entry refund(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.inputs[0].value == principal + 110000000);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(buyer)));
+        require(checkSig(approval, buyer));
+    }
+}

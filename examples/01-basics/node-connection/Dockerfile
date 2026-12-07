@@ -42,6 +42,8 @@ COPY 04-defi/amm/contracts/pool.sil ./04-defi/amm/contracts/
 COPY 04-defi/amm/scripts/amm.mjs 04-defi/amm/scripts/compile.py ./04-defi/amm/scripts/
 COPY 04-defi/orderbook/index.html ./04-defi/orderbook/
 COPY 04-defi/orderbook/contracts/order.sil ./04-defi/orderbook/contracts/
+COPY 04-defi/orderbook/contracts/bid.sil ./04-defi/orderbook/contracts/
+COPY 04-defi/orderbook/scripts/compile_bid.py ./04-defi/orderbook/scripts/
 COPY 04-defi/orderbook/scripts/orderbook.mjs 04-defi/orderbook/scripts/compile.py ./04-defi/orderbook/scripts/
 COPY 04-defi/atomic-swap/index.html ./04-defi/atomic-swap/
 COPY 04-defi/atomic-swap/contracts/token.sil ./04-defi/atomic-swap/contracts/

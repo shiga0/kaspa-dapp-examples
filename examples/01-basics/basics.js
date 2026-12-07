@@ -1358,6 +1358,7 @@ async function initializeOrderbook(wallet) {
     el(id).disabled = !value;
   };
   const selected = () => data.live.find(row => row.outpoint === el('output').value);
+  const bid = () => data.bids.find(row => row.id === el('bids').value);
   function render() {
     const token = selected();
     const open = token && token.price !== '0';
@@ -1370,6 +1371,27 @@ async function initializeOrderbook(wallet) {
     enable('cancel', ready && open);
     enable('test', ready && open);
     enable('sweep', data.balances);
+    enable('bid', ready && open && el('role').value !== token.role);
+    enable('match', ready && bid()?.status === 'Open');
+    enable('cancelbid', ['Open', 'Stale'].includes(bid()?.status));
+    const query = el('search').value.trim().toLowerCase();
+    const matchText = row => [row.outpoint, row.role].some(value => value.toLowerCase().includes(query));
+    const askRows = data.orders.filter(matchText);
+    const bids = data.bids.filter(row => row.status === 'Open' && matchText(row)).sort((a, b) =>
+      BigInt(a.price) > BigInt(b.price) ? -1 : BigInt(a.price) < BigInt(b.price) ? 1 : 0);
+    const levels = rows => {
+      const map = new Map();
+      for (const row of rows) map.set(row.price, (map.get(row.price) ?? 0) + row.quantity);
+      return [...map].map(([price, quantity]) => `${kas(price)}/KET · ${quantity} KET`).join('\n') || '—';
+    };
+    const spread = bids[0] && askRows[0] ? BigInt(askRows[0].price) - BigInt(bids[0].price) : null;
+    el('depth').textContent = [
+      `Best bid ${bids[0] ? kas(bids[0].price) : '—'} · Best ask ${askRows[0] ? kas(askRows[0].price) : '—'}`,
+      spread === null ? '' : 'Spread ' + (spread < 0n ? '−' : '') + kas(spread < 0n ? -spread : spread),
+      'BUY depth', levels(bids), 'SELL depth', levels(askRows),
+      bid()?.status === 'Open' ? `Candidate ${bid().listing} · ${bid().quantity} KET · ${kas(bid().principal)} to seller · 0.1 KAS fee` : '',
+      ...data.bids.filter(matchText).map(row => `${row.status} · ${row.role} · ${row.id}`),
+    ].filter(Boolean).join('\n');
     const qty = el('amount').value;
     const ask = /^(\d{1,3})(?:\.(\d{1,8}))?$/.exec(el('price').value);
     const unit = open ? BigInt(token.price)
@@ -1395,7 +1417,19 @@ async function initializeOrderbook(wallet) {
     el('output').replaceChildren(...data.live.map(row =>
       new Option(`${row.role} · ${row.quantity} KET · ${row.orderId ? 'Order' : 'Available'} · ${row.outpoint}`, row.outpoint)));
     if (data.live.some(row => row.outpoint === prior)) el('output').value = prior;
-    const last = data.history.findLast(row => row.action === 'fill' && row.confirmation?.state === 'accepted');
+    const bidId = el('bids').value;
+    el('bids').replaceChildren(...data.bids.map(row => new Option(`${row.status} · ${row.quantity} KET · ${kas(row.kas)} locked · ${row.id}`, row.id)));
+    if (data.bids.some(row => row.id === bidId)) el('bids').value = bidId;
+    el('bidsource').textContent = data.bidSource;
+    el('buyhistory').textContent = data.bidHistory.map(row => [
+      row.action + ' · ' + (row.confirmation?.state ?? row.state), row.txid,
+      `Bid ID ${row.bidId} · Inputs ${[row.spent, row.feeInput].filter(Boolean).join(', ')}`,
+      row.bid && `Asset ${row.bid.terms.asset} · Bid covenant ${row.bid.covenantId} · Locked ${kas(row.bid.kas)}`,
+      row.refund && `Refund ${kas(row.refund)} · ${row.destination}`,
+      row.paid && `Seller receives ${kas(row.paid)} · ${row.seller}`,
+      `Mass ${row.mass} · Fee ${kas(row.fee)}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+    const last = data.history.findLast(row => ['fill', 'match'].includes(row.action) && row.confirmation?.state === 'accepted');
     el('market').textContent = `Best ask: ${data.orders.length ? kas(data.orders[0].price) : '—'} · Last trade: ${last ? kas(last.unit) : '—'}`;
     el('orders').textContent = data.orders.map(row =>
       `${row.quantity === row.original ? 'Open' : 'Partially Filled'} · ${row.role} · ${row.quantity}/${row.original} KET\n${kas(row.price)}/KET · Total ${kas(BigInt(row.price) * BigInt(row.quantity))}\nOrder ID ${row.orderId} · UTXO ${row.outpoint}`).join('\n\n') || 'No live sell orders.';
@@ -1410,15 +1444,15 @@ async function initializeOrderbook(wallet) {
     el('source').textContent = data.source;
     render();
   }
-  for (const action of ['generate', 'mint', 'allocate', 'place', 'fill', 'cancel', 'test', 'sweep']) {
+  for (const action of ['generate', 'mint', 'allocate', 'place', 'fill', 'cancel', 'test', 'sweep', 'bid', 'match', 'cancelbid']) {
     el(action).onclick = event => perform(event, async () => {
       const result = await api('orderbook/' + action, { outpoint: selected()?.outpoint, role: el('role').value,
-        price: el('price').value, amount: el('amount').value, scenario: el('case').value });
+        bidId: bid()?.id, price: el('price').value, amount: el('amount').value, scenario: el('case').value });
       if (result.reason) el('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
       await refresh();
     });
   }
-  for (const id of ['price', 'amount', 'output']) el(id).oninput = render;
+  for (const id of ['price', 'amount', 'output', 'search', 'bids', 'role']) el(id).oninput = render;
   el('verify').onclick = event => perform(event, () => refresh(true));
   el('refresh').onclick = event => perform(event, () => refresh());
   await refresh();

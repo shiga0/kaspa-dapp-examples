@@ -168,3 +168,5 @@
 !02-payments/subscription/scripts/
 !02-payments/subscription/scripts/compile.py
 !02-payments/subscription/scripts/subscription.mjs
+!04-defi/orderbook/contracts/bid.sil
+!04-defi/orderbook/scripts/compile_bid.py

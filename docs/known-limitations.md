@@ -15,3 +15,5 @@ Phase 19 で既存 ExampleToken の通常移転と固定額の原子的決済を
 Payment Suite は通常 P2PK と一時セッションで請求を管理します。公式 Payment URI の互換、複数入金の合算、永続会計、Batch、Native Token Payment は未提供です。少額の SDK 構築結果は入力・出力条件に依存します。[Phase 20](phase-20-payment-suite-verification.md)
 
 Subscription は1期ずつの相対 DAA 支払いと即時解約を採用しました。厳密な実時間上限、遅延分の一括精算、独立 UTXO スケジュール、チャネル、サービス提供の証明は対象外です。[設計](../examples/02-payments/subscription/README.md)
+
+Phase 22 は売り UTXO を固定した全量原子的マッチと Buy の取消を追加しました。独立した汎用 Buy、買い部分約定、価格改善、ネットワーク全体の検索・優先順位、共通資産は未達です。[検証](phase-22-advanced-orderbook-verification.md)

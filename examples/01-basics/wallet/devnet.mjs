@@ -454,7 +454,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           : sample === 'amm'
           ? ['status', 'verify', 'generate', 'mint', 'initialize', 'quote', 'swap', 'test', 'race', 'sweep']
           : sample === 'orderbook'
-          ? ['status', 'verify', 'generate', 'mint', 'allocate', 'place', 'fill', 'cancel', 'test', 'race', 'racecancel', 'sweep']
+          ? ['status', 'verify', 'generate', 'mint', 'allocate', 'place', 'fill', 'cancel', 'test', 'race', 'racecancel', 'sweep', 'bid', 'match', 'cancelbid', 'testbid']
           : sample === 'swap'
           ? ['status', 'verify', 'generate', 'deploy', 'distribute', 'plan', 'signalice', 'signbob', 'execute', 'test', 'race', 'sweep']
           : sample === 'ticket'

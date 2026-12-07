@@ -14,3 +14,5 @@ BlockDAG の処理能力と、同じ outpoint を二度消費できない制約�
 | DAO | 提案単位。各提案で全員が同じ状態 UTXO を更新 | 同一メンバーと異なるメンバーの両方で競合。後者は敗者の票を最新状態から再構築して承認 |
 
 既知 TXID の **retry** は照会の再試行です。競合で旧入力が明確に消費された後の **rebuild** は新しい条件・費用・署名を取る操作です。不明な送信結果で再送・再入金を自動実行すると二重操作につながります。[検証基盤](verification-framework.md) · [各サンプルの実測](sample-inventory.md)
+
+Phase 22 の Match は売りと指定 Bid の2 outpoint を消費します。一方が消費されると同じ Match を再実行できません。売りのみが消費されたら残る Buy を取消せます。Phase 22 の独立 wRPC 競合は未実施で、Phase 14 が実施した売りの競合試験と区別しています。[Phase 22](phase-22-advanced-orderbook-verification.md)
