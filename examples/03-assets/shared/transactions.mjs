@@ -56,13 +56,13 @@ export function createAssetTransactions({ sdk, RequestError, withUtxos, label })
     }
   }
 
-  function makeTx(inputs, outputs, genesis, measure = true) {
+  function makeTx(inputs, outputs, genesis, measure = true, lockTime = 0n) {
     let tx;
     try {
-      tx = new sdk.Transaction({ version: 1, inputs, outputs, lockTime: 0n, gas: 0n,
+      tx = new sdk.Transaction({ version: 1, inputs, outputs, lockTime, gas: 0n,
         payload: '', subnetworkId: '00'.repeat(20), storageMass: 0n });
       if (genesis) {
-        const group = new sdk.GenesisCovenantGroup(0, [0]);
+        const group = new sdk.GenesisCovenantGroup(genesis.input ?? 0, [genesis.output ?? 0]);
         try {
           tx.populateGenesisCovenants([group]);
         } finally {
@@ -130,10 +130,10 @@ export function createAssetTransactions({ sdk, RequestError, withUtxos, label })
       change: built.change, state: 'submission-unknown', ...options };
   }
 
-  function genesisId(tx) {
+  function genesisId(tx, index = 0) {
     const outputs = tx.outputs;
     try {
-      const binding = outputs[0].covenant;
+      const binding = outputs[index].covenant;
       const hash = binding.covenantId;
       try {
         return hash.toString();

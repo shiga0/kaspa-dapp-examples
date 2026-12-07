@@ -20,3 +20,5 @@ Phase 22 の Match は売りと指定 Bid の2 outpoint を消費します。一
 Advanced AMM の追加・回収も Swap と同じ Pool outpoint を消費します。アプリは古い outpoint を拒否します。ノード側の競合でどちらかを失った場合は、承認済みの最新状態から見積もり・署名を作り直します。[検証記録](phase-23-advanced-amm-verification.md)
 
 Oracle の更新と Consumer は同じ Feed outpoint を消費します。決済が同じ状態を再生成するため、複数 Consumer が同じラウンドを順番に利用できます。[検証](phase-24-oracle-verification.md)
+
+Native Lending の返済と期限後処分は同一 Loan UTXO と競合し、Oracle 担保評価は Feed と Loan の両方を消費します。異なる Loan でもスポンサーが同じ KAS 入力を使う場合は競合します。[検証](phase-25-lending-verification.md)

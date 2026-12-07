@@ -181,3 +181,11 @@
 !04-defi/oracle/scripts/
 !04-defi/oracle/scripts/*.mjs
 !04-defi/oracle/scripts/compile.py
+
+!04-defi/lending/
+!04-defi/lending/index.html
+!04-defi/lending/contracts/
+!04-defi/lending/contracts/*.sil
+!04-defi/lending/scripts/
+!04-defi/lending/scripts/*.mjs
+!04-defi/lending/scripts/compile.py

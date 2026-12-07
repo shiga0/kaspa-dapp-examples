@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('lending-generate')) return initializeLending(wallet);
   if ($('oracle-generate')) return initializeOracle(wallet);
   if ($('amm-initialize')) return initializeAmm(wallet);
   if ($('dao-proposal')) return initializeDao(wallet);
@@ -2072,5 +2073,108 @@ async function initializeOracle(wallet) {
       await refresh();
     });
   }
+  await refresh();
+}
+
+async function initializeLending(wallet) {
+  const el = name => $('lending-' + name);
+  let state;
+  const dollars = scaled => {
+    const units = BigInt(scaled) / 100_000_000n;
+    return `${units / 100_000_000n}.${String(units % 100_000_000n).padStart(8, '0')} USD`;
+  };
+  const enable = (name, available) => {
+    el(name).disabled = !available;
+    el(name).dataset.available = String(Boolean(available));
+  };
+  function select(name, rows, key, label) {
+    const value = el(name).value;
+    el(name).replaceChildren(...rows.map(row => new Option(label(row), row[key])));
+    if (rows.some(row => row[key] === value)) el(name).value = value;
+  }
+  function render() {
+    const ready = Object.keys(state.roles).length > 0;
+    const token = state.live.find(row => row.outpoint === el('token').value);
+    const second = state.live.find(row => row.outpoint === el('second').value);
+    const loan = state.live.find(row => row.outpoint === el('loan').value);
+    const offer = state.offers.find(row => row.id === el('offer-choice').value);
+    enable('generate', wallet && !ready);
+    enable('mint', ready && !state.history.some(row => row.action === 'mint'));
+    enable('allocate', token);
+    enable('merge', token && second && token.outpoint !== second.outpoint && token.role === second.role &&
+      token.covenantId === second.covenantId);
+    enable('offer', token?.role === 'lender');
+    enable('accept', offer?.status === 'offered');
+    enable('cancel', offer?.status === 'offered');
+    enable('add', loan);
+    enable('repay', loan && token?.role === 'borrower' && token.quantity === loan.debt && token.covenantId === loan.asset);
+    enable('default', loan && BigInt(state.daa) > BigInt(loan.deadline));
+    enable('certify', loan?.valuation?.eligible);
+    enable('retire', token && !state.live.some(row => row.name === 'loan'));
+    enable('sweep', ready);
+    el('position').textContent = loan ? [
+      `Loan ID: ${loan.id}`, `Covenant ID: ${loan.covenantId} · Outpoint: ${loan.outpoint}`,
+      `Asset ID: ${loan.asset}`, `Collateral: ${kas(loan.kas)} · Principal: ${loan.principal} · Interest: ${loan.interest} · Debt: ${loan.debt} units`,
+      `Deadline DAA: ${loan.deadline} · Active`,
+      loan.minimumRound && `Oracle ID: ${loan.oracleIdentity} · Minimum round: ${loan.minimumRound}`,
+      loan.valuation && `Collateral value: ${dollars(loan.valuation.collateralValueScaled)} · Collateral ratio: ${Number(loan.valuation.collateralRatioBps) / 100}% · LTV: ${Number(loan.valuation.ltvBps) / 100}%`,
+    ].filter(Boolean).join('\n') : 'No active loan selected.';
+  }
+  async function refresh() {
+    state = await api('lending/status');
+    el('wallet').textContent = wallet ? `Temporary wallet expires at ${wallet.expiresAt}.` : 'Create a temporary wallet first.';
+    el('roles').replaceChildren(...Object.entries(state.roles).map(([role, addr]) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: addr });
+      link.textContent = 'Fund ' + role;
+      item.append(role, ' · ', link);
+      return item;
+    }));
+    const tokens = state.live.filter(row => row.name === 'token');
+    const loans = state.live.filter(row => row.name === 'loan');
+    const label = row => `${row.role} · ${row.quantity} units · ${row.outpoint}`;
+    select('token', tokens, 'outpoint', label);
+    select('second', tokens, 'outpoint', label);
+    select('loan', loans, 'outpoint', row => `${row.id} · ${kas(row.kas)} · ${row.debt} units owed`);
+    select('offer-choice', state.offers.filter(row => row.status === 'offered'), 'id',
+      row => `${row.principal} units · ${row.interest} interest · ${kas(row.collateral)} collateral`);
+    const total = loans.reduce((sum, row) => sum + BigInt(row.kas), 0n);
+    el('overview').textContent = `DAA ${state.daa} · ${loans.length} active · ${kas(total)} locked · ${loans.reduce((sum, row) => sum + row.debt, 0)} units owed` +
+      (state.oracle ? ` · Oracle ${(state.oracle.price / 1e8).toFixed(8)} USD · Round ${state.oracle.round}` : '');
+    const outputs = new Map(state.history.flatMap(row => row.created.map(out => [out.outpoint, out])));
+    const describeOutput = out => [
+      `${kas(out.kas)} · ${out.outpoint}`,
+      out.name === 'token' && `${out.quantity} units · ${out.role}`,
+      out.name === 'loan' && `${out.debt} units owed · Loan ${out.id}`,
+      out.name === 'feed' && `Oracle ${out.oracleIdentity ?? state.oracle?.identity ?? ''} · Round ${out.round}`,
+      out.covenantId,
+    ].filter(Boolean).join(' · ');
+    el('history').textContent = state.history.toReversed().map(row => [
+      `${row.action} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`, row.txid,
+      row.loanId && `Loan ID: ${row.loanId}`,
+      `Inputs: ${[...row.spent, row.feeInput].join(', ')}`,
+      ...row.spent.filter(point => outputs.has(point)).map(point => `Spent: ${describeOutput(outputs.get(point))}`),
+      ...row.created.map(out => `Output: ${describeOutput(out)} · ${out.address}`),
+      `Mass: ${row.mass} · Network fee: ${kas(row.fee)}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+    el('source').textContent = [state.source.token, state.source.loan].join('\n\n');
+    render();
+  }
+  for (const id of ['token', 'second', 'loan', 'offer-choice']) el(id).onchange = render;
+  for (const action of ['generate', 'mint', 'allocate', 'merge', 'offer', 'cancel', 'accept', 'add', 'repay',
+    'default', 'certify', 'retire', 'sweep']) {
+    el(action).onclick = event => perform(event, async () => {
+      const result = await api('lending/' + action, {
+        token: el('token').value, second: el('second').value, loan: el('loan').value, offer: el('offer-choice').value,
+        units: el('units').value, role: el(action === 'sweep' ? 'return-role' : 'recipient').value,
+        interest: el('interest').value, collateral: el('collateral').value, delay: el('delay').value,
+        amount: el('amount').value, oracle: el('oracle').checked,
+      });
+      if (result.txid) status.textContent = result.txid;
+      await refresh();
+    });
+  }
+  el('refresh').onclick = event => perform(event, refresh);
   await refresh();
 }

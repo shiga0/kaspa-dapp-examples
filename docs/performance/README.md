@@ -146,3 +146,7 @@ Phase 14 の全量と部分約定は数量・費用と取引形状が異なり�
 ## Phase 24 Native Oracle
 
 署名レポート、Script サイズ、初期化・更新・Consumer 決済・回収の mass、入出力数、ネットワーク手数料と承認観測時間を [Phase 24 検証記録](../phase-24-oracle-verification.md) に記録します。
+
+## Phase 25 Native Lending
+
+融資成立・追加・返済・期限後処分・Oracle 評価の mass、Script サイズ、fee、担保と債務を [Phase 25 検証](../phase-25-lending-verification.md) に記録します。

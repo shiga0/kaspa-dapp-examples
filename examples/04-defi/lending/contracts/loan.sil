@@ -1,0 +1,61 @@
+pragma silverscript ^0.1.0;
+
+contract FixedLoan(pubkey borrower, pubkey lender, byte[32] asset, byte[] repayment_script,
+                   int debt, int deadline, byte[32] oracle_id, byte[32] oracle_template,
+                   byte[32] oracle_identity, int prefix, int suffix, int min_round) {
+    struct Quote {
+        int price;
+        int round;
+        int observed;
+        byte[32] oracle;
+    }
+
+    function preserve(int index, int value) {
+        byte[32] loan = OpInputCovenantId(index);
+        require(OpCovInputCount(loan) == 1 && OpAuthOutputCount(index) == 1);
+        require(OpAuthOutputIdx(index, 0) == index && OpOutputCovenantId(index) == loan);
+        require(tx.outputs[index].scriptPubKey == tx.inputs[index].scriptPubKey && tx.outputs[index].value == value);
+    }
+
+    entry repay(sig approval) {
+        require(this.activeInputIndex == 1 && tx.inputs.length == 3 && tx.outputs.length == 3);
+        require(OpAuthOutputCount(1) == 0);
+        require(OpInputCovenantId(0) == asset && OpOutputCovenantId(0) == asset);
+        require(OpAuthOutputIdx(0, 0) == 0 && tx.outputs[0].value == 100000000);
+        require(tx.outputs[0].scriptPubKey == repayment_script);
+        require(tx.outputs[1].value == tx.inputs[1].value);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(borrower)));
+        require(checkSig(approval, borrower));
+    }
+
+    entry add(sig approval) {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value > tx.inputs[0].value && tx.outputs[0].value <= 10000000000);
+        require(checkSig(approval, borrower));
+        preserve(0, tx.outputs[0].value);
+    }
+
+    entry defaultLoan(sig approval) {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.daa >= deadline);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(lender)));
+        require(checkSig(approval, lender));
+    }
+
+    entry certify() {
+        require(min_round > 0 && this.activeInputIndex == 1 && tx.inputs.length == 3 && tx.outputs.length == 3);
+        require(OpInputCovenantId(0) == oracle_id && OpOutputCovenantId(0) == oracle_id);
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputIdx(0, 0) == 0);
+        require(tx.outputs[0].scriptPubKey == tx.inputs[0].scriptPubKey);
+        require(tx.inputs[0].value == 100000000 && tx.outputs[0].value == tx.inputs[0].value);
+        Quote quote = readInputStateWithTemplate(0, prefix, suffix, oracle_template);
+        require(quote.oracle == oracle_identity && quote.round >= min_round);
+        require(quote.price > 0 && quote.price <= 100000000);
+        require(debt > 0 && debt <= 1000 && tx.inputs[1].value > 0 && tx.inputs[1].value <= 10000000000);
+        // 1 unit of debt is one simulated cent. Certify at or above 125%.
+        require(tx.inputs[1].value * quote.price >= debt * 125000000000000);
+        preserve(1, tx.inputs[1].value);
+    }
+}

@@ -1,3 +1,4 @@
+import { createLending } from '../04-defi/lending/scripts/lending.mjs';
 import { createOracle } from '../04-defi/oracle/scripts/oracle.mjs';
 import { createSubscription } from '../02-payments/subscription/scripts/subscription.mjs';
 import { createPaymentSuite } from '../02-payments/payment/suite.mjs';
@@ -173,6 +174,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.amm?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.advancedAmm?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.oracle?.roles ?? {})) role.key.free();
+        for (const role of Object.values(wallet.lending?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.dao?.participants ?? {})) role.key.free();
         for (const role of Object.values(wallet.payments?.roles ?? {})) {
           discardDraft(role);
@@ -372,6 +374,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runDao = createDao({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runAdvancedAmm = createAmm({ ...covenantDependencies, makeWallet, getFaucet, withNode }, { advanced: true });
   const runOracle = createOracle({ ...covenantDependencies, makeWallet, getFaucet, withNode });
+  const runLending = createLending({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle });
   const runAmm = createAmm({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runOrderbook = createOrderbook({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runSwap = createSwap({ ...covenantDependencies, makeWallet, getFaucet, withNode });
@@ -450,11 +453,14 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         return send(200, await runLab(wallet, action, await readBody(request), RequestError));
       }
 
-      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|composability|token|nft|marketplace|ticket|swap|orderbook|amm|advancedamm|oracle|dao)\/([a-z]+)$/.exec(path);
+      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|composability|token|nft|marketplace|ticket|swap|orderbook|amm|advancedamm|oracle|lending|dao)\/([a-z]+)$/.exec(path);
       if (securityRoute) {
         const [, sample, action] = securityRoute;
         const timelock = sample === 'timelock';
-        const actions = sample === 'oracle'
+        const actions = sample === 'lending'
+          ? ['status', 'generate', 'mint', 'mintclone', 'allocate', 'merge', 'offer', 'cancel', 'accept', 'repay',
+            'add', 'default', 'certify', 'retire', 'test', 'sweep', 'race']
+          : sample === 'oracle'
           ? ['status', 'generate', 'message', 'sign', 'verifymessage', 'aggregate', 'initialize', 'publish', 'lock', 'pay', 'refund',
             'close', 'test', 'clone', 'closeclone', 'sweep', 'race']
           : sample === 'dao'
@@ -496,7 +502,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           locked = wallet;
           body = await readBody(request);
         }
-        const run = sample === 'oracle' ? runOracle : sample === 'composability' ? runComposability : sample === 'dao' ? runDao : sample === 'advancedamm' ? runAdvancedAmm : sample === 'amm' ? runAmm : sample === 'orderbook' ? runOrderbook : sample === 'swap' ? runSwap : sample === 'ticket' ? runTicket : sample === 'marketplace' ? runMarketplace : sample === 'nft' ? runNft : sample === 'token' ? runToken : sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
+        const run = sample === 'lending' ? runLending : sample === 'oracle' ? runOracle : sample === 'composability' ? runComposability : sample === 'dao' ? runDao : sample === 'advancedamm' ? runAdvancedAmm : sample === 'amm' ? runAmm : sample === 'orderbook' ? runOrderbook : sample === 'swap' ? runSwap : sample === 'ticket' ? runTicket : sample === 'marketplace' ? runMarketplace : sample === 'nft' ? runNft : sample === 'token' ? runToken : sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
         return send(200, await withNode((rpc, info, signal) => run({ action, rpc, info, signal, wallet, body })));
       }
 

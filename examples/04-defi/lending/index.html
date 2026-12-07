@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Lending · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/oracle">Oracle</a></nav>
+  <h1>Native Lending</h1>
+  <p>Local Devnet · KUSD-DEMO has no redemption value · Oracle prices are simulated and have no on-chain expiry</p>
+  <p id="lending-wallet"></p>
+  <button id="lending-generate" disabled>Generate Participants</button>
+  <button id="lending-refresh">Refresh</button>
+  <ul id="lending-roles"></ul>
+  <p id="status" role="status"></p>
+  <h2>Token Lots</h2>
+  <button id="lending-mint" disabled>Issue 1,000 Demo Units</button>
+  <label for="lending-token">Token lot</label><select id="lending-token"></select>
+  <label for="lending-second">Second token lot to merge</label><select id="lending-second"></select>
+  <label for="lending-units">Units to allocate</label><input id="lending-units" inputmode="numeric" value="100">
+  <label for="lending-recipient">Recipient</label>
+  <select id="lending-recipient"><option value="lender">Lender</option><option value="borrower">Borrower</option><option value="issuer">Issuer</option></select>
+  <button id="lending-allocate" disabled>Allocate Units</button>
+  <button id="lending-merge" disabled>Merge Lots</button>
+  <h2>Loan Offers</h2>
+  <label for="lending-interest">Fixed interest (units)</label><input id="lending-interest" inputmode="numeric" value="10">
+  <label for="lending-collateral">Collateral (sompi)</label><input id="lending-collateral" inputmode="numeric" value="1000000000">
+  <label for="lending-delay">Term (DAA scores)</label><input id="lending-delay" inputmode="numeric" value="2000">
+  <label><input id="lending-oracle" type="checkbox"> Bind this session’s accepted Oracle feed for collateral certification</label>
+  <p>The selected lender lot supplies the principal. Accepting signs the same transaction as Lender and Borrower.</p>
+  <button id="lending-offer" disabled>Create Loan Offer</button>
+  <label for="lending-offer-choice">Available offer</label><select id="lending-offer-choice"></select>
+  <button id="lending-accept" disabled>Accept Loan and Lock Collateral</button>
+  <button id="lending-cancel" disabled>Cancel Offer</button>
+  <h2>Loan Positions</h2>
+  <p id="lending-overview"></p>
+  <label for="lending-loan">Active loan</label><select id="lending-loan"></select>
+  <pre id="lending-position"></pre>
+  <label for="lending-amount">Additional collateral (sompi)</label><input id="lending-amount" inputmode="numeric" value="200000000">
+  <button id="lending-add" disabled>Add Collateral</button>
+  <button id="lending-repay" disabled>Repay and Recover Collateral</button>
+  <button id="lending-default" disabled>Claim Collateral After Deadline</button>
+  <button id="lending-certify" disabled>Certify Collateral at 125% or Above</button>
+  <h2>Return Test Funds</h2>
+  <button id="lending-retire" disabled>Retire Selected Demo Lot and Recover Carrier</button>
+  <label for="lending-return-role">Wallet</label>
+  <select id="lending-return-role"><option value="issuer">Issuer</option><option value="borrower">Borrower</option><option value="lender">Lender</option><option value="liquidator">Liquidator</option><option value="executor">Executor</option></select>
+  <button id="lending-sweep" disabled>Return KAS to Faucet</button>
+  <h2>Transaction Inspector</h2><pre id="lending-history"></pre>
+  <details><summary>Silverscript source</summary><pre id="lending-source"></pre></details>
+</main></body>
+</html>

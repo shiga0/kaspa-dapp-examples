@@ -24,3 +24,5 @@ KIP-20 の genesis 検査は、出力に宣言された ID と authorizing input
 Phase 22 は既存 BookToken と新規 Bid の共支出を確認しました。対象売りの Script と ID を固定し、BookToken の状態後継をそのまま使います。ExampleToken/KCT の再利用は未達です。[注文間連携の設計](research/orderbook-composability.md)
 
 Phase 23 は専用 `AdvancedPool` に固定 LP の状態を加え、回収する KET の Covenant ID を維持します。Phase 19 の KCT と Phase 15 の KET には各々の genesis と支出条件があります。[設計比較](research/amm-liquidity.md)
+
+Phase 25 の KUSD-DEMO は専用 genesis を使い、貸付資産の署名と数量を維持しながら Loan 入力・担保返却・独立の手数料入力を許します。Phase 19 の ExampleToken には入出力数の制約があり、今回の返済形へ直接接続していません。[設計](research/lending-design.md)

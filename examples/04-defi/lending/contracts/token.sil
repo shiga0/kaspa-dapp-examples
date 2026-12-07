@@ -1,0 +1,52 @@
+pragma silverscript ^0.1.0;
+
+contract LendingToken(int initial_quantity, pubkey initial_owner) {
+    int quantity = initial_quantity;
+    pubkey owner = initial_owner;
+
+    entry move(int units, pubkey recipient, sig approval) {
+        require(this.activeInputIndex == 0 && units > 0 && units <= quantity && quantity <= 1000);
+        byte[32] asset = OpInputCovenantId(0);
+        require(OpCovInputCount(asset) == 1 && tx.inputs[0].value == 100000000);
+        require(checkSig(approval, owner));
+        require(OpAuthOutputIdx(0, 0) == 0 && OpOutputCovenantId(0) == asset && tx.outputs[0].value == 100000000);
+        validateOutputState(0, State { quantity: units, owner: recipient });
+        if (units == quantity) {
+            require(OpAuthOutputCount(0) == 1);
+        } else {
+            require(OpAuthOutputCount(0) == 2 && OpAuthOutputIdx(0, 1) == 1);
+            require(OpOutputCovenantId(1) == asset && tx.outputs[1].value == 100000000);
+            validateOutputState(1, State { quantity: quantity - units, owner: owner });
+        }
+    }
+
+    entry merge(sig approval) {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 3 && tx.outputs.length == 3);
+        byte[32] asset = OpInputCovenantId(0);
+        require(OpCovInputCount(asset) == 2 && OpCovInputIdx(asset, 1) == 1);
+        require(tx.inputs[0].value == 100000000 && tx.inputs[1].value == 100000000);
+        require(tx.outputs[0].value == 100000000 && tx.outputs[1].value == 100000000);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputIdx(0, 0) == 0 && OpOutputCovenantId(0) == asset);
+        State other = readInputState(1);
+        require(other.owner == owner && quantity > 0 && other.quantity > 0 && other.quantity <= 1000 - quantity);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { quantity: quantity + other.quantity, owner: owner });
+    }
+
+    entry join(sig approval) {
+        require(this.activeInputIndex == 1 && tx.inputs.length == 3);
+        byte[32] asset = OpInputCovenantId(1);
+        require(OpInputCovenantId(0) == asset && OpCovInputCount(asset) == 2);
+        require(OpAuthOutputCount(1) == 0);
+        require(checkSig(approval, owner));
+    }
+
+    entry retire(sig approval) {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1 && OpAuthOutputCount(0) == 0);
+        require(tx.inputs[0].value == 100000000 && tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(checkSig(approval, owner));
+    }
+}
