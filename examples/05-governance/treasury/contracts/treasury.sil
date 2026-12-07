@@ -1,0 +1,54 @@
+pragma silverscript ^0.1.0;
+
+contract Treasury(byte[32] governance_id, byte[32] governance_template, byte[32] dao_id,
+                  int prefix, int suffix, pubkey founder) {
+    struct Proposal {
+        int kind;
+        byte[32] dao;
+        byte[32] id;
+        byte[32] target;
+        pubkey recipient;
+        int amount;
+        byte[32] description;
+        int close;
+        int delay;
+        int yes;
+        int no;
+        int bitmap;
+    }
+
+    function preserve(int value) {
+        byte[32] treasury = OpInputCovenantId(0);
+        require(OpCovInputCount(treasury) == 1 && OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0 && OpOutputCovenantId(0) == treasury);
+        require(tx.outputs[0].scriptPubKey == tx.inputs[0].scriptPubKey && tx.outputs[0].value == value);
+    }
+
+    entry deposit() {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value > tx.inputs[0].value && tx.outputs[0].value <= 10000000000);
+        preserve(tx.outputs[0].value);
+    }
+
+    entry pay() {
+        require(this.activeInputIndex == 0 && tx.inputs.length == 3);
+        require(OpInputCovenantId(1) == governance_id && OpCovInputCount(governance_id) == 1);
+        require(OpAuthOutputCount(1) == 0 && tx.inputs[1].value == 300000000);
+        Proposal proposal = readInputStateWithTemplate(1, prefix, suffix, governance_template);
+        require(proposal.kind == 1 && proposal.dao == dao_id && proposal.target == OpInputCovenantId(0));
+        require(proposal.yes == 2 && proposal.no <= 1);
+        require(proposal.close == 0 || proposal.close == 1);
+        require(proposal.amount >= 100000000 && proposal.amount <= tx.inputs[0].value);
+        require(tx.outputs[1 - proposal.close].value == proposal.amount);
+        require(tx.outputs[1 - proposal.close].scriptPubKey == byte[](new ScriptPubKeyP2PK(proposal.recipient)));
+        require(tx.outputs[2 - proposal.close].value == tx.inputs[1].value);
+        require(tx.outputs[2 - proposal.close].scriptPubKey == byte[](new ScriptPubKeyP2PK(founder)));
+        if (proposal.close == 1) {
+            require(tx.outputs.length == 3 && OpAuthOutputCount(0) == 0);
+            require(proposal.amount == tx.inputs[0].value);
+        } else {
+            require(tx.outputs.length == 4 && tx.inputs[0].value - proposal.amount >= 100000000);
+            preserve(tx.inputs[0].value - proposal.amount);
+        }
+    }
+}

@@ -29,3 +29,5 @@ Oracle の研究課題は厳密なオンチェーン鮮度、認証済みの独�
 Native Lending からの研究課題は、厳密な鮮度込みの市場清算、担保／債務の供給を検証した Mint/Burn、共通資産への委任、Pool の流動性不足時の順序、保険基金です。[設計](lending-design.md)
 
 Native Stablecoin の次の研究項目は、分散型発行と供給の分割、厳密な期限、清算と余剰担保、一般償還、流動性不足・不良債権時の再資本化です。[設計](stablecoin-design.md)
+
+DAO Treasury の次の課題は固定メンバーの変更、委任、予算の分割、多資産、失効や過剰承認に対する回収規則です。[設計](treasury-design.md)

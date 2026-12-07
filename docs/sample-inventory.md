@@ -48,3 +48,4 @@ Phase 番号は ROADMAP の実装行に対応します。**Verified** は基本�
 | 24 / defi | [Native Oracle](../examples/04-defi/oracle/README.md) | Partial | 模擬価格、固定 3 発行者中2署名、系譜を認証した決済。厳密な期限上限は未達 |
 | 25 / defi | [Native Lending](../examples/04-defi/lending/README.md) | Partial | 独立 Loan、返済・担保回収、期限後処分、Oracle 担保評価。市場清算・Pool は未実装 |
 | 26 / defi | [Native Stablecoin](../examples/04-defi/stablecoin/README.md) | Partial | ゼロ供給、発行と担保、同一 Asset ID の焼却と回収、正規 Oracle。市場清算と Peg は未達 |
+| 27 / governance | [DAO Treasury](../examples/05-governance/treasury/README.md) | Partial | 固定投票、別 Covenant の支出、待機、全額終了。任意参加・多資産は未達 |

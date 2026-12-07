@@ -1,0 +1,94 @@
+pragma silverscript ^0.1.0;
+
+contract Governance(pubkey founder, pubkey alice, pubkey bob, pubkey carol,
+                    int initial_kind, byte[32] initial_dao, byte[32] initial_id, byte[32] initial_target,
+                    pubkey initial_recipient, int initial_amount, byte[32] initial_description,
+                    int initial_close, int initial_delay, int initial_yes, int initial_no, int initial_bitmap) {
+    int kind = initial_kind;
+    byte[32] dao = initial_dao;
+    byte[32] id = initial_id;
+    byte[32] target = initial_target;
+    pubkey recipient = initial_recipient;
+    int amount = initial_amount;
+    byte[32] description = initial_description;
+    int close = initial_close;
+    int delay = initial_delay;
+    int yes = initial_yes;
+    int no = initial_no;
+    int bitmap = initial_bitmap;
+
+    function requireMember(int member, sig approval) {
+        require(member >= 0 && member <= 2);
+        pubkey key = alice;
+        if (member == 1) { key = bob; }
+        if (member == 2) { key = carol; }
+        require(checkSig(approval, key));
+    }
+
+    function reserve(int input_index, int output_index) {
+        require(tx.inputs[input_index].value == 300000000 && tx.outputs[output_index].value == tx.inputs[input_index].value);
+    }
+
+    function binding(int ordinal, int index) {
+        require(OpAuthOutputIdx(0, ordinal) == index && OpOutputCovenantId(index) == OpInputCovenantId(0));
+    }
+
+    entry propose(byte[32] to_treasury, pubkey to_recipient, int payment, byte[32] digest,
+                  int is_close, int wait_daa, int member, sig approval) {
+        require(kind == 0 && this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 3);
+        require(payment >= 100000000 && payment <= 10000000000);
+        require((is_close == 0 || is_close == 1) && wait_daa >= 0 && wait_daa <= 10000);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1 && OpAuthOutputCount(0) == 2);
+        requireMember(member, approval);
+        reserve(0, 0);
+        require(tx.outputs[1].value == 300000000);
+        binding(0, 0);
+        binding(1, 1);
+        require(tx.outputs[0].scriptPubKey == tx.inputs[0].scriptPubKey);
+        validateOutputState(1, State { kind: 1, dao: dao, id: OpOutpointTxId(0), target: to_treasury,
+          recipient: to_recipient, amount: payment, description: digest, close: is_close, delay: wait_daa,
+          yes: 0, no: 0, bitmap: 0 });
+    }
+
+    entry vote(int member, int choice, sig approval) {
+        require(kind == 1 && yes < 2 && no < 2 && this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(choice == 0 || choice == 1);
+        requireMember(member, approval);
+        int bit = 1;
+        if (member == 1) { bit = 2; }
+        if (member == 2) { bit = 4; }
+        require((bitmap / bit) % 2 == 0);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1 && OpAuthOutputCount(0) == 1);
+        reserve(0, 0);
+        binding(0, 0);
+        validateOutputState(0, State { kind: 1, dao: dao, id: id, target: target,
+          recipient: recipient, amount: amount, description: description, close: close, delay: delay,
+          yes: yes + choice, no: no + 1 - choice, bitmap: bitmap + bit });
+    }
+
+    entry execute() {
+        require(kind == 1 && yes == 2 && no <= 1 && this.activeInputIndex == 1);
+        require(tx.inputs.length == 3 && tx.outputs.length == 4 - close);
+        require(OpInputCovenantId(0) == target && OpAuthOutputCount(1) == 0);
+        require(this.ageDaa >= delay);
+        reserve(1, 2 - close);
+        require(tx.outputs[2 - close].scriptPubKey == byte[](new ScriptPubKeyP2PK(founder)));
+    }
+
+    entry retireRejected() {
+        require(kind == 1 && no == 2 && this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        reserve(0, 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(founder)));
+    }
+
+    entry retireRegistry(sig approval_a, sig approval_b) {
+        require(kind == 0 && this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2 && OpAuthOutputCount(0) == 0);
+        require(alice != bob && checkSig(approval_a, alice) && checkSig(approval_b, bob));
+        reserve(0, 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(founder)));
+    }
+}

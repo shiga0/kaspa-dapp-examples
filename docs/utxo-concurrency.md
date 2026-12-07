@@ -24,3 +24,5 @@ Oracle の更新と Consumer は同じ Feed outpoint を消費します。決済
 Native Lending の返済と期限後処分は同一 Loan UTXO と競合し、Oracle 担保評価は Feed と Loan の両方を消費します。異なる Loan でもスポンサーが同じ KAS 入力を使う場合は競合します。[検証](phase-25-lending-verification.md)
 
 KUSD-LAB の発行・焼却は共通 Authority と競合し、発行はさらに Oracle 更新と競合します。担保追加と通常の Token 移転は独立 UTXO で処理します。[検証](phase-26-stablecoin-verification.md)
+
+DAO Treasury の入金と Proposal 実行は同じ Treasury を消費します。Phase 26 の Authority と同様に資金状態の更新は競合します。独立 Proposal は別の投票入力を持ちます。[検証](phase-27-treasury-verification.md)

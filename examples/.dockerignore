@@ -197,3 +197,11 @@
 !04-defi/stablecoin/scripts/
 !04-defi/stablecoin/scripts/*.mjs
 !04-defi/stablecoin/scripts/compile.py
+
+!05-governance/treasury/
+!05-governance/treasury/index.html
+!05-governance/treasury/contracts/
+!05-governance/treasury/contracts/*.sil
+!05-governance/treasury/scripts/
+!05-governance/treasury/scripts/*.mjs
+!05-governance/treasury/scripts/compile.py

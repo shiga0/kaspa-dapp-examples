@@ -23,3 +23,5 @@ Native Oracle は署名、Covenant ID、テンプレートと価格閾値を検�
 Native Lending の Oracle 連携は担保評価です。市場価格による清算、期限時刻の上限、移転可能な債務、共通 Pool は未実装です。[設計](research/lending-design.md)
 
 KUSD-LAB は模擬価格に基づく制御付き発行です。Oracle の厳密な鮮度、市場価格による清算、保有者一般の償還、ペッグの安定性は検証範囲外です。[経済設計](research/stablecoin-economics.md)
+
+DAO Treasury は固定メンバーと KAS 専用です。承認時の残高予約・任意参加・多資産は未実装です。期限は相対下限で、DAA は実時間と区別します。[設計](research/treasury-design.md)

@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('treasury-generate')) return initializeTreasury(wallet);
   if ($('stablecoin-generate')) return initializeStablecoin(wallet);
   if ($('lending-generate')) return initializeLending(wallet);
   if ($('oracle-generate')) return initializeOracle(wallet);
@@ -2289,6 +2290,98 @@ async function initializeStablecoin(wallet) {
         token: el('token').value, second: el('second').value,
         units: el(action === 'mint' ? 'mint-units' : 'units').value,
         collateral: el(action === 'add' ? 'add-amount' : 'lock').value,
+      });
+      if (result.txid) status.textContent = result.txid;
+      await refresh();
+    });
+  }
+  el('refresh').onclick = event => perform(event, refresh);
+  await refresh();
+}
+
+async function initializeTreasury(wallet) {
+  const el = id => $('treasury-' + id);
+  const members = ['Alice', 'Bob', 'Carol'];
+  let data;
+  function enable(id, available) {
+    el(id).disabled = !available;
+    el(id).dataset.available = String(Boolean(available));
+  }
+
+  function render() {
+    const selected = data.live.find(row => row.outpoint === el('proposal').value);
+    const bit = 2 ** members.findIndex(name => name.toLowerCase() === el('member').value);
+    const delay = selected && selected.yes >= 2 ? BigInt(selected.daa) + BigInt(selected.delay) - BigInt(data.daa) : null;
+    const available = data.treasury && selected ? BigInt(data.treasury.kas) - BigInt(selected.amount) : null;
+    const funded = selected && available !== null && (selected.close ? available === 0n : available >= 100000000n);
+    el('details').textContent = selected ? [
+      `Proposal ID: ${selected.id}`, `Outpoint: ${selected.outpoint}`, `Treasury: ${selected.target}`,
+      `${selected.title} · ${selected.text || 'No description'}`, `Description hash: ${selected.description}`,
+      `YES ${selected.yes} · NO ${selected.no} · ${selected.yes >= 2 ? 'Approved' : selected.no >= 2 ? 'Rejected' : 'Active'}`,
+      `Voted: ${members.filter((_, i) => selected.bitmap & (2 ** i)).join(', ') || '—'}`,
+      `Pay ${kas(selected.amount)} to ${data.roles[selected.recipientRole]}`,
+      available !== null && `Treasury before: ${kas(data.treasury.kas)} · After: ${funded ? kas(available) : 'Insufficient or changed funds'}`,
+      delay !== null && `Remaining delay: ${delay > 0n ? delay : 0n} DAA`,
+    ].filter(Boolean).join('\n') : 'No live Proposal selected.';
+    enable('vote', selected && selected.yes < 2 && selected.no < 2 && !(selected.bitmap & bit));
+    enable('execute', funded && selected.yes === 2 && delay <= 0n);
+    enable('retire', selected?.no === 2);
+    el('amount').disabled = el('close').checked;
+  }
+
+  async function refresh() {
+    data = await api('treasury/status');
+    const ready = Object.keys(data.roles).length > 0;
+    const proposals = data.live.filter(row => row.name === 'proposal' && row.covenantId === data.registryGenesis?.covenantId);
+    const chosen = el('proposal').value;
+    el('proposal').replaceChildren(...proposals.map(row =>
+      new Option(`${row.title} · ${kas(row.amount)} · ${row.outpoint}`, row.outpoint)));
+    if (proposals.some(row => row.outpoint === chosen)) el('proposal').value = chosen;
+    el('wallet').textContent = wallet ? `Temporary wallet expires at ${wallet.expiresAt}.` : 'Create a temporary wallet first.';
+    el('roles').replaceChildren(...Object.entries(data.roles).map(([role, address]) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address });
+      link.textContent = 'Fund ' + role;
+      item.append(link);
+      if (members.some(member => member.toLowerCase() === role)) item.append(' · ' + data.memberKeys[members.findIndex(member => member.toLowerCase() === role)]);
+      return item;
+    }));
+    el('governance').textContent = [
+      `DAO ID: ${data.dao ?? '—'}`, `Governance Covenant ID: ${data.registryGenesis?.covenantId ?? '—'}`,
+      `Active: ${proposals.filter(row => row.yes < 2 && row.no < 2).length} · Approved: ${proposals.filter(row => row.yes === 2).length} · Executed: ${data.history.filter(row => row.action === 'execute' && row.confirmation?.state === 'accepted').length}`,
+    ].join('\n');
+    el('overview').textContent = [
+      `Treasury ID: ${data.treasuryGenesis?.covenantId ?? '—'} · DAA: ${data.daa}`,
+      `Balance: ${kas(data.treasury?.kas ?? '0')}`,
+      `Approved spending: ${kas(proposals.filter(row => row.yes === 2).reduce((total, row) => total + BigInt(row.amount), 0n))} · no reserved balance`,
+    ].join('\n');
+    el('history').textContent = data.history.toReversed().map(row => [
+      `${row.action} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`, row.txid,
+      row.proposalId && `Proposal: ${row.proposalId}`, `Inputs: ${[...row.spent, row.feeInput].join(', ')}`,
+      ...row.created.map(out => `Output: ${out.outpoint} · ${kas(out.kas)} · ${out.covenantId ?? out.address}`),
+      `Mass: ${row.mass} · Network fee: ${kas(row.fee)}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+    el('source').textContent = [data.source.governance, data.source.treasury].join('\n\n');
+    enable('generate', wallet && !ready);
+    enable('registry', ready && !data.registryGenesis);
+    enable('initialize', data.registry && !data.treasuryGenesis);
+    enable('deposit', data.treasury);
+    enable('propose', data.treasury && data.registry);
+    enable('retireregistry', data.registry && !data.treasury && proposals.length === 0);
+    enable('sweep', ready);
+    render();
+  }
+
+  for (const id of ['proposal', 'member', 'close']) el(id).onchange = render;
+  for (const action of ['generate', 'registry', 'initialize', 'deposit', 'propose', 'vote', 'execute', 'retire', 'retireregistry', 'sweep']) {
+    el(action).onclick = event => perform(event, async () => {
+      const result = await api('treasury/' + action, {
+        treasury: data.treasury?.outpoint, proposal: el('proposal').value,
+        title: el('title').value, description: el('description').value, recipient: el('recipient').value,
+        member: el('member').value, choice: el('choice').value, close: el('close').checked, delay: el('delay').value,
+        amount: el(['initialize', 'deposit'].includes(action) ? 'deposit-amount' : 'amount').value,
+        role: el('return-role').value,
       });
       if (result.txid) status.textContent = result.txid;
       await refresh();

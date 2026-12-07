@@ -29,6 +29,7 @@
 | 24 | Native Oracle。署名付き価格、定足数承認、別 Covenant の価格条件付き支払い。厳密なオンチェーン鮮度と高度な Oracle は未達。 [検証記録](docs/phase-24-oracle-verification.md) |
 | 25 | Native Lending。固定条件の原子的な成立・返済、担保追加、期限後処分。認証 Oracle の担保評価を検証。市場清算・共通 Token・Pool は未達。 [検証記録](docs/phase-25-lending-verification.md) |
 | 26 | Native Stablecoin KUSD-LAB。制御付き発行、独立担保、供給・債務の焼却、Oracle 評価。市場清算、厳密な鮮度、一般償還、価格安定は未達。 [検証記録](docs/phase-26-stablecoin-verification.md) |
+| 27 | DAO Treasury。正規 Proposal の承認、相対 DAA 待機、非メンバー執行、全額終了。任意参加・多資産・予算分割は未達。 [検証記録](docs/phase-27-treasury-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
 
 Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です。Phase 1 の5サンプルを分けた結果と分類の根拠は [棚卸し](docs/sample-inventory.md)、未達と研究候補は [Known Limitations](docs/known-limitations.md) と [Research Backlog](docs/research/backlog.md) に記載しています。

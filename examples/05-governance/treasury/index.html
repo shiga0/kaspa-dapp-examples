@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DAO Treasury · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/dao">Native DAO</a></nav>
+  <h1>DAO Treasury</h1>
+  <p>Local Devnet · Three fixed members · Two YES votes to approve</p>
+  <p id="treasury-wallet"></p>
+  <button id="treasury-generate" disabled>Generate Participants</button>
+  <button id="treasury-refresh">Refresh</button>
+  <ul id="treasury-roles"></ul>
+  <p id="status" role="status"></p>
+  <h2>Governance</h2>
+  <pre id="treasury-governance"></pre>
+  <button id="treasury-registry" disabled>Initialize Governance</button>
+  <h2>Treasury Dashboard</h2>
+  <pre id="treasury-overview"></pre>
+  <label for="treasury-deposit-amount">Deposit (sompi)</label><input id="treasury-deposit-amount" value="1000000000" inputmode="numeric">
+  <button id="treasury-initialize" disabled>Initialize Treasury</button>
+  <button id="treasury-deposit" disabled>Deposit</button>
+  <h2>Create Proposal</h2>
+  <label for="treasury-title">Title</label><input id="treasury-title" maxlength="80" value="Development grant">
+  <label for="treasury-description">Description</label><textarea id="treasury-description" maxlength="500"></textarea>
+  <label for="treasury-recipient">Recipient</label>
+  <select id="treasury-recipient"><option value="recipient">Recipient</option><option value="founder">Founder</option><option value="alice">Alice</option><option value="bob">Bob</option><option value="carol">Carol</option></select>
+  <label for="treasury-amount">Payment (sompi)</label><input id="treasury-amount" inputmode="numeric" value="200000000">
+  <label for="treasury-delay">Execution delay (DAA scores)</label><input id="treasury-delay" inputmode="numeric" value="50">
+  <label><input id="treasury-close" type="checkbox"> Propose a full-balance payment and close Treasury</label>
+  <label for="treasury-member">Member</label>
+  <select id="treasury-member"><option value="alice">Alice</option><option value="bob">Bob</option><option value="carol">Carol</option></select>
+  <button id="treasury-propose" disabled>Create Proposal</button>
+  <h2>Vote and Execute</h2>
+  <label for="treasury-proposal">Proposal</label><select id="treasury-proposal"></select>
+  <pre id="treasury-details"></pre>
+  <label for="treasury-choice">Vote</label><select id="treasury-choice"><option value="1">YES</option><option value="0">NO</option></select>
+  <button id="treasury-vote" disabled>Cast Vote</button>
+  <button id="treasury-execute" disabled>Execute as Non-member</button>
+  <button id="treasury-retire" disabled>Return Rejected Proposal Carrier</button>
+  <h2>Return Test Funds</h2>
+  <button id="treasury-retireregistry" disabled>Retire Closed Registry (Alice + Bob)</button>
+  <label for="treasury-return-role">Wallet</label>
+  <select id="treasury-return-role"><option value="founder">Founder</option><option value="recipient">Recipient</option><option value="executor">Executor</option></select>
+  <button id="treasury-sweep" disabled>Return KAS to Faucet</button>
+  <h2>Transaction Inspector</h2><pre id="treasury-history"></pre>
+  <details><summary>Silverscript source</summary><pre id="treasury-source"></pre></details>
+</main></body>
+</html>

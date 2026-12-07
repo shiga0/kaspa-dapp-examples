@@ -154,3 +154,7 @@ Phase 14 の全量と部分約定は数量・費用と取引形状が異なり�
 ## Phase 26 Native Stablecoin
 
 Genesis、担保付き発行、移転、部分焼却、全額焼却・回収の mass とネットワーク手数料を [検証記録](../phase-26-stablecoin-verification.md) に記録します。
+
+## Phase 27 DAO Treasury
+
+Genesis、入金、提案、投票、実行、全額終了と carrier 返却の SDK mass と手数料は [検証記録](../phase-27-treasury-verification.md) に記録します。
