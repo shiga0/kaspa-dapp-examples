@@ -1,0 +1,90 @@
+pragma silverscript ^0.1.0;
+
+contract BookToken(pubkey initial_owner, int initial_amount, int initial_price) {
+    pubkey owner = initial_owner;
+    int amount = initial_amount;
+    int price = initial_price;
+
+    entry place(int ask, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000);
+        require(amount > 0 && amount <= 1000);
+        require(price == 0);
+        require(ask > 0 && ask <= 10000000000);
+        require(OpAuthOutputCount(0) == 1);
+        require(tx.outputs.length == 2);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { owner: owner, amount: amount, price: ask });
+    }
+
+    entry cancel(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000);
+        require(amount > 0 && amount <= 1000);
+        require(price > 0);
+        require(OpAuthOutputCount(0) == 1);
+        require(tx.outputs.length == 2);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { owner: owner, amount: amount, price: 0 });
+    }
+
+    entry allocate(pubkey recipient, int units, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000);
+        require(amount > 0 && amount <= 1000);
+        require(price == 0);
+        require(units > 0 && units < amount);
+        require(OpAuthOutputCount(0) == 2);
+        require(OpAuthOutputIdx(0, 1) == 1);
+        require(OpOutputCovenantId(1) == OpInputCovenantId(0));
+        require(tx.outputs[1].value == 100000000);
+        require(tx.outputs.length == 3);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { owner: recipient, amount: units, price: 0 });
+        validateOutputState(1, State { owner: owner, amount: amount - units, price: 0 });
+    }
+
+    entry fill(pubkey recipient, int units) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000);
+        require(amount > 0 && amount <= 1000);
+        require(price > 0 && price <= 10000000000);
+        require(units > 0 && units <= amount);
+        validateOutputState(0, State { owner: recipient, amount: units, price: 0 });
+        int payment = 1;
+        if (units == amount) {
+            require(OpAuthOutputCount(0) == 1);
+            require(tx.outputs.length == 3);
+        } else {
+            require(OpAuthOutputCount(0) == 2);
+            require(OpAuthOutputIdx(0, 1) == 1);
+            require(OpOutputCovenantId(1) == OpInputCovenantId(0));
+            require(tx.outputs[1].value == 100000000);
+            require(tx.outputs.length == 4);
+            validateOutputState(1, State { owner: owner, amount: amount - units, price: price });
+            payment = 2;
+        }
+        require(tx.outputs[payment].value == units * price);
+        require(tx.outputs[payment].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+    }
+}

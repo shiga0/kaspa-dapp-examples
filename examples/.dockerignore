@@ -121,3 +121,11 @@
 !04-defi/atomic-swap/scripts/
 !04-defi/atomic-swap/scripts/swap.mjs
 !04-defi/atomic-swap/scripts/compile.py
+
+!04-defi/orderbook/
+!04-defi/orderbook/index.html
+!04-defi/orderbook/contracts/
+!04-defi/orderbook/contracts/order.sil
+!04-defi/orderbook/scripts/
+!04-defi/orderbook/scripts/orderbook.mjs
+!04-defi/orderbook/scripts/compile.py

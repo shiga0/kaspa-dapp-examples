@@ -16,6 +16,7 @@
 | 11 | Native Ticket。 [検証記録](docs/phase-11-ticket-verification.md) |
 | 12 | Native Fixed Price NFT Marketplace。 [検証記録](docs/phase-12-marketplace-verification.md) |
 | 13 | Native Atomic Swap。 [検証記録](docs/phase-13-atomic-swap-verification.md) |
+| 14 | Native Orderbook。売り注文と部分約定。 [検証記録](docs/phase-14-orderbook-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
 
 学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。

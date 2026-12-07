@@ -95,3 +95,7 @@ KIP-20 の genesis ID を Ticket ID とします。Ticket contract は所有者�
 ## DeFi / Native Atomic Swap
 
 WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID のプレビューに SIGHASH ALL で署名します。新しい Token テンプレートは KIP-20 ID ごとの単一 Token 入力、数量、所有権、後継出力と担保を検査します。別々の ID が同じ取引で決済できます。Phase 11 の公開ジャーナルと照合用ポーリング、Marketplace の独立 wRPC 接続での競合試験を再利用します。 [Native Atomic Swap README](../examples/04-defi/atomic-swap/README.md)
+
+## DeFi / Native Orderbook
+
+専用の KET Covenant は所有者、数量と整数単価を保持します。各売り注文は独立した UTXO です。購入出力と残注文、支払額・宛先、KET の継承を一つの Script で検査します。出品と取消は Maker が署名し、買い手は Maker の再署名なしで決済します。Phase 11 のジャーナルで検証を再開し、wRPC と REST で板の現行 outpoint と承認を照合します。 [Native Orderbook README](../examples/04-defi/orderbook/README.md)

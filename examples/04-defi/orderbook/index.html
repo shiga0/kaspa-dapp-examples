@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native Orderbook · Kaspa DApp Examples</title><link rel="stylesheet" href="/style.css">
+<script type="module" src="/basics.js"></script></head>
+<body><main>
+<nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+<h1>Native Orderbook</h1>
+<p>Local Devnet · KET/KAS · Sell orders discovered from this session</p>
+<p id="book-wallet"></p>
+<button id="book-generate" disabled>Generate Participants</button>
+<button id="book-mint" disabled>Issue 1,000 KET</button>
+<button id="book-refresh">Refresh</button>
+<ul id="book-balances"></ul>
+<h2>Market</h2>
+<p id="book-market"></p>
+<h3>Sell orders</h3>
+<pre id="book-orders"></pre>
+<h2>Order Entry</h2>
+<label for="book-output">Token or order UTXO</label><select id="book-output"></select>
+<label for="book-role">Recipient, taker or wallet for KAS return</label>
+<select id="book-role"><option value="alice">Alice</option><option value="bob">Bob</option><option value="carol">Carol</option><option value="dave">Dave</option><option value="issuer">Issuer</option></select>
+<label for="book-price">Limit price (KAS/KET)</label><input id="book-price" inputmode="decimal" value="0.5">
+<label for="book-amount">Quantity to distribute or fill</label><input id="book-amount" inputmode="numeric" value="100">
+<p id="book-total"></p>
+<div class="sample-actions">
+<button id="book-allocate" disabled>Distribute KET</button>
+<button id="book-place" disabled>Place Sell Order</button>
+<button id="book-fill" disabled>Fill Sell Order</button>
+<button id="book-cancel" disabled>Cancel Order</button>
+<button id="book-verify">Verify Order</button>
+<button id="book-sweep" disabled>Return Selected Wallet KAS</button>
+</div>
+<h2>My Orders and Trade History</h2><pre id="book-history"></pre>
+<details><summary>Silverscript source</summary><pre id="book-source"></pre></details>
+<h2>Verification</h2>
+<label for="book-case">Invalid transaction</label>
+<select id="book-case"><option value="underpay">Underpay</option><option value="redirect">Redirect payment</option><option value="omit">Omit payment</option><option value="inflate">Inflate quantity</option><option value="wrongid">Change ID</option><option value="cancel">Unauthorized cancellation</option><option value="remainder">Inflate remaining quantity</option><option value="reprice">Change remaining price</option></select>
+<button id="book-test" disabled>Test Invalid Order</button>
+<pre id="book-tests"></pre><p id="status" role="status"></p>
+</main></body></html>

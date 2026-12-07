@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('book-place')) return initializeOrderbook(wallet);
   if ($('swap-plan')) return initializeSwap(wallet);
   if ($('ticket-issue')) return initializeTicket(wallet);
   if ($('market-mint')) return initializeMarketplace(wallet);
@@ -1305,6 +1306,80 @@ async function initializeSwap(wallet) {
   }
   el('mode').onchange = render;
   el('preview').onclick = () => el('draft').scrollIntoView();
+  el('verify').onclick = event => perform(event, () => refresh(true));
+  el('refresh').onclick = event => perform(event, () => refresh());
+  await refresh();
+}
+
+async function initializeOrderbook(wallet) {
+  const el = id => $('book-' + id);
+  let data;
+  const enable = (id, value) => {
+    el(id).dataset.available = String(Boolean(value));
+    el(id).disabled = !value;
+  };
+  const selected = () => data.live.find(row => row.outpoint === el('output').value);
+  function render() {
+    const token = selected();
+    const open = token && token.price !== '0';
+    const ready = data.balances && (!data.history.length || data.history.at(-1).confirmation?.state === 'accepted');
+    enable('generate', wallet && !data.balances);
+    enable('mint', ready && !data.history.length);
+    enable('allocate', ready && token?.role === 'issuer' && !open);
+    enable('place', ready && token && !open);
+    enable('fill', ready && open);
+    enable('cancel', ready && open);
+    enable('test', ready && open);
+    enable('sweep', data.balances);
+    const qty = el('amount').value;
+    const ask = /^(\d{1,3})(?:\.(\d{1,8}))?$/.exec(el('price').value);
+    const unit = open ? BigInt(token.price)
+      : ask ? BigInt(ask[1]) * 100_000_000n + BigInt((ask[2] ?? '').padEnd(8, '0')) : 0n;
+    const count = open && /^\d{1,4}$/.test(qty) ? BigInt(qty) : BigInt(token?.quantity ?? 0);
+    el('total').textContent = token ? `Selected: ${token.quantity} KET · Order total: ${kas(unit * count)} · Network fee calculated at submission` : '';
+  }
+  async function refresh(verify = false) {
+    data = await api('orderbook/' + (verify ? 'verify' : 'status'));
+    el('wallet').textContent = wallet ? `Wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
+    el('balances').replaceChildren(...Object.entries(data.balances ?? {}).map(([role, item]) => {
+      const li = document.createElement('li');
+      const balances = data.live.filter(row => row.role === role);
+      const free = balances.filter(row => row.price === '0').reduce((sum, row) => sum + row.quantity, 0);
+      const locked = balances.filter(row => row.price !== '0').reduce((sum, row) => sum + row.quantity, 0);
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: item.address });
+      link.textContent = 'Fund ' + role;
+      li.append(`${role} · ${kas(item.kas)} · ${free} KET available · ${locked} KET on order · `, link);
+      return li;
+    }));
+    const prior = el('output').value;
+    el('output').replaceChildren(...data.live.map(row =>
+      new Option(`${row.role} · ${row.quantity} KET · ${row.orderId ? 'Order' : 'Available'} · ${row.outpoint}`, row.outpoint)));
+    if (data.live.some(row => row.outpoint === prior)) el('output').value = prior;
+    const last = data.history.findLast(row => row.action === 'fill' && row.confirmation?.state === 'accepted');
+    el('market').textContent = `Best ask: ${data.orders.length ? kas(data.orders[0].price) : '—'} · Last trade: ${last ? kas(last.unit) : '—'}`;
+    el('orders').textContent = data.orders.map(row =>
+      `${row.quantity === row.original ? 'Open' : 'Partially Filled'} · ${row.role} · ${row.quantity}/${row.original} KET\n${kas(row.price)}/KET · Total ${kas(BigInt(row.price) * BigInt(row.quantity))}\nOrder ID ${row.orderId} · UTXO ${row.outpoint}`).join('\n\n') || 'No live sell orders.';
+    el('history').textContent = [...data.history].reverse().map(row => [
+      `${row.status ?? row.action} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
+      row.txid, `Inputs: ${row.spent ?? '—'} ${row.feeInput}`,
+      `Covenant / Token ID: ${row.covenantId}`, row.orderId && `Order ID: ${row.orderId}`,
+      ...row.outputs.map(item => `Output: ${item.quantity} KET → ${item.role} · ${item.outpoint}`),
+      row.paid && `Seller payment: ${kas(row.paid)} · ${row.txid}:${row.paymentIndex}`,
+      `Fee: ${kas(row.fee)} · Change: ${kas(row.change)} · Mass: ${row.mass}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+    el('source').textContent = data.source;
+    render();
+  }
+  for (const action of ['generate', 'mint', 'allocate', 'place', 'fill', 'cancel', 'test', 'sweep']) {
+    el(action).onclick = event => perform(event, async () => {
+      const result = await api('orderbook/' + action, { outpoint: selected()?.outpoint, role: el('role').value,
+        price: el('price').value, amount: el('amount').value, scenario: el('case').value });
+      if (result.reason) el('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+      await refresh();
+    });
+  }
+  for (const id of ['price', 'amount', 'output']) el(id).oninput = render;
   el('verify').onclick = event => perform(event, () => refresh(true));
   el('refresh').onclick = event => perform(event, () => refresh());
   await refresh();
