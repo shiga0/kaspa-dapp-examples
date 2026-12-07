@@ -10,8 +10,8 @@
 <body>
   <main>
     <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
-    <h1>Kaspa Example Token</h1>
-    <p>Local Devnet · KET · 0 decimals · 1,000 KET fixed supply. Name and symbol are display metadata.</p>
+    <h1 id="ket-heading">Kaspa Example Token</h1>
+    <p id="ket-description">Local Devnet · KET · 0 decimals · 1,000 KET fixed supply. Name and symbol are display metadata.</p>
     <p>Each token output carries 1 KAS. Splits add KAS from the payer. Merges return excess KAS to the payer. Temporary participant keys expire with this session.</p>
     <p id="ket-wallet"></p>
     <div class="sample-actions">
@@ -30,7 +30,7 @@
     <select id="ket-secondary"></select>
     <label for="ket-recipient">Recipient</label>
     <select id="ket-recipient"><option value="issuer">Issuer</option><option value="alice">Alice</option><option value="bob">Bob</option></select>
-    <label for="ket-quantity">Quantity (KET)</label>
+    <label id="ket-quantity-label" for="ket-quantity">Quantity (KET)</label>
     <input id="ket-quantity" inputmode="numeric" value="1000">
     <div class="sample-actions">
       <button id="ket-transfer" disabled>Transfer Token</button>
@@ -38,6 +38,19 @@
       <button id="ket-merge" disabled>Merge Token</button>
       <button id="ket-sweep" disabled>Return Selected Wallet KAS</button>
     </div>
+    <section id="ket-composability" hidden>
+      <h2>Compatibility</h2>
+      <p>Transfer and atomic KAS settlement use the same token lineage. Orderbook, AMM and Marketplace integration is unverified.</p>
+      <h2>Atomic Swap</h2>
+      <p>Exchange Bob’s entire 100 KCT output for 2 KAS from Carol. Both roles sign the same transaction. The separate 2.08 KAS input covers the price and a fixed 0.08 KAS network fee.</p>
+      <label for="ket-funding">Carol’s exact funding output</label>
+      <select id="ket-funding"></select>
+      <button id="ket-swap" disabled>Settle Atomic Swap</button>
+      <label for="ket-scenario">Signed payment mutation</label>
+      <select id="ket-scenario"><option value="destination">Change recipient</option><option value="amount">Change amount</option></select>
+      <button id="ket-testswap" disabled>Test Invalid Settlement</button>
+      <button id="ket-testburn" disabled>Test Token Decrease</button>
+    </section>
     <pre id="ket-utxos"></pre>
     <details><summary>Silverscript source and bytecode</summary><pre id="ket-source"></pre><pre id="ket-code"></pre></details>
     <h2>Transaction history</h2>

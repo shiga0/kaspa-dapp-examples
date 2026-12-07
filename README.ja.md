@@ -32,6 +32,7 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Governance · Voting | [投票を作成し、Vote Yes / Vote No で投票](examples/05-governance/voting/USAGE.md) |
 | Governance · Native DAO | [固定メンバーの提案作成と投票](examples/05-governance/dao/USAGE.md) |
 | Payments · Crowdfunding | [拠出、目標達成、個別返金を Devnet で検証。契約による拠出期限上限は未達](examples/02-payments/crowdfunding/USAGE.md) |
+| Assets · Asset Composability | [同じ KCT を通常送金と原子的交換で使用](examples/03-assets/composability/USAGE.md) |
 | Assets · Native Token | [固定供給トークンの発行、移転、分割、結合](examples/03-assets/token/USAGE.md) |
 | Assets · Native NFT | [NFT の発行、所有権移転、メタデータ検証](examples/03-assets/nft/USAGE.md) |
 | DeFi · Native Atomic Swap | [KET/KAS と KET/KEU を交換](examples/04-defi/atomic-swap/USAGE.md) |
@@ -49,7 +50,7 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 
 対象環境はローカル Kaspa Devnet v2.1.0、Docker Compose、既存の kaspa-dev-lab、Borsh wRPC、REST／Simply Kaspa Indexer、公式 WASM・Python SDK v2.1.0 です。画面は Basics、Payments、Assets、DeFi、Governance、Security に分類しています。
 
-Phase 0〜17 は18フェーズ、22サンプルです。サンプル単位では Verified 17、Partial 4、Experimental 1。Planned は将来の項目として管理しています。[棚卸し](docs/sample-inventory.md) · [Phase 18 レビュー](docs/phase-18-architecture-review.md)
+Phase 18 の棚卸し対象（Phase 0〜17）は18フェーズ、22サンプルです。サンプル単位では Verified 17、Partial 4、Experimental 1。Planned は将来の項目として管理しています。[棚卸し](docs/sample-inventory.md) · [Phase 18 レビュー](docs/phase-18-architecture-review.md)
 
 - [共通アーキテクチャ](docs/architecture/README.md) · [Capability Matrix](docs/capability-matrix.md) · [設計パターン](docs/design-patterns/README.md)
 - [資産互換性](docs/asset-composability.md) · [セキュリティモデル](docs/security/README.md) · [Mass と手数料](docs/performance/README.md) · [UTXO の並列性](docs/utxo-concurrency.md)

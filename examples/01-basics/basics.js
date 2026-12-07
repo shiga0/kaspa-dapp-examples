@@ -907,6 +907,17 @@ async function initializeCrowdfunding(wallet) {
 async function initializeToken(wallet) {
   let data;
   const element = name => $('ket-' + name);
+  const composable = location.pathname === '/asset-composability';
+  const endpoint = composable ? 'composability/' : 'token/';
+  const symbol = composable ? 'KCT' : 'KET';
+  if (composable) {
+    document.title = 'Asset Composability · Kaspa DApp Examples';
+    element('heading').textContent = 'Asset Composability';
+    element('description').textContent = 'Local Devnet · Kaspa Composable Token · KCT · 0 decimals · 1,000 KCT fixed supply.';
+    element('quantity-label').textContent = 'Quantity (KCT)';
+    element('composability').hidden = false;
+    element('recipient').add(new Option('Carol', 'carol'));
+  }
   const enable = (name, allowed) => {
     element(name).dataset.available = String(Boolean(allowed));
     element(name).disabled = !allowed;
@@ -922,18 +933,25 @@ async function initializeToken(wallet) {
     for (const name of ['transfer', 'split', 'testowner', 'testmint', 'testid']) enable(name, primary && !pending);
     enable('merge', primary && secondary && primary !== secondary && !pending);
     enable('sweep', data.roles);
+    if (composable) {
+      const token = data.utxos.find(row => row.outpoint === primary);
+      const ready = !pending && token?.role === 'bob' && token.quantity === data.terms.amount && element('funding').value;
+      enable('swap', ready);
+      enable('testswap', ready);
+      enable('testburn', primary && !pending);
+    }
   }
   function selector(name, hint) {
     const select = element(name);
     const previous = select.value;
     select.replaceChildren(new Option(hint, ''), ...data.utxos.map(row =>
-      new Option(`${row.role} · ${row.quantity} KET · ${row.outpoint}`, row.outpoint)));
+      new Option(`${row.role} · ${row.quantity} ${symbol} · ${row.outpoint}`, row.outpoint)));
     if (data.utxos.some(row => row.outpoint === previous)) select.value = previous;
   }
   async function refresh() {
-    data = await api('token/status');
+    data = await api(endpoint + 'status');
     element('wallet').textContent = wallet ? `Wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
-    element('id').textContent = data.tokenId ? `Token ID (Covenant ID): ${data.tokenId} · Verified live supply in this session: ${data.total} KET`
+    element('id').textContent = data.tokenId ? `Token ID (Covenant ID): ${data.tokenId} · Genesis: ${data.history[0].outpoint} · Verified live supply in this session: ${data.total} ${symbol}`
       : 'No token issuance recorded.';
     element('source').textContent = data.source;
     if (data.bytecode) element('code').textContent = data.bytecode;
@@ -944,27 +962,43 @@ async function initializeToken(wallet) {
       const link = document.createElement('a');
       link.href = '/faucet?' + new URLSearchParams({ address: role.address });
       link.textContent = 'Fund ' + name;
-      item.append(`${name} · ${total} KET · ${kas(role.kas)} unlocked · ${role.address} · `, link);
+      item.append(`${name} · ${total} ${symbol} · ${kas(role.kas)} unlocked · ${role.address} · `, link);
       return item;
     }));
+    if (composable) {
+      const funding = element('funding');
+      const previous = funding.value;
+      funding.replaceChildren(new Option('Choose 2.08 KAS input', ''), ...data.buyers.map(point => new Option(point, point)));
+      if (data.buyers.includes(previous)) funding.value = previous;
+    }
     selector('primary', 'Choose token input');
     selector('secondary', 'Choose second token input');
     element('utxos').textContent = data.utxos.map(row =>
-      `${row.role} · ${row.quantity} KET · ${kas(row.kas)} held\n${row.outpoint}`).join('\n\n');
+      `${row.role} · ${row.quantity} ${symbol} · ${kas(row.kas)} held\n${row.outpoint}`).join('\n\n');
     element('history').textContent = [...data.history, ...data.sweeps].toReversed().map(row => [
       `${row.action ?? 'KAS returned'} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
       row.txid, `Fee: ${kas(row.fee)} · Mass: ${row.mass}`,
-      ...(row.outputs ?? []).map(output => `${output.quantity} KET → ${output.role} · ${output.outpoint}`),
+      ...(composable ? [
+        `Inputs: ${[...(row.spent ?? []), row.feeInput].filter(Boolean).join(', ')}`,
+        ...(row.payment ? [`KAS settlement: ${kas(row.payment)} → ${row.payee} · ${row.txid}:1`] : []),
+        ...(row.covenantId ? [`Covenant ID: ${row.covenantId}`] : []),
+      ] : []),
+      ...(row.outputs ?? []).map(output => `${output.quantity} ${symbol} → ${output.role} · ${output.outpoint}`),
     ].join('\n')).join('\n\n');
     controls();
   }
   const actions = ['generate', 'compile', 'deploy', 'mint', 'transfer', 'split', 'merge', 'testowner', 'testmint', 'testid', 'sweep'];
+  if (composable) {
+    actions.push('swap', 'testswap', 'testburn');
+    element('funding').onchange = controls;
+  }
   for (const action of actions) {
     element(action).onclick = event => perform(event, async () => {
       const inputs = [element('primary').value];
       if (action === 'merge') inputs.push(element('secondary').value);
-      const result = await api('token/' + action, { inputs, recipient: element('recipient').value,
-        quantity: element('quantity').value, role: element('recipient').value });
+      const result = await api(endpoint + action, { inputs, recipient: element('recipient').value,
+        quantity: element('quantity').value, role: element('recipient').value,
+        ...(composable ? { funding: element('funding').value, scenario: element('scenario').value } : {}) });
       if (result.bytecode) element('code').textContent = result.bytecode;
       if (result.reason) element('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
       await refresh();

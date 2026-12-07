@@ -21,6 +21,7 @@
 | 16 | Native DAO。固定メンバー投票と提案。Level 3 Treasury と Level 4 Proposal Execution は未達。 [検証記録](docs/phase-16-dao-verification.md) |
 | 17 | Post-Quantum Vault。Level 1 の暗号ラボを実装。Level 2 の実ノード認証、Level 3 Vault、Level 4 Hybrid は未達。 [検証記録](docs/phase-17-post-quantum-vault-verification.md) |
 | 18 | Architecture Review。Phase 0〜17 を棚卸しし、安全な回帰テストを再実行。 [レビュー](docs/phase-18-architecture-review.md) |
+| 19 | Native Asset Composability。既存 Token 契約で通常移転と双方署名による交換を検証。Orderbook、AMM、Marketplace の直接連携は未達。 [検証記録](docs/phase-19-asset-composability-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
 
 Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です。Phase 1 の5サンプルを分けた結果と分類の根拠は [棚卸し](docs/sample-inventory.md)、未達と研究候補は [Known Limitations](docs/known-limitations.md) と [Research Backlog](docs/research/backlog.md) に記載しています。

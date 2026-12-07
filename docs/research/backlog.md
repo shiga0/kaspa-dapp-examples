@@ -6,7 +6,7 @@
 |---|---|---|
 | Covenant Composability | 同一系譜の継承は確認、異種アプリ相互認証は未達 | 正規テンプレート・genesis・入出力を固定。別 ID と正規別 genesis で故障注入 |
 | Native Asset Standard | 現在はサンプル専用の資産契約 | 発行と状態スキーマ、burn/transfer、ABI と indexer 表現を明文化し独立実装で確認 |
-| Token Interoperability | 専用 KET 間で名称が共通 | 異種 Token の明示的な受入・出力保全、価格・数量整合性 |
+| Token Interoperability | Phase 19 で ExampleToken 同一系譜の通常移転と原子的決済を実証。専用 KET 間は別系譜 | 異種 Token の明示的な受入・出力保全、価格・数量整合性 |
 | NFT Interoperability | Marketplace は専用 NFT | Phase 10 など異なる系譜の出品、取消、所有権継続、メタデータの検証 |
 | Shared State Contention | 競合勝者は実測、負荷曲線は未測定 | 独立／共有入力を区別して再構築率、レイテンシ、検証者コストを測る |
 | Storage Mass Optimization | 記録は主に集約 mass | 入出力と値の分布を固定したリプレイ。compute と storage の明示的な計測 |

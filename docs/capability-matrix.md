@@ -22,6 +22,7 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 | Escrow | V | V | V | V | V | — | — | V |
 | Crowdfunding | V | V | V | V | — | V | — | V |
 | Native Token | V | V | V | V | — | — | — | V |
+| Asset Composability | V | V | V | V | — | — | — | V |
 | Native NFT | V | V | V | V | — | — | — | V |
 | Native Ticket | V | V | V | V | V | — | — | V |
 | NFT Marketplace | V | V | V | V | — | — | — | V |
@@ -53,7 +54,10 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 | Native Ticket | V | V | V | V | V | V | — | I | V | V | V |
 | NFT Marketplace | V | V | V | V | V | V | V | I | V | V | V |
 | Native Atomic Swap | V | V | V | V | V | — | V | I | V | V | V |
+| Asset Composability | V | V | V | V | V | — | V | I | V | V | V |
 | Native Orderbook | V | V | V | V | V | — | V | I | V | V | V |
 | Native AMM | V | V | V | V | V | — | V | I | V | V | V |
 | Native DAO | V | V | V | V | V | V | — | I | V | V | V |
 | Post-Quantum Vault | — | — | L | — | — | L | — | — | — | — | — |
+
+Phase 19 行の証跡は[同一系譜の移転・決済](phase-19-asset-composability-verification.md)に記載しています。KCT の交換には資産所有者と資金提供者の2入力の署名が必要です。単一入力で複数役割に署名を要求する欄の「複数署名」とは区別しています。

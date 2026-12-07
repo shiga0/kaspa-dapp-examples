@@ -21,6 +21,7 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Governance · Voting](examples/05-governance/voting/README.md)
 - [Governance · Native DAO](examples/05-governance/dao/USAGE.md)
 - [Payments · Crowdfunding](examples/02-payments/crowdfunding/USAGE.md) — Devnet claim and refund verified. The covenant does not enforce the upper contribution deadline.
+- [Assets · Asset Composability](examples/03-assets/composability/USAGE.md)
 - [Assets · Native Token](examples/03-assets/token/USAGE.md)
 - [Assets · Native NFT](examples/03-assets/nft/USAGE.md)
 - [Assets · Native Ticket](examples/03-assets/ticket/USAGE.md)
@@ -38,7 +39,7 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 
 The supported sample environment is local Kaspa Devnet v2.1.0 with Docker Compose, the existing kaspa-dev-lab, Borsh wRPC, REST/Simply Kaspa Indexer, and the official WASM and Python SDKs v2.1.0. The browser groups the samples into Basics, Payments, Assets, DeFi, Governance and Security.
 
-Phase 0–17 contains 18 phases and 22 browser samples. At the sample level, 17 are Verified on Devnet, 4 are Partial, and 1 is Experimental. Planned work is tracked separately. [Sample inventory](docs/sample-inventory.md) · [Phase 18 review](docs/phase-18-architecture-review.md)
+The Phase 18 baseline (Phase 0–17) contains 18 phases and 22 browser samples. At the sample level, 17 are Verified on Devnet, 4 are Partial, and 1 is Experimental. Planned work is tracked separately. [Sample inventory](docs/sample-inventory.md) · [Phase 18 review](docs/phase-18-architecture-review.md)
 
 - [Common architecture](docs/architecture/README.md) · [Capability matrix](docs/capability-matrix.md) · [Design patterns](docs/design-patterns/README.md)
 - [Asset composability](docs/asset-composability.md) · [Security model](docs/security/README.md) · [Mass and fees](docs/performance/README.md) · [UTXO concurrency](docs/utxo-concurrency.md)

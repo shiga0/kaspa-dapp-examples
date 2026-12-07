@@ -52,6 +52,7 @@ const assets = new Map([
   ['/nft', ['03-assets/nft/index.html', 'text/html']],
   ['/nft/crystal.png', ['03-assets/nft/assets/crystal.png', 'image/png']],
   ['/nft/metadata.json', ['03-assets/nft/assets/metadata.json', 'application/json']],
+  ['/asset-composability', ['03-assets/token/index.html', 'text/html']],
   ['/token', ['03-assets/token/index.html', 'text/html']],
   ['/crowdfunding', ['02-payments/crowdfunding/index.html', 'text/html']],
   ['/escrow', ['02-payments/escrow/index.html', 'text/html']],

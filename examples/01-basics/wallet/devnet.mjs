@@ -161,6 +161,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.escrow?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.crowdfunding?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.token?.roles ?? {})) role.key.free();
+        for (const role of Object.values(wallet.composableToken?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.nft?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.marketplace?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.ticket?.roles ?? {})) role.key.free();
@@ -359,6 +360,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runTicket = createTicket({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runMarketplace = createMarketplace({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runNft = createNft({ ...covenantDependencies, makeWallet, getFaucet });
+  const runComposability = createToken({ ...covenantDependencies, makeWallet, getFaucet }, { composable: true });
   const runToken = createToken({ ...covenantDependencies, makeWallet, getFaucet });
   const runCrowdfunding = createCrowdfunding({ ...covenantDependencies, makeWallet, getFaucet });
   const runEscrow = createEscrow({ ...covenantDependencies, makeWallet, getFaucet });
@@ -397,7 +399,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         return send(200, await runLab(wallet, action, await readBody(request), RequestError));
       }
 
-      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|token|nft|marketplace|ticket|swap|orderbook|amm|dao)\/([a-z]+)$/.exec(path);
+      const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|composability|token|nft|marketplace|ticket|swap|orderbook|amm|dao)\/([a-z]+)$/.exec(path);
       if (securityRoute) {
         const [, sample, action] = securityRoute;
         const timelock = sample === 'timelock';
@@ -416,6 +418,8 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           : sample === 'nft'
           ? ['status', 'generate', 'compile', 'mint', 'transfer', 'verify', 'testduplicate', 'testowner', 'testsignature',
              'testmetadata', 'testid', 'testvalue', 'sweep']
+          : sample === 'composability'
+          ? ['status', 'generate', 'compile', 'deploy', 'mint', 'transfer', 'split', 'merge', 'swap', 'testswap', 'testburn', 'testowner', 'testmint', 'testid', 'sweep']
           : sample === 'token'
           ? ['status', 'generate', 'compile', 'deploy', 'mint', 'transfer', 'split', 'merge', 'testowner', 'testmint', 'testid', 'sweep']
           : sample === 'crowdfunding'
@@ -436,7 +440,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           locked = wallet;
           body = await readBody(request);
         }
-        const run = sample === 'dao' ? runDao : sample === 'amm' ? runAmm : sample === 'orderbook' ? runOrderbook : sample === 'swap' ? runSwap : sample === 'ticket' ? runTicket : sample === 'marketplace' ? runMarketplace : sample === 'nft' ? runNft : sample === 'token' ? runToken : sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
+        const run = sample === 'composability' ? runComposability : sample === 'dao' ? runDao : sample === 'amm' ? runAmm : sample === 'orderbook' ? runOrderbook : sample === 'swap' ? runSwap : sample === 'ticket' ? runTicket : sample === 'marketplace' ? runMarketplace : sample === 'nft' ? runNft : sample === 'token' ? runToken : sample === 'crowdfunding' ? runCrowdfunding : timelock ? runTimelock : sample === 'escrow' ? runEscrow : sample === 'vault' ? runVault : runMultisig;
         return send(200, await withNode((rpc, info, signal) => run({ action, rpc, info, signal, wallet, body })));
       }
 

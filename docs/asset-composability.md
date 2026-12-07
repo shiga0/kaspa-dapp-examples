@@ -13,6 +13,10 @@
 | AMM | [NativePool](../examples/04-defi/amm/contracts/pool.sil) | 専用 KET の pool と circulating 状態、Reserve の実 KAS と数量の拘束 | 別 Token 系譜との互換、LP Token、外部送金先への一般化は未確認 |
 | DAO | [Proposal](../examples/05-governance/dao/contracts/proposal.sil) | 提案単位の Covenant と公開鍵による投票 | Token 加重、Treasury 資産を支出する相互連携は未実装 |
 
+## Phase 19 の追加経路
+
+ExampleToken をそのまま用いる KCT の一つの genesis に対し、通常移転と取引単位の原子的交換を組み合わせました。Phase 13 の SwapToken と接続するのではなく、既存 ExampleToken の所有者認証と追加 KAS 出力を活用します。Orderbook や Marketplace の委任条件と AMM の Pool 遷移を ExampleToken に追加していません。[詳細な互換性マトリクス](research/asset-composability/README.md) · [検証記録](phase-19-asset-composability-verification.md)
+
 ## コンセンサスとアプリの責務
 
 KIP-20 の genesis 検査は、出力に宣言された ID と authorizing input・対象出力から算出した ID の整合性を確認します。第三者が別の正当な genesis を作ることは可能で、利用者が信頼する発行元・シリーズの認証は別です。契約が後継テンプレート、数量、ID、出力先を制約し、アプリは選択対象の Script、Covenant ID、outpoint と承認を読み合わせます。実ノードで偽 ID や不正増量を拒否したケースと、正当な別 genesis を混ぜるケースは個別です。後者を未試験とした AMM・Orderbook の記録を共通保証として扱いません。[Token 検証](phase-9-token-verification.md) · [Orderbook 検証](phase-14-orderbook-verification.md) · [AMM 検証](phase-15-amm-verification.md)

@@ -8,4 +8,6 @@
 | DAO の Treasury、Proposal Execution、安全な Covenant 連携、Execution Timelock | 固定メンバー投票は動作。正規可決提案と Treasury 残高にまたがる支出は未実装 | 正規 genesis の相互照合、可決状態の一回消費、固定支払額と残高、相対 DAA 下限を合成取引と実ノードで確認。[検証](phase-16-dao-verification.md) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) |
 | PQ Vault の公式 KAT、On-chain Authentication、Transaction Binding、Key Rotation、Recovery、Hybrid | オフチェーン標準署名とローカル BLAKE3 のみ。ML-DSA／SLH-DSA 専用 opcode を v2.1.0 で確認できず、KOC の公開値は上流 VM 測定 | 公式ベクトルとの照合、既知方式の Script 移植と取引結合、永続的な鍵の一回性、資金を迂回させない Recovery とハイブリッドの拒否試験。[検証](phase-17-post-quantum-vault-verification.md) · [研究](research/post-quantum-cryptography.md) |
 
+Phase 19 で既存 ExampleToken の通常移転と固定額の原子的決済を追加しました。再署名不要の注文、LP の回収、既存 NFT の出品は未達です。価格拘束を持つ委任や共支出規約の評価が必要です。[調査と互換性マトリクス](research/asset-composability/README.md)
+
 未達の行は現在のリポジトリと検証条件の範囲を示します。資産契約の互換性は[別表](asset-composability.md)、研究候補は[Research Backlog](research/backlog.md)に記載しています。
