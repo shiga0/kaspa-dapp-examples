@@ -189,3 +189,11 @@
 !04-defi/lending/scripts/
 !04-defi/lending/scripts/*.mjs
 !04-defi/lending/scripts/compile.py
+
+!04-defi/stablecoin/
+!04-defi/stablecoin/index.html
+!04-defi/stablecoin/contracts/
+!04-defi/stablecoin/contracts/*.sil
+!04-defi/stablecoin/scripts/
+!04-defi/stablecoin/scripts/*.mjs
+!04-defi/stablecoin/scripts/compile.py

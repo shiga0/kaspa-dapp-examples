@@ -26,3 +26,5 @@ Phase 22 は既存 BookToken と新規 Bid の共支出を確認しました。�
 Phase 23 は専用 `AdvancedPool` に固定 LP の状態を加え、回収する KET の Covenant ID を維持します。Phase 19 の KCT と Phase 15 の KET には各々の genesis と支出条件があります。[設計比較](research/amm-liquidity.md)
 
 Phase 25 の KUSD-DEMO は専用 genesis を使い、貸付資産の署名と数量を維持しながら Loan 入力・担保返却・独立の手数料入力を許します。Phase 19 の ExampleToken には入出力数の制約があり、今回の返済形へ直接接続していません。[設計](research/lending-design.md)
+
+KUSD-LAB の直接互換は同一 genesis の移転・分割・結合・返済です。Phase 25 KUSD-DEMO は別系譜で、Swap・Orderbook・AMM などの接続は未実施です。[設計](research/stablecoin-design.md)

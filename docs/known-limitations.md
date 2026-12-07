@@ -21,3 +21,5 @@ Phase 22 は売り UTXO を固定した全量原子的マッチと Buy の取消
 Native Oracle は署名、Covenant ID、テンプレートと価格閾値を検証します。実市場の正確性と厳密なオンチェーン鮮度は未達です。後継 UTXO の DAA は元の観測 DAA として使えません。[設計](research/oracle-design.md)
 
 Native Lending の Oracle 連携は担保評価です。市場価格による清算、期限時刻の上限、移転可能な債務、共通 Pool は未実装です。[設計](research/lending-design.md)
+
+KUSD-LAB は模擬価格に基づく制御付き発行です。Oracle の厳密な鮮度、市場価格による清算、保有者一般の償還、ペッグの安定性は検証範囲外です。[経済設計](research/stablecoin-economics.md)

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Stablecoin · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/stablecoin-oracle">Stablecoin Oracle</a></nav>
+  <h1>Native Stablecoin</h1>
+  <p>Local Devnet · Simulated prices · KUSD-LAB is a test asset with a 1 USD accounting target and no redemption guarantee.</p>
+  <p id="stablecoin-wallet"></p>
+  <button id="stablecoin-generate" disabled>Generate Participants</button>
+  <button id="stablecoin-refresh">Refresh</button>
+  <ul id="stablecoin-roles"></ul>
+  <p id="status" role="status"></p>
+  <h2>Protocol Overview</h2>
+  <pre id="stablecoin-overview"></pre>
+  <button id="stablecoin-genesis" disabled>Initialize Zero-Supply Authority</button>
+  <h2>Mint</h2>
+  <label for="stablecoin-member">Collateral owner</label>
+  <select id="stablecoin-member"><option value="alice">Alice</option><option value="bob">Bob</option></select>
+  <label for="stablecoin-lock">Collateral (sompi)</label><input id="stablecoin-lock" value="500000000" inputmode="numeric">
+  <label for="stablecoin-mint-units">Mint quantity (integer units, 100 units per KUSD-LAB)</label><input id="stablecoin-mint-units" value="300" inputmode="numeric">
+  <p id="stablecoin-preview"></p>
+  <button id="stablecoin-mint" disabled>Lock Collateral and Mint</button>
+  <h2>Positions</h2>
+  <label for="stablecoin-position">Active position</label><select id="stablecoin-position"></select>
+  <p id="stablecoin-details"></p>
+  <label for="stablecoin-add-amount">Additional collateral (sompi)</label><input id="stablecoin-add-amount" value="100000000" inputmode="numeric">
+  <button id="stablecoin-add" disabled>Add Collateral</button>
+  <button id="stablecoin-repay" disabled>Burn Selected Lot and Repay</button>
+  <h2>Stablecoin Wallet</h2>
+  <p id="stablecoin-balances"></p>
+  <label for="stablecoin-token">Token lot</label><select id="stablecoin-token"></select>
+  <label for="stablecoin-second">Second lot</label><select id="stablecoin-second"></select>
+  <label for="stablecoin-recipient">Transfer recipient</label>
+  <select id="stablecoin-recipient"><option value="alice">Alice</option><option value="bob">Bob</option><option value="carol">Carol</option></select>
+  <label for="stablecoin-units">Transfer units</label><input id="stablecoin-units" value="100" inputmode="numeric">
+  <button id="stablecoin-move" disabled>Transfer or Split</button>
+  <button id="stablecoin-merge" disabled>Merge Lots</button>
+  <h2>Return Test Funds</h2>
+  <button id="stablecoin-close" disabled>Close Zero-Supply Authority</button>
+  <label for="stablecoin-return-role">Wallet</label>
+  <select id="stablecoin-return-role"><option value="issuer">Issuer</option><option value="alice">Alice</option><option value="bob">Bob</option><option value="carol">Carol</option></select>
+  <button id="stablecoin-sweep" disabled>Return KAS to Faucet</button>
+  <h2>Transaction Inspector</h2>
+  <pre id="stablecoin-history"></pre>
+  <details><summary>Silverscript source</summary><pre id="stablecoin-source"></pre></details>
+</main></body>
+</html>

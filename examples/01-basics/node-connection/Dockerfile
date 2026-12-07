@@ -40,6 +40,9 @@ COPY 06-security/multisig/scripts/multisig.mjs 06-security/multisig/scripts/silv
 COPY 04-defi/lending/index.html ./04-defi/lending/
 COPY 04-defi/lending/contracts/*.sil ./04-defi/lending/contracts/
 COPY 04-defi/lending/scripts/lending.mjs 04-defi/lending/scripts/compile.py ./04-defi/lending/scripts/
+COPY 04-defi/stablecoin/index.html ./04-defi/stablecoin/
+COPY 04-defi/stablecoin/contracts/*.sil ./04-defi/stablecoin/contracts/
+COPY 04-defi/stablecoin/scripts/stablecoin.mjs 04-defi/stablecoin/scripts/compile.py ./04-defi/stablecoin/scripts/
 COPY 04-defi/oracle/index.html ./04-defi/oracle/
 COPY 04-defi/oracle/contracts/*.sil ./04-defi/oracle/contracts/
 COPY 04-defi/oracle/scripts/*.mjs 04-defi/oracle/scripts/compile.py ./04-defi/oracle/scripts/

@@ -4,13 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { BUDGET, CARRIER, PLACEHOLDER, compileAsset, createAssetTransactions } from '../../../03-assets/shared/transactions.mjs';
 import { MAX_OBSERVED, MAX_PRICE, MAX_ROUND, PUBLISHERS, SCALE, priceMessage, verifyReport, verifyReports } from './messages.mjs';
 
-const compiler = fileURLToPath(new URL('compile.py', import.meta.url));
-const source = Object.fromEntries(['feed', 'consumer'].map(name =>
+const defaultCompiler = fileURLToPath(new URL('compile.py', import.meta.url));
+const defaultSource = Object.fromEntries(['feed', 'consumer'].map(name =>
   [name, readFileSync(new URL('../contracts/' + name + '.sil', import.meta.url), 'utf8')]));
 const SECOND = '41' + Buffer.from(Array.from({ length: 64 }, (_, i) => i + 65)).toString('hex') + '01';
 const now = () => Math.floor(Date.now() / 1000);
 
-export function createOracle({ sdk, RequestError, withUtxos, inputId, acceptance, makeWallet, getFaucet, withNode }) {
+export function createOracle({ sdk, RequestError, withUtxos, inputId, acceptance, makeWallet, getFaucet, withNode },
+  { compiler = defaultCompiler, source = defaultSource, slot = 'oracle' } = {}) {
   const { publicKey, input, output, makeTx, withFunds, withProtected, broadcast, fundingRecord, genesisId } =
     createAssetTransactions({ sdk, RequestError, withUtxos, label: 'Oracle' });
 
@@ -22,7 +23,7 @@ export function createOracle({ sdk, RequestError, withUtxos, inputId, acceptance
   }
 
   function generate(wallet) {
-    if (wallet.oracle) return;
+    if (wallet[slot]) return;
     const roles = {};
     try {
       for (const role of [...PUBLISHERS, 'consumer', 'attacker']) roles[role] = makeWallet();
@@ -32,7 +33,7 @@ export function createOracle({ sdk, RequestError, withUtxos, inputId, acceptance
         try { return key.toString(); } finally { key.free(); }
       });
       if (new Set([...Object.values(keys), publicKey(wallet)]).size !== 6) throw new Error('Oracle keys must be distinct.');
-      wallet.oracle = { roles, keys, publisherKeys, identity: randomBytes(32).toString('hex'),
+      wallet[slot] = { roles, keys, publisherKeys, identity: randomBytes(32).toString('hex'),
         recovery: publicKey(wallet), history: [], sweeps: [], reports: [] };
     } catch (error) {
       for (const role of Object.values(roles)) role.key.free();
@@ -132,7 +133,7 @@ export function createOracle({ sdk, RequestError, withUtxos, inputId, acceptance
   }
 
   async function show(rpc, info, signal, wallet) {
-    const store = wallet?.oracle;
+    const store = wallet?.[slot];
     await refresh(rpc, signal, store);
     const visible = await Promise.all(active(store?.history ?? []).map(row =>
       withProtected(rpc, info, row, entry => entry ? row : null)));
@@ -165,7 +166,7 @@ export function createOracle({ sdk, RequestError, withUtxos, inputId, acceptance
   return async function run({ action, rpc, info, signal, wallet, body }) {
     if (action === 'generate') generate(wallet);
     if (['generate', 'status'].includes(action)) return show(rpc, info, signal, wallet);
-    const store = wallet.oracle;
+    const store = wallet[slot];
     if (!store) throw new RequestError(409, 'Generate Oracle participants first.');
     if (action === 'message' || action === 'sign') {
       const data = report(store, body);

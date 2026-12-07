@@ -1,0 +1,148 @@
+pragma silverscript ^0.1.0;
+
+contract Stablecoin(pubkey issuer, byte[32] oracle_id, byte[32] oracle_template, byte[32] oracle_identity,
+                    int prefix, int suffix, int minimum_round, int initial_kind, int initial_units,
+                    pubkey initial_owner, int initial_minted, int initial_burned, byte[32] initial_position) {
+    int kind = initial_kind;
+    int units = initial_units;
+    pubkey owner = initial_owner;
+    int minted = initial_minted;
+    int burned = initial_burned;
+    byte[32] position = initial_position;
+
+    struct Quote {
+        int price;
+        int round;
+        int observed;
+        byte[32] oracle;
+    }
+
+    function cash(int input_index, int output_index, pubkey recipient) {
+        require(tx.outputs[output_index].value == tx.inputs[input_index].value);
+        require(tx.outputs[output_index].scriptPubKey == byte[](new ScriptPubKeyP2PK(recipient)));
+    }
+
+    function boundOutput(int input_index, int ordinal, int index) {
+        require(OpAuthOutputIdx(input_index, ordinal) == index);
+        require(OpOutputCovenantId(index) == OpInputCovenantId(input_index));
+    }
+
+    entry mintCoins(int debt, pubkey beneficiary, sig approval) {
+        require(kind == 0 && this.activeInputIndex == 1);
+        require(tx.inputs.length == 3 && tx.outputs.length == 5);
+        require(OpCovInputCount(OpInputCovenantId(1)) == 1 && OpAuthOutputCount(1) == 3);
+        require(checkSig(approval, issuer));
+        require(debt > 0 && debt <= 1000 && minted >= burned && minted <= 1000000000 - debt);
+        require(minted - burned + debt <= 1000);
+        require(tx.inputs[1].value == 300000000 && tx.outputs[0].value == tx.inputs[1].value);
+        require(tx.outputs[2].value >= 100000000 && tx.outputs[2].value <= 10000000000);
+        require(tx.outputs[3].value == 300000000);
+        require(OpInputCovenantId(0) == oracle_id && OpOutputCovenantId(1) == oracle_id);
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputIdx(0, 0) == 1);
+        require(tx.inputs[0].value == 100000000 && tx.outputs[1].value == tx.inputs[0].value);
+        require(tx.outputs[1].scriptPubKey == tx.inputs[0].scriptPubKey);
+        Quote quote = readInputStateWithTemplate(0, prefix, suffix, oracle_template);
+        require(quote.oracle == oracle_identity && quote.round >= minimum_round);
+        require(quote.price > 0 && quote.price <= 100000000);
+        require(tx.outputs[2].value * quote.price >= debt * 150000000000000);
+        boundOutput(1, 0, 0);
+        boundOutput(1, 1, 2);
+        boundOutput(1, 2, 3);
+        validateOutputState(0, State { kind: 0, units: 0, owner: issuer, minted: minted + debt, burned: burned, position: position });
+        validateOutputState(2, State { kind: 1, units: debt, owner: beneficiary, minted: 0, burned: 0, position: OpOutpointTxId(1) });
+        validateOutputState(3, State { kind: 2, units: debt, owner: beneficiary, minted: 0, burned: 0, position: position });
+    }
+
+    entry settle() {
+        require(kind == 0 && this.activeInputIndex == 0);
+        require(tx.inputs.length == 4 && tx.outputs.length == 4);
+        byte[32] asset = OpInputCovenantId(0);
+        require(OpCovInputCount(asset) == 3 && OpCovInputIdx(asset, 1) == 1 && OpCovInputIdx(asset, 2) == 2);
+        require(OpAuthOutputCount(1) == 0 && OpAuthOutputCount(2) == 0);
+        State loan = readInputState(1);
+        State token = readInputState(2);
+        require(loan.kind == 1 && token.kind == 2 && token.owner == loan.owner);
+        require(token.units > 0 && loan.units >= token.units && minted - burned >= token.units);
+        require(tx.inputs[0].value == 300000000 && tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.inputs[2].value == 300000000);
+        boundOutput(0, 0, 0);
+        validateOutputState(0, State { kind: 0, units: 0, owner: issuer, minted: minted, burned: burned + token.units, position: position });
+        if (loan.units == token.units) {
+            require(OpAuthOutputCount(0) == 1);
+            cash(1, 1, loan.owner);
+        } else {
+            require(OpAuthOutputCount(0) == 2 && tx.outputs[1].value == tx.inputs[1].value);
+            boundOutput(0, 1, 1);
+            validateOutputState(1, State { kind: 1, units: loan.units - token.units, owner: loan.owner, minted: 0, burned: 0, position: loan.position });
+        }
+        cash(2, 2, token.owner);
+    }
+
+    entry repayPosition(sig approval) {
+        require(kind == 1 && this.activeInputIndex == 1 && tx.inputs.length == 4);
+        require(OpInputCovenantId(0) == OpInputCovenantId(1) && OpAuthOutputCount(1) == 0);
+        State authority = readInputState(0);
+        require(authority.kind == 0);
+        require(checkSig(approval, owner));
+    }
+
+    entry burnCoins(sig approval) {
+        require(kind == 2 && this.activeInputIndex == 2 && tx.inputs.length == 4);
+        require(OpInputCovenantId(0) == OpInputCovenantId(2) && OpAuthOutputCount(2) == 0);
+        State authority = readInputState(0);
+        require(authority.kind == 0);
+        require(checkSig(approval, owner));
+    }
+
+    entry addCollateral(sig approval) {
+        require(kind == 1 && this.activeInputIndex == 0 && tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1 && OpAuthOutputCount(0) == 1);
+        require(tx.outputs[0].value > tx.inputs[0].value && tx.outputs[0].value <= 10000000000);
+        require(tx.outputs[0].scriptPubKey == tx.inputs[0].scriptPubKey && checkSig(approval, owner));
+        boundOutput(0, 0, 0);
+    }
+
+    entry move(int quantity, pubkey recipient, sig approval) {
+        require(kind == 2 && this.activeInputIndex == 0 && tx.inputs.length == 2);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1 && quantity > 0 && quantity <= units);
+        require(tx.inputs[0].value == 300000000 && tx.outputs[0].value == 300000000);
+        require(checkSig(approval, owner));
+        boundOutput(0, 0, 0);
+        validateOutputState(0, State { kind: 2, units: quantity, owner: recipient, minted: 0, burned: 0, position: position });
+        if (quantity == units) {
+            require(OpAuthOutputCount(0) == 1 && tx.outputs.length == 2);
+        } else {
+            require(OpAuthOutputCount(0) == 2 && tx.outputs.length == 3 && tx.outputs[1].value == 300000000);
+            boundOutput(0, 1, 1);
+            validateOutputState(1, State { kind: 2, units: units - quantity, owner: owner, minted: 0, burned: 0, position: position });
+        }
+    }
+
+    entry merge(sig approval) {
+        require(kind == 2 && this.activeInputIndex == 0 && tx.inputs.length == 3 && tx.outputs.length == 3);
+        byte[32] asset = OpInputCovenantId(0);
+        require(OpCovInputCount(asset) == 2 && OpCovInputIdx(asset, 1) == 1);
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputCount(1) == 0);
+        State other = readInputState(1);
+        require(other.kind == 2 && other.owner == owner && units > 0 && other.units > 0 && other.units <= 1000 - units);
+        require(tx.inputs[0].value == 300000000 && tx.inputs[1].value == 300000000 && tx.outputs[0].value == 300000000);
+        require(checkSig(approval, owner));
+        boundOutput(0, 0, 0);
+        cash(1, 1, owner);
+        validateOutputState(0, State { kind: 2, units: units + other.units, owner: owner, minted: 0, burned: 0, position: position });
+    }
+
+    entry join(sig approval) {
+        require(kind == 2 && this.activeInputIndex == 1 && tx.inputs.length == 3);
+        require(OpInputCovenantId(0) == OpInputCovenantId(1) && OpAuthOutputCount(1) == 0);
+        require(checkSig(approval, owner));
+    }
+
+    entry close(sig approval) {
+        require(kind == 0 && minted == burned && this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2 && OpAuthOutputCount(0) == 0);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1 && tx.inputs[0].value == 300000000);
+        require(checkSig(approval, issuer));
+        cash(0, 0, issuer);
+    }
+}

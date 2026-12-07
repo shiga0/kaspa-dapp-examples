@@ -81,3 +81,5 @@ Phase 23 Advanced Native AMM は別 Covenant 上で価格手数料・固定 LP�
 Phase 24 はメッセージ署名、定足数承認、別 Covenant との同時消費による状態照合を扱います。厳密な鮮度は未達です。[検証](phase-24-oracle-verification.md)
 
 Phase 25 は固定条件の融資成立・返済・担保追加・期限後処分と、認証 Oracle を同時消費する担保比率評価を扱います。[検証](phase-25-lending-verification.md)
+
+Phase 26 は発行・焼却の累計、独立 Position、同一系譜の移転と返済、Oracle の同時消費を扱います。[検証](phase-26-stablecoin-verification.md)

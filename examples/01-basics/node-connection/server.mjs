@@ -45,6 +45,8 @@ const assets = new Map([
   ['/multisig', ['06-security/multisig/index.html', 'text/html']],
   ['/advanced-amm', ['04-defi/amm/index.html', 'text/html']],
   ['/lending', ['04-defi/lending/index.html', 'text/html']],
+  ['/stablecoin', ['04-defi/stablecoin/index.html', 'text/html']],
+  ['/stablecoin-oracle', ['04-defi/oracle/index.html', 'text/html']],
   ['/oracle', ['04-defi/oracle/index.html', 'text/html']],
   ['/amm', ['04-defi/amm/index.html', 'text/html']],
   ['/orderbook', ['04-defi/orderbook/index.html', 'text/html']],

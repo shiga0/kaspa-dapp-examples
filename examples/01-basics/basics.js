@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('stablecoin-generate')) return initializeStablecoin(wallet);
   if ($('lending-generate')) return initializeLending(wallet);
   if ($('oracle-generate')) return initializeOracle(wallet);
   if ($('amm-initialize')) return initializeAmm(wallet);
@@ -1996,6 +1997,16 @@ async function initializeSubscription(wallet) {
 
 async function initializeOracle(wallet) {
   const el = id => $('oracle-' + id);
+  const stable = location.pathname === '/stablecoin-oracle';
+  const endpoint = stable ? 'stableoracle/' : 'oracle/';
+  if (stable) {
+    document.title = 'Stablecoin Oracle';
+    document.querySelector('h1').textContent = 'Stablecoin Oracle';
+    const link = document.createElement('a');
+    link.href = '/stablecoin';
+    link.textContent = 'Stablecoin';
+    document.querySelector('nav').append(' ', link);
+  }
   let data;
   let signedReport;
   const price = value => (value / 100_000_000).toFixed(8) + ' USD';
@@ -2013,7 +2024,7 @@ async function initializeOracle(wallet) {
     enable('refund', payment);
   }
   async function refresh() {
-    data = await api('oracle/status');
+    data = await api(endpoint + 'status');
     const feed = data.feed;
     const previous = data.history.filter(row => ['initialize', 'publish'].includes(row.action) &&
       row.confirmation?.state === 'accepted').at(-2)?.created[0];
@@ -2059,7 +2070,7 @@ async function initializeOracle(wallet) {
   el('refresh').onclick = event => perform(event, refresh);
   for (const action of ['generate', 'message', 'sign', 'verifymessage', 'aggregate', 'initialize', 'publish', 'close', 'lock', 'pay', 'refund', 'sweep']) {
     el(action).onclick = event => perform(event, async () => {
-      const result = await api('oracle/' + action, {
+      const result = await api(endpoint + action, {
         outpoint: data.feed?.outpoint, payment: el('payment').value, price: el('price').value,
         round: el('round').value, threshold: el('threshold').value, minimumRound: el('minimum').value,
         report: signedReport, approvals: [...el('approvals').value], role: el(action === 'sweep' ? 'return-role' : 'publisher').value,
@@ -2170,6 +2181,114 @@ async function initializeLending(wallet) {
         units: el('units').value, role: el(action === 'sweep' ? 'return-role' : 'recipient').value,
         interest: el('interest').value, collateral: el('collateral').value, delay: el('delay').value,
         amount: el('amount').value, oracle: el('oracle').checked,
+      });
+      if (result.txid) status.textContent = result.txid;
+      await refresh();
+    });
+  }
+  el('refresh').onclick = event => perform(event, refresh);
+  await refresh();
+}
+
+async function initializeStablecoin(wallet) {
+  const el = id => $('stablecoin-' + id);
+  let data;
+  const ratio = (amount, cents) => cents && data.oracle
+    ? String(BigInt(amount) * BigInt(data.oracle.price) / (10000000000n * BigInt(cents))) : null;
+  const percent = basis => basis === null ? '—' : (Number(basis) / 100).toFixed(2) + '%';
+  const dollars = value => (value / 100_000_000).toFixed(8) + ' USD';
+  const collateralValue = amount => {
+    if (!data.oracle) return '—';
+    const cents = BigInt(amount) * BigInt(data.oracle.price) / 100_000_000_000_000n;
+    return `${cents / 100n}.${String(cents % 100n).padStart(2, '0')} USD`;
+  };
+  function enable(id, allowed) {
+    el(id).disabled = !allowed;
+    el(id).dataset.available = String(Boolean(allowed));
+  }
+  function select(id, rows, format) {
+    const chosen = el(id).value;
+    el(id).replaceChildren(...rows.map(row => new Option(format(row), row.outpoint)));
+    if (rows.some(row => row.outpoint === chosen)) el(id).value = chosen;
+  }
+  function render() {
+    const positions = data.live.filter(row => row.name === 'position' && row.covenantId === data.protocol?.covenantId);
+    const tokens = data.live.filter(row => row.name === 'token' && row.covenantId === data.protocol?.covenantId);
+    const position = positions.find(row => row.outpoint === el('position').value);
+    const token = tokens.find(row => row.outpoint === el('token').value);
+    const second = tokens.find(row => row.outpoint === el('second').value);
+    const possible = data.oracle && data.authority && data.oracle.price > 0 && data.oracle.price <= 100_000_000 &&
+      /^[1-9]\d{0,10}$/.test(el('lock').value) && /^[1-9]\d{0,3}$/.test(el('mint-units').value);
+    const amount = possible ? BigInt(el('lock').value) : 0n;
+    const units = possible ? BigInt(el('mint-units').value) : 0n;
+    const supply = data.authority ? data.authority.minted - data.authority.burned : 0;
+    const maximum = possible ? Math.min(1000 - supply, Number(amount * BigInt(data.oracle.price) / 150_000_000_000_000n)) : 0;
+    const total = positions.reduce((sum, row) => sum + BigInt(row.kas), 0n);
+    const debt = positions.reduce((sum, row) => sum + row.units, 0);
+    const audited = data.authority ?? data.history.flatMap(row => row.created).filter(row =>
+      row.name === 'authority' && row.covenantId === data.protocol?.covenantId).at(-1);
+    el('preview').textContent = possible
+      ? `Preview · Lock ${kas(amount)} (${collateralValue(amount)}) · Mint ${units} units · ${percent(ratio(amount, units))} ratio · Maximum ${maximum} units`
+      : 'An accepted authority and Oracle price are required.';
+    el('overview').textContent = [
+      `Asset ID: ${data.protocol?.covenantId ?? '—'}`,
+      `Minted: ${audited?.minted ?? 0} · Burned: ${audited?.burned ?? 0} · Circulating supply: ${supply} units`,
+      `Total collateral: ${kas(total)} · Outstanding debt: ${debt} units · Ratio: ${percent(ratio(total, debt))}`,
+      data.oracle && `Oracle: ${dollars(data.oracle.price)} · Round ${data.oracle.round}`,
+    ].filter(Boolean).join('\n');
+    const positionRatio = position ? ratio(position.kas, position.units) : null;
+    el('details').textContent = position
+      ? `${position.role} · Position ${position.position} · ${kas(position.kas)} (${collateralValue(position.kas)}) · ${position.units} debt · Ratio ${percent(positionRatio)}` +
+        (positionRatio !== null && BigInt(positionRatio) < 12500n ? ' · Below the 125% reference threshold' : '')
+      : 'No active position selected.';
+    el('balances').textContent = ['alice', 'bob', 'carol'].map(role =>
+      `${role}: ${tokens.filter(row => row.role === role).reduce((sum, row) => sum + row.units, 0)} units`).join(' · ');
+    enable('generate', wallet && !Object.keys(data.roles).length);
+    enable('genesis', data.oracle && !data.protocol && Object.keys(data.roles).length);
+    enable('mint', possible && amount >= 100_000_000n && amount <= 10_000_000_000n && units <= maximum);
+    enable('add', position);
+    enable('repay', data.authority && position && token && token.role === position.role && token.units <= position.units);
+    enable('move', token);
+    enable('merge', token && second && token.outpoint !== second.outpoint && token.role === second.role);
+    enable('close', data.authority && !supply);
+    enable('sweep', Object.keys(data.roles).length);
+  }
+  async function refresh() {
+    data = await api('stablecoin/status');
+    el('wallet').textContent = wallet ? `Temporary wallet expires at ${wallet.expiresAt}.` : 'Create a temporary wallet first.';
+    el('roles').replaceChildren(...Object.entries(data.roles).map(([role, address]) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address });
+      link.textContent = 'Fund ' + role;
+      item.append(link);
+      return item;
+    }));
+    const own = data.live.filter(row => row.covenantId === data.protocol?.covenantId);
+    const tokens = own.filter(row => row.name === 'token');
+    const label = row => `${row.role} · ${row.units} units · ${row.outpoint}`;
+    select('token', tokens, label);
+    select('second', tokens, label);
+    select('position', own.filter(row => row.name === 'position'), label);
+    el('history').textContent = data.history.toReversed().map(row => [
+      `${row.action} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state} · ${row.txid}`,
+      `Inputs: ${[...row.spent, row.feeInput].join(', ')}`,
+      ...row.created.map(out => `Output: ${out.outpoint} · ${kas(out.kas)} · ${out.name ?? out.address}${out.covenantId ? ` · ${out.covenantId}` : ''}`),
+      row.accounting && `Supply: ${row.accounting.previousMinted - (row.accounting.previousBurned ?? row.accounting.burned)} → ${row.accounting.minted - row.accounting.burned} · Position debt: ${row.accounting.previousDebt} → ${row.accounting.debt} · Minted ${row.accounting.minted} · Burned ${row.accounting.burned}`,
+      `Mass: ${row.mass} · Network fee: ${kas(row.fee)}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+    el('source').textContent = data.source;
+    render();
+  }
+  for (const id of ['position', 'token', 'second', 'lock', 'mint-units']) el(id).oninput = render;
+  for (const action of ['generate', 'genesis', 'mint', 'add', 'repay', 'move', 'merge', 'close', 'sweep']) {
+    el(action).onclick = event => perform(event, async () => {
+      const role = action === 'mint' ? el('member').value : action === 'sweep' ? el('return-role').value : el('recipient').value;
+      const result = await api('stablecoin/' + action, {
+        role, authority: data.authority?.outpoint, position: el('position').value,
+        token: el('token').value, second: el('second').value,
+        units: el(action === 'mint' ? 'mint-units' : 'units').value,
+        collateral: el(action === 'add' ? 'add-amount' : 'lock').value,
       });
       if (result.txid) status.textContent = result.txid;
       await refresh();

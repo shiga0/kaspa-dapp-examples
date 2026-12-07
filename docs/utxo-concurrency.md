@@ -22,3 +22,5 @@ Advanced AMM の追加・回収も Swap と同じ Pool outpoint を消費しま�
 Oracle の更新と Consumer は同じ Feed outpoint を消費します。決済が同じ状態を再生成するため、複数 Consumer が同じラウンドを順番に利用できます。[検証](phase-24-oracle-verification.md)
 
 Native Lending の返済と期限後処分は同一 Loan UTXO と競合し、Oracle 担保評価は Feed と Loan の両方を消費します。異なる Loan でもスポンサーが同じ KAS 入力を使う場合は競合します。[検証](phase-25-lending-verification.md)
+
+KUSD-LAB の発行・焼却は共通 Authority と競合し、発行はさらに Oracle 更新と競合します。担保追加と通常の Token 移転は独立 UTXO で処理します。[検証](phase-26-stablecoin-verification.md)

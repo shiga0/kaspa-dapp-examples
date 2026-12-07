@@ -27,3 +27,5 @@ Advanced AMM の次の研究項目は正規の LP 発行・移転・焼却を Po
 Oracle の研究課題は厳密なオンチェーン鮮度、認証済みの独立レポート集約、分散 Publisher、独立 Attestation UTXO と回収です。Lending と Stablecoin の清算は価格停止・期限・乖離・認証条件に依存します。[設計](oracle-design.md)
 
 Native Lending からの研究課題は、厳密な鮮度込みの市場清算、担保／債務の供給を検証した Mint/Burn、共通資産への委任、Pool の流動性不足時の順序、保険基金です。[設計](lending-design.md)
+
+Native Stablecoin の次の研究項目は、分散型発行と供給の分割、厳密な期限、清算と余剰担保、一般償還、流動性不足・不良債権時の再資本化です。[設計](stablecoin-design.md)

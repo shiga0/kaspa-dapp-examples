@@ -150,3 +150,7 @@ Phase 14 の全量と部分約定は数量・費用と取引形状が異なり�
 ## Phase 25 Native Lending
 
 融資成立・追加・返済・期限後処分・Oracle 評価の mass、Script サイズ、fee、担保と債務を [Phase 25 検証](../phase-25-lending-verification.md) に記録します。
+
+## Phase 26 Native Stablecoin
+
+Genesis、担保付き発行、移転、部分焼却、全額焼却・回収の mass とネットワーク手数料を [検証記録](../phase-26-stablecoin-verification.md) に記録します。
