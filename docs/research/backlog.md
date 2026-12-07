@@ -17,3 +17,5 @@
 | Stablecoin | KAS とサンプル資産の交換のみ | 外部価値参照と担保・発行・償還ルール、危機時シナリオを検証 |
 | Zero-Knowledge Proof | PQ 調査・Covenant サンプルは存在 | 対象 v2.1.0 の検証方式、公開入力の結合、異常 proof と費用を確認 |
 | Post-Quantum Authentication | 標準署名ラボと BLAKE3 の VM 試験 | KAT、既知方式の Script、支出意図の拘束、使い捨て鍵状態と回復を検証 |
+
+Phase 21 は相対 DAA、固定元本と固定返金先を検証しました。独立 Timelock UTXO による並列請求と、Channel によるオフチェーン更新は別の資金保管・解約・費用モデルとして比較する候補です。[Subscription](../phase-21-subscription-verification.md)

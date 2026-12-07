@@ -22,6 +22,7 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 | Timelock | V | V | V | V | — | V | — | — |
 | Multisig | V | V | V | V | V | — | — | — |
 | Vault | V | V | V | V | — | — | V | V |
+| Native Subscription | V | V | V | V | — | — | V | V |
 | Escrow | V | V | V | V | V | — | — | V |
 | Crowdfunding | V | V | V | V | — | V | — | V |
 | Native Token | V | V | V | V | — | — | — | V |
@@ -53,6 +54,7 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 | Timelock | — | — | V | — | V | — | — | I | V | V | V |
 | Multisig | — | — | V | — | — | — | — | I | V | V | V |
 | Vault | V | V | V | V | V | — | — | I | V | V | V |
+| Native Subscription | V | V | V | V | V | — | — | I | V | V | V |
 | Escrow | V | V | V | — | V | — | — | I | V | V | V |
 | Crowdfunding | V | V | V | V | V | — | — | I | V | V | V |
 | Native Token | V | V | V | V | V | — | — | I | V | V | V |
@@ -69,3 +71,5 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 Phase 19 行の証跡は[同一系譜の移転・決済](phase-19-asset-composability-verification.md)に記載しています。KCT の交換には資産所有者と資金提供者の2入力の署名が必要です。単一入力で複数役割に署名を要求する欄の「複数署名」とは区別しています。
 
 Phase 20 の Payment、Tipping、Micropayment は通常 P2PK 送金を用います。アプリの請求・受取状態は Covenant 状態と区別します。[検証記録](phase-20-payment-suite-verification.md)
+
+Phase 21 は Phase 20 の通常請求と、相対 DAA・固定支払先・固定返金先を持つ Covenant を区別します。[Phase 21 検証](phase-21-subscription-verification.md)

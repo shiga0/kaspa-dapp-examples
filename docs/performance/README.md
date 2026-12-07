@@ -114,3 +114,15 @@ Phase 17 ラボの ML-DSA-44 署名は2,420 B、SLH-DSA-SHA2-128s は7,856 B、�
 | 0.1 KAS 以下の7候補 | — | — | — | — | SDK storage mass 上限で拒否、未送信 |
 
 固定入力は 7.488702 KAS の通常 UTXO です。0.2 KAS は今回の送信試験で承認された最少額です。これらは SDK の集約 mass で、Compute と Storage の内訳は計測していません。[Phase 20 測定条件と TXID](../phase-20-payment-suite-verification.md)
+
+## Phase 21 Subscription
+
+| 取引 | SDK mass | 手数料 KAS |
+|---|---:|---:|
+| 手動請求の初回 / 更新 | 5,034 / 5,042 | 各 0.002036 |
+| 3期事前払い | 2,036 | 0.002036 |
+| Covenant A deposit | 7,113 | 0.010813 |
+| Covenant A 2回目 | 16,253 | 0.022953 |
+| Covenant A 最終支払い | 1,693 | 0.008393 |
+
+Covenant 初期元本は6 KAS、各支払は2 KAS。固定返金先・元本を Script が拘束し、手数料は別入力から支払います。Script サイズ、競合、全取引の実測は検証記録を参照してください。[Phase 21](../phase-21-subscription-verification.md)

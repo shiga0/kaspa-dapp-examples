@@ -1,0 +1,42 @@
+pragma silverscript ^0.1.0;
+
+contract Subscription(pubkey subscriber, pubkey provider, int delay, int initial_remaining) {
+    int remaining = initial_remaining;
+
+    #[covenant(binding = auth, from = 1, to = 1, mode = transition)]
+    function advance(State previous) : (State) {
+        require(previous.remaining > 1 && previous.remaining <= 3);
+        require(this.ageDaa >= delay);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(tx.inputs[0].value == previous.remaining * 200000000);
+        require(tx.outputs[0].value == tx.inputs[0].value - 200000000);
+        require(tx.outputs[1].value == 200000000);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(provider)));
+        return(State { remaining: previous.remaining - 1 });
+    }
+
+    entry complete() {
+        require(remaining == 1);
+        require(this.ageDaa >= delay);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.inputs[0].value == 200000000);
+        require(tx.outputs[0].value == 200000000);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(provider)));
+    }
+
+    entry cancel(sig approval) {
+        require(remaining > 0 && remaining <= 3);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.inputs[0].value == remaining * 200000000);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(subscriber)));
+        require(checkSig(approval, subscriber));
+    }
+}

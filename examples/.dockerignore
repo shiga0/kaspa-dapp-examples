@@ -160,3 +160,11 @@
 !02-payments/tipping/index.html
 !02-payments/micropayment/
 !02-payments/micropayment/index.html
+
+!02-payments/subscription/
+!02-payments/subscription/index.html
+!02-payments/subscription/contracts/
+!02-payments/subscription/contracts/subscription.sil
+!02-payments/subscription/scripts/
+!02-payments/subscription/scripts/compile.py
+!02-payments/subscription/scripts/subscription.mjs

@@ -60,6 +60,9 @@ COPY 03-assets/nft/assets/metadata.json 03-assets/nft/assets/crystal.png ./03-as
 COPY 03-assets/token/index.html ./03-assets/token/
 COPY 03-assets/token/contracts/fixed-supply.sil ./03-assets/token/contracts/
 COPY 03-assets/token/scripts/token.mjs 03-assets/token/scripts/compile.py ./03-assets/token/scripts/
+COPY 02-payments/subscription/index.html ./02-payments/subscription/
+COPY 02-payments/subscription/contracts/subscription.sil ./02-payments/subscription/contracts/
+COPY 02-payments/subscription/scripts/compile.py 02-payments/subscription/scripts/subscription.mjs ./02-payments/subscription/scripts/
 COPY 02-payments/payment/index.html 02-payments/payment/suite.mjs 02-payments/payment/qr.py ./02-payments/payment/
 COPY 02-payments/tipping/index.html ./02-payments/tipping/
 COPY 02-payments/micropayment/index.html ./02-payments/micropayment/

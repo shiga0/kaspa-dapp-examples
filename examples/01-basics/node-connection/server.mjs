@@ -54,6 +54,7 @@ const assets = new Map([
   ['/nft/metadata.json', ['03-assets/nft/assets/metadata.json', 'application/json']],
   ['/asset-composability', ['03-assets/token/index.html', 'text/html']],
   ['/token', ['03-assets/token/index.html', 'text/html']],
+  ['/subscription', ['02-payments/subscription/index.html', 'text/html']],
   ['/payment', ['02-payments/payment/index.html', 'text/html']],
   ['/tipping', ['02-payments/tipping/index.html', 'text/html']],
   ['/micropayment', ['02-payments/micropayment/index.html', 'text/html']],

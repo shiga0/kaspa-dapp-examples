@@ -1,3 +1,4 @@
+import { createSubscription } from '../02-payments/subscription/scripts/subscription.mjs';
 import { createPaymentSuite } from '../02-payments/payment/suite.mjs';
 import { runLab } from '../06-security/post-quantum-vault/scripts/lab.mjs';
 import { createDao } from '../05-governance/dao/scripts/dao.mjs';
@@ -175,6 +176,8 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
           role.key.free();
         }
         for (const invoice of wallet.payments?.invoices ?? []) invoice.wallet.key.free();
+        wallet.subscription?.roles.executor.key.free();
+        wallet.subscription?.roles.attacker.key.free();
         sessions.delete(id);
       }
     }
@@ -362,6 +365,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
 
   const runPayments = createPaymentSuite({ ...covenantDependencies, makeWallet, parseAmount, address, preview,
     updateDraft, discardDraft, rest, getFaucet, acceptance: (rpc, signal, txid) => acceptance(rpc, signal, txid, true) });
+  const runSubscription = createSubscription({ ...covenantDependencies, makeWallet, withNode, runPayments });
   const runDao = createDao({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runAmm = createAmm({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runOrderbook = createOrderbook({ ...covenantDependencies, makeWallet, getFaucet, withNode });
@@ -395,6 +399,22 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       const session = sessions.get(sid);
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
+
+      const subscription = /^\/api\/devnet\/subscription\/(status|setup|plan|subscribe|invoice|preview|submit|stop|deposit|pay|cancel|test|race|racecancel|sweep)$/.exec(path);
+      if (subscription) {
+        if (!localRpc) throw new RequestError(403, 'Subscription requires local Devnet.');
+        const action = subscription[1];
+        const readOnly = action === 'status';
+        if (method !== (readOnly ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        if (!readOnly && !wallet) throw new RequestError(409, 'Generate a wallet first.');
+        if (wallet) {
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+        }
+        const body = readOnly ? undefined : await readBody(request);
+        return send(200, await withNode((rpc, info, signal) => runSubscription({ action, rpc, info, signal, wallet, body })));
+      }
 
       const paymentRoute = /^\/api\/devnet\/payments\/(status|setup|invoice|preview|submit|verify|measure|sweep)$/.exec(path);
       if (paymentRoute) {

@@ -694,6 +694,7 @@ async function initialize() {
   if ($('dao-proposal')) return initializeDao(wallet);
   if ($('pq-algorithm')) return initializePqLab(wallet);
   if ($('payments-suite')) return initializePaymentSuite(wallet);
+  if ($('sub-setup')) return initializeSubscription(wallet);
   if ($('book-place')) return initializeOrderbook(wallet);
   if ($('swap-plan')) return initializeSwap(wallet);
   if ($('ticket-issue')) return initializeTicket(wallet);
@@ -1795,4 +1796,118 @@ async function initializePaymentSuite(wallet) {
   }
   for (const input of ['amount', 'destination', 'input', 'payer']) el(input)?.addEventListener('input', clear);
   await refresh();
+}
+
+async function initializeSubscription(wallet) {
+  const el = name => $('sub-' + name);
+  let data;
+  let draftId;
+  let busy = false;
+  const selected = (list, id) => data?.[list].find(item => item.id === el(id).value);
+  const manual = () => selected('manual', 'manual');
+  const contract = () => selected('contracts', 'contract');
+  const plan = () => selected('plans', 'plans');
+  function options(id, items, label, preferred) {
+    const value = preferred ?? el(id).value;
+    el(id).replaceChildren(...items.map(item => new Option(label(item), item.id)));
+    if (items.some(item => item.id === value)) el(id).value = value;
+  }
+
+  function render() {
+    const item = manual();
+    const active = contract();
+    const live = active?.current;
+    const invoice = item?.invoices.at(-1);
+    el('setup').disabled = busy || !wallet || Boolean(data?.roles);
+    el('plan').disabled = busy || !data?.roles;
+    el('subscribe').disabled = el('deposit').disabled = busy || !plan();
+    el('invoice').disabled = busy || item?.status !== 'Active' || Boolean(invoice && invoice.status !== 'Paid');
+    el('preview').disabled = busy || item?.status !== 'Active' || !invoice || Boolean(invoice.receipt);
+    el('submit').disabled = busy || !draftId;
+    el('stop').disabled = busy || item?.status !== 'Active';
+    el('cancel').disabled = busy || !live;
+    el('pay').disabled = busy || !live || BigInt(data.daa) < BigInt(live.nextDaa);
+    el('manual-details').textContent = item ? [
+      `${item.mode} · ${item.status} · ${item.remaining} periods remaining`,
+      item.paidThrough ? 'Paid through ' + new Date(item.paidThrough).toISOString() : '',
+      ...item.invoices.map(row => `${row.id} · ${kas(row.amount)} · ${row.status} · ${row.address}` +
+        (row.receipt ? `\n${row.receipt.txid}:${row.receipt.outputIndex} · ${row.receipt.confirmation?.state ?? 'pending'}` : '')),
+    ].filter(Boolean).join('\n') : '';
+    el('current').textContent = active ? [
+      `Genesis ${active.id} · DAA ${data.daa}`,
+      live ? `Active · ${live.remaining} remaining · ${active.history[0].remaining - live.remaining} completed · ${kas(live.kas)} remaining\nCurrent UTXO ${live.outpoint}\nEarliest next payment DAA ${live.nextDaa}` :
+        `${active.uncertain ? 'Submission outcome unknown; refresh to reconcile candidate TXIDs.' : active.history.at(-1).confirmation?.state === 'accepted' ? active.history.at(-1).status : 'Pending'}`,
+      ...(active.uncertain ?? []).map(row => row.txid),
+      `Covenant ID ${active.history[0].covenantId}`,
+    ].join('\n') : '';
+    const billed = data?.manual.flatMap(sub => sub.invoices).filter(row => row?.receipt?.acceptedAt) ?? [];
+    const paid = data?.contracts.flatMap(sub => sub.history).filter(row =>
+      row.operation === 'pay' && row.confirmation?.state === 'accepted') ?? [];
+    const claimable = data?.contracts.filter(sub => sub.current && BigInt(sub.current.nextDaa) <= BigInt(data.daa)).length ?? 0;
+    const total = [...billed.map(row => row.receipt.amount), ...paid.map(row => row.paid)]
+      .reduce((sum, amount) => sum + BigInt(amount), 0n);
+    el('provider').textContent = data?.roles ? [
+      data.roles.provider.address,
+      `${data.manual.filter(sub => sub.status === 'Active').length} active invoice subscriptions · ${data.contracts.filter(sub => sub.current).length} active covenant subscriptions`,
+      `${claimable} claimable now · ${kas(total)} confirmed receipts`,
+    ].join('\n') : '';
+    el('history').textContent = (active?.history ?? []).map(row => [
+      `${row.operation} · ${row.txid} · ${row.confirmation?.state ?? row.state}`,
+      `Inputs ${[row.spent, row.feeInput].filter(Boolean).join(', ')}`,
+      ...(row.kas ? [`State output 0 · ${row.outpoint} · ${kas(row.kas)}`] : []),
+      ...(row.paid ? [`Output ${row.payoutIndex} · ${kas(row.paid)} → ${row.destination}`] : []),
+      `Change ${kas(row.change)} · Fee ${kas(row.fee)} · Mass ${row.mass} · Script ${row.scriptBytes} bytes`,
+      `Locktime ${row.locktime} · State input sequence ${row.sequence}`,
+    ].join('\n')).join('\n\n');
+  }
+
+  async function refresh(preferred) {
+    data = await api('subscription/status');
+    options('plans', data.plans, item => item.name, preferred?.delay && !preferred.history && !preferred.subscriptionId ? preferred.id : undefined);
+    options('manual', data.manual, item => item.mode + ' · ' + item.id.slice(0, 8), preferred?.mode ? preferred.id : undefined);
+    options('contract', data.contracts, item => item.id.slice(0, 12), preferred?.subscriptionId);
+    el('source').textContent = data.source;
+    el('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([name, role]) => {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address: role.address });
+      link.textContent = 'Fund';
+      li.append(`${name} · ${role.address} · ${role.key} · `, link);
+      return li;
+    }));
+  }
+
+  async function run(action, body) {
+    if (busy) return;
+    busy = true;
+    $('status').textContent = '';
+    render();
+    try {
+      const result = action ? await api('subscription/' + action, body) : null;
+      await refresh(result);
+      if (action === 'preview') {
+        draftId = result.id;
+        $('status').textContent = `Devnet · ${kas(result.amount)} → ${result.to} · Fee ${kas(result.fee)} · Mass ${result.mass}`;
+      } else {
+        draftId = null;
+      }
+    } catch (error) {
+      $('status').textContent = error.message;
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+  const interval = () => ({ id: contract()?.id, outpoint: contract()?.current?.outpoint, executor: el('executor').value });
+  el('setup').onclick = () => run('setup', {});
+  el('refresh').onclick = () => run();
+  el('plan').onclick = () => run('plan', { name: el('name').value, delay: Number(el('delay').value) });
+  el('subscribe').onclick = () => run('subscribe', { planId: plan()?.id, mode: el('mode').value });
+  el('deposit').onclick = () => run('deposit', { planId: plan()?.id });
+  for (const action of ['invoice', 'preview', 'submit', 'stop']) {
+    el(action).onclick = () => run(action, { id: manual()?.id, draftId });
+  }
+  for (const action of ['pay', 'cancel']) el(action).onclick = () => run(action, interval());
+  for (const id of ['plans', 'manual', 'contract']) el(id).onchange = () => { draftId = null; render(); };
+  await run();
 }

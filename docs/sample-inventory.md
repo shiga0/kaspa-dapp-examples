@@ -41,3 +41,4 @@ Phase 番号は ROADMAP の実装行に対応します。**Verified** は基本�
 | 20 / payments | [Payment](../examples/02-payments/payment/README.md) | Verified | 専用受取アドレスの請求と通常 KAS 決済。期限と状態はアプリの責務 |
 | 20 / payments | [Tipping](../examples/02-payments/tipping/README.md) | Verified | 独立した送信者からの投げ銭、REST と wRPC 照合。履歴はセッション内 |
 | 20 / payments | [Micropayment](../examples/02-payments/micropayment/README.md) | Verified | 同一入力で8金額を比較し、構築できた少額送金を実 Devnet で確認。Batch 未実装 |
+| 21 / payments | [Native Subscription](../examples/02-payments/subscription/README.md) | Verified | 手動、事前払い、相対 DAA による支払いと固定返金。払込確認とオンチェーン契約を区別 |

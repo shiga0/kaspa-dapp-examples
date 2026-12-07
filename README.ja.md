@@ -31,6 +31,7 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Counter | [カウンターを作成して 0 → 1 に更新](examples/01-basics/counter/USAGE.md) |
 | Governance · Voting | [投票を作成し、Vote Yes / Vote No で投票](examples/05-governance/voting/USAGE.md) |
 | Governance · Native DAO | [固定メンバーの提案作成と投票](examples/05-governance/dao/USAGE.md) |
+| Payments · Subscription | [手動更新・事前払い・Covenant 支払いと解約](examples/02-payments/subscription/USAGE.md) |
 | Payments · Payment | [請求書、QR と決済照合](examples/02-payments/payment/USAGE.md) |
 | Payments · Tipping | [クリエイターへの投げ銭](examples/02-payments/tipping/USAGE.md) |
 | Payments · Micropayment | [少額決済のプレビューと測定](examples/02-payments/micropayment/USAGE.md) |

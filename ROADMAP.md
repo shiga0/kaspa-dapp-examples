@@ -23,6 +23,7 @@
 | 18 | Architecture Review。Phase 0〜17 を棚卸しし、安全な回帰テストを再実行。 [レビュー](docs/phase-18-architecture-review.md) |
 | 19 | Native Asset Composability Level 1〜3。既存 Token 契約で通常移転と双方署名による交換を検証。Level 4〜6 の Orderbook、AMM、Marketplace 直接連携は未達。 [検証記録](docs/phase-19-asset-composability-verification.md) |
 | 20 | Native Payment Suite Level 1〜3。Invoice、Tipping、Micropayment。Level 4 Batch と Level 5 Native Token Payment は未実装。 [検証記録](docs/phase-20-payment-suite-verification.md) |
+| 21 | Native Subscription。手動更新、事前払い、相対 DAA の Covenant 支払い、固定先への解約返金。 [検証記録](docs/phase-21-subscription-verification.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
 
 Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です。Phase 1 の5サンプルを分けた結果と分類の根拠は [棚卸し](docs/sample-inventory.md)、未達と研究候補は [Known Limitations](docs/known-limitations.md) と [Research Backlog](docs/research/backlog.md) に記載しています。

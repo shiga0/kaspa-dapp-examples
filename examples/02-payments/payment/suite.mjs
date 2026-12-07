@@ -196,7 +196,7 @@ export function createPaymentSuite({ sdk, RequestError, makeWallet, parseAmount,
     });
   }
 
-  return async function run({ action, rpc, info, signal, wallet, body }) {
+  return async function run({ action, rpc, info, signal, wallet, body, authorizedPayer }) {
     if (action === 'setup') setup(wallet);
     const store = wallet?.payments;
     if (action === 'status' || action === 'setup') return show(store, rpc, signal);
@@ -239,7 +239,7 @@ export function createPaymentSuite({ sdk, RequestError, makeWallet, parseAmount,
       return publicInvoice(invoice);
     }
     if (action === 'sweep') {
-      const payer = invoice?.wallet ?? (ROLES.includes(body.role) ? store.roles[body.role] : null);
+      const payer = authorizedPayer ?? invoice?.wallet ?? (ROLES.includes(body.role) ? store.roles[body.role] : null);
       if (!payer) throw new RequestError(400, 'Choose a demo wallet or invoice address.');
       return sweep(store, rpc, info, signal, payer, invoice?.id ?? body.role);
     }

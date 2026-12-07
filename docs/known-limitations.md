@@ -13,3 +13,5 @@ Phase 19 で既存 ExampleToken の通常移転と固定額の原子的決済を
 未達の行は現在のリポジトリと検証条件の範囲を示します。資産契約の互換性は[別表](asset-composability.md)、研究候補は[Research Backlog](research/backlog.md)に記載しています。
 
 Payment Suite は通常 P2PK と一時セッションで請求を管理します。公式 Payment URI の互換、複数入金の合算、永続会計、Batch、Native Token Payment は未提供です。少額の SDK 構築結果は入力・出力条件に依存します。[Phase 20](phase-20-payment-suite-verification.md)
+
+Subscription は1期ずつの相対 DAA 支払いと即時解約を採用しました。厳密な実時間上限、遅延分の一括精算、独立 UTXO スケジュール、チャネル、サービス提供の証明は対象外です。[設計](../examples/02-payments/subscription/README.md)

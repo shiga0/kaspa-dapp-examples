@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription · Kaspa DApp Examples</title><link rel="stylesheet" href="/style.css">
+<script type="module" src="/basics.js"></script>
+</head><body><main>
+<nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/payment">Payment</a></nav>
+<h1>Native Subscription</h1>
+<p>Local Devnet · 2 KAS per period · 3 periods</p>
+<div class="sample-actions"><button id="sub-setup" disabled>Generate Participants</button><button id="sub-refresh">Refresh</button></div>
+<ul id="sub-roles"></ul>
+<h2>Plan Management</h2>
+<label for="sub-name">Plan name</label><input id="sub-name" maxlength="100" value="Kaspa Developer Membership">
+<label for="sub-delay">Covenant interval (DAA units)</label><input id="sub-delay" type="number" min="20" max="10000" value="160">
+<button id="sub-plan" disabled>Create Plan</button>
+<label for="sub-plans">Plan</label><select id="sub-plans"></select>
+<h2>Manual and Prepaid</h2>
+<p>Each accepted period covers one day in the app. Prepayment covers three days. Cancellation stops later billing and leaves confirmed payments with the Provider.</p>
+<label for="sub-mode">Billing mode</label><select id="sub-mode"><option value="manual">Manual renewal</option><option value="prepaid">Prepaid</option></select>
+<button id="sub-subscribe" disabled>Subscribe</button>
+<label for="sub-manual">Subscription</label><select id="sub-manual"></select>
+<div class="sample-actions">
+<button id="sub-invoice" disabled>Generate Invoice / Renew</button><button id="sub-preview" disabled>Preview Payment</button>
+<button id="sub-submit" disabled>Sign and Pay Invoice</button><button id="sub-stop" disabled>Cancel Future Billing</button>
+</div><pre id="sub-manual-details"></pre>
+<h2>Covenant Subscription</h2>
+<p>The Executor pays fees from a separate wallet. Subscriber cancellation returns the remaining principal. DAA units measure chain progress.</p>
+<button id="sub-deposit" disabled>Deposit 6 KAS</button>
+<label for="sub-contract">Subscription UTXO</label><select id="sub-contract"></select>
+<label for="sub-executor">Fee payer for scheduled payment</label><select id="sub-executor"><option value="executor">Executor</option><option value="provider">Provider</option></select>
+<div class="sample-actions"><button id="sub-pay" disabled>Execute Payment</button><button id="sub-cancel" disabled>Cancel and Refund</button></div>
+<pre id="sub-current"></pre>
+<h2>Provider Dashboard</h2><pre id="sub-provider"></pre>
+<h2>Transaction Inspector</h2><pre id="sub-history"></pre>
+<details><summary>Silverscript source</summary><pre id="sub-source"></pre></details>
+<p id="status" role="status"></p>
+</main></body></html>
