@@ -25,3 +25,5 @@ Native Lending の Oracle 連携は担保評価です。市場価格による清
 KUSD-LAB は模擬価格に基づく制御付き発行です。Oracle の厳密な鮮度、市場価格による清算、保有者一般の償還、ペッグの安定性は検証範囲外です。[経済設計](research/stablecoin-economics.md)
 
 DAO Treasury は固定メンバーと KAS 専用です。承認時の残高予約・任意参加・多資産は未実装です。期限は相対下限で、DAA は実時間と区別します。[設計](research/treasury-design.md)
+
+Native Social Recovery は固定 Guardian に限定されます。Active の Owner 鍵漏洩、2人の共謀、成熟後の取消競合、セッション失効による鍵消失に注意が必要です。[設計](research/recovery-design.md)

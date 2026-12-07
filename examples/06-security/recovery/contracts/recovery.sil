@@ -1,0 +1,120 @@
+pragma silverscript ^0.1.0;
+
+contract SocialRecovery(pubkey a, pubkey b, pubkey c, int delay, byte[32] wallet_tag,
+                        pubkey initial_owner, pubkey initial_candidate, int initial_nonce, int initial_pending) {
+    byte[32] tag = wallet_tag;
+    pubkey owner = initial_owner;
+    pubkey candidate = initial_candidate;
+    int nonce = initial_nonce;
+    int pending = initial_pending;
+
+    entry deposit() {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(pending == 0);
+        require(tx.outputs[0].value > tx.inputs[0].value);
+        require(tx.outputs[0].value <= 10000000000);
+        validateOutputState(0, State { tag: tag, owner: owner, candidate: candidate, nonce: nonce, pending: pending });
+    }
+
+    entry pay(pubkey recipient, int amount, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(pending == 0);
+        require(amount >= 100000000);
+        require(tx.outputs[0].value >= 100000000);
+        require(tx.outputs[0].value == tx.inputs[0].value - amount);
+        require(tx.outputs[1].value == amount);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(recipient)));
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { tag: tag, owner: owner, candidate: candidate, nonce: nonce, pending: pending });
+    }
+
+    entry request(pubkey next, int first, int second, sig one, sig two, sig possession) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+
+        require(pending == 0);
+        require(nonce < 2147483647);
+        require(a != b && a != c && b != c);
+        require(next != owner && next != a && next != b && next != c);
+        require((first == 0 && (second == 1 || second == 2)) || (first == 1 && second == 2));
+        if (first == 0) {
+            require(checkSig(one, a));
+        } else {
+            require(checkSig(one, b));
+        }
+        if (second == 1) {
+            require(checkSig(two, b));
+        } else {
+            require(checkSig(two, c));
+        }
+        require(checkSig(possession, next));
+        validateOutputState(0, State { tag: tag, owner: owner, candidate: next, nonce: nonce, pending: 1 });
+    }
+
+    entry cancel(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+
+        require(pending == 1);
+        require(nonce < 2147483647);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { tag: tag, owner: owner, candidate: owner, nonce: nonce + 1, pending: 0 });
+    }
+
+    entry finalize() {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        byte[32] id = OpInputCovenantId(0);
+        require(OpCovInputCount(id) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == id);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+
+        require(pending == 1);
+        require(nonce < 2147483647);
+        require(this.ageDaa >= delay);
+        validateOutputState(0, State { tag: tag, owner: candidate, candidate: candidate, nonce: nonce + 1, pending: 0 });
+    }
+
+    entry close(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 2);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+
+        require(pending == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(checkSig(approval, owner));
+    }
+}

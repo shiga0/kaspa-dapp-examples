@@ -25,6 +25,9 @@ COPY 01-basics/transfer/index.html ./transfer/
 RUN install -d -m 700 -o node -g node /app/faucet-state
 COPY 01-basics/faucet/key.mjs 01-basics/faucet/index.html ./faucet/
 COPY 01-basics/counter/counter.mjs 01-basics/counter/counter.sil 01-basics/counter/silverscript.py 01-basics/counter/index.html ./counter/
+COPY 06-security/recovery/index.html ./06-security/recovery/
+COPY 06-security/recovery/contracts/*.sil ./06-security/recovery/contracts/
+COPY 06-security/recovery/scripts/*.mjs 06-security/recovery/scripts/compile.py ./06-security/recovery/scripts/
 COPY 05-governance/treasury/index.html ./05-governance/treasury/
 COPY 05-governance/treasury/contracts/*.sil ./05-governance/treasury/contracts/
 COPY 05-governance/treasury/scripts/treasury.mjs 05-governance/treasury/scripts/compile.py ./05-governance/treasury/scripts/

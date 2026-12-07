@@ -31,3 +31,5 @@ Native Lending からの研究課題は、厳密な鮮度込みの市場清算�
 Native Stablecoin の次の研究項目は、分散型発行と供給の分割、厳密な期限、清算と余剰担保、一般償還、流動性不足・不良債権時の再資本化です。[設計](stablecoin-design.md)
 
 DAO Treasury の次の課題は固定メンバーの変更、委任、予算の分割、多資産、失効や過剰承認に対する回収規則です。[設計](treasury-design.md)
+
+- Native Social Recovery の Level 4–5。Guardian・閾値変更の遅延、旧認可の失効、独立端末の署名連携、監視・バックアップ・履歴再発見。[設計](recovery-design.md)

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Social Recovery · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Native Social Recovery</h1>
+  <p>Local Devnet · 2 of 3 guardians · Relative DAA delay</p>
+  <p>Each role has a separate development key in this session. Restarting the app or expiring the session loses the keys and can strand funds. Close the wallet and return the test KAS before leaving.</p>
+  <p id="recovery-wallet"></p>
+  <button id="recovery-generate" disabled>Generate Participants</button>
+  <button id="recovery-refresh">Refresh</button>
+  <details><summary>Role addresses and public keys</summary><ul id="recovery-roles"></ul></details>
+  <p>Use Faucet to fund Owner for the deposit and Executor for fees. Fund Outsider only for competition tests.</p>
+  <p id="status" role="status"></p>
+
+  <h2>Recoverable wallet</h2>
+  <pre id="recovery-state"></pre>
+  <label for="recovery-delay">Recovery delay (DAA score units)</label>
+  <input id="recovery-delay" value="300" inputmode="numeric">
+  <label for="recovery-amount">Deposit or payment (sompi)</label>
+  <input id="recovery-amount" value="1000000000" inputmode="numeric">
+  <label for="recovery-recipient">Payment recipient</label>
+  <select id="recovery-recipient"><option value="recipient">Recipient</option><option value="owner">Original owner</option><option value="candidate">Candidate</option><option value="next">Next candidate</option></select>
+  <button id="recovery-create" disabled>Create Wallet</button>
+  <button id="recovery-deposit" disabled>Deposit</button>
+  <button id="recovery-pay" disabled>Pay as Current Owner</button>
+  <button id="recovery-close" disabled>Close to Current Owner</button>
+
+  <h2>Recovery request</h2>
+  <label for="recovery-candidate">Replacement owner</label>
+  <select id="recovery-candidate"><option value="candidate">Candidate</option><option value="next">Next candidate</option></select>
+  <label for="recovery-pair">Guardian pair</label>
+  <select id="recovery-pair"><option value="alice,bob">Alice + Bob</option><option value="alice,carol">Alice + Carol</option><option value="bob,carol">Bob + Carol</option></select>
+  <button id="recovery-prepare" disabled>Prepare Recovery</button>
+  <pre id="recovery-draft"></pre>
+  <button id="recovery-alice" disabled>Approve as Alice</button>
+  <button id="recovery-bob" disabled>Approve as Bob</button>
+  <button id="recovery-carol" disabled>Approve as Carol</button>
+  <button id="recovery-submit" disabled>Submit Recovery Request</button>
+  <button id="recovery-cancel" disabled>Cancel as Current Owner</button>
+  <button id="recovery-finalize" disabled>Finalize as Executor</button>
+
+  <details><summary>Silverscript source and compiler</summary>
+    <pre id="recovery-source"></pre>
+    <button id="recovery-compile" disabled>Compile</button>
+    <pre id="recovery-compiled"></pre>
+  </details>
+  <h2>Transaction history</h2>
+  <pre id="recovery-history"></pre>
+  <details><summary>Devnet rejection and competition tests</summary>
+    <label for="recovery-scenario">Rejection scenario</label>
+    <select id="recovery-scenario">
+      <option value="single">Only one authorized guardian</option><option value="duplicate">Duplicate guardian</option>
+      <option value="unknown">Unknown guardian</option><option value="proof">Wrong candidate proof</option>
+      <option value="candidate">Changed candidate</option><option value="nonce">Changed nonce</option><option value="policy">Shortened delay</option>
+      <option value="tag">Changed wallet ID</option><option value="replay">Replay approvals after fee change</option>
+      <option value="id">Changed Covenant ID</option><option value="drain">Reduced wallet balance</option>
+      <option value="early">Early finalization</option><option value="zero">Zero sequence</option><option value="disabled">Disabled sequence</option>
+      <option value="finalizecandidate">Change candidate during finalization</option><option value="finalizedrain">Reduce principal during finalization</option>
+      <option value="guardiancancel">Guardian cancellation</option><option value="guardianpay">Guardian normal payment</option>
+      <option value="unauthorized">Unauthorized cancellation</option><option value="oldowner">Original owner after recovery</option>
+    </select>
+    <button id="recovery-test" disabled>Test Invalid Transaction</button>
+    <label for="recovery-mode">Competing transactions</label>
+    <select id="recovery-mode">
+      <option value="pay-request">Payment vs. request</option><option value="request-request">Request vs. request</option>
+      <option value="finalize-finalize">Finalize vs. finalize</option><option value="cancel-finalize">Cancel vs. finalize</option>
+    </select>
+    <button id="recovery-race" disabled>Submit Competing Transactions</button>
+    <pre id="recovery-test-result"></pre>
+  </details>
+  <h2>Return test funds</h2>
+  <label for="recovery-role">Wallet</label><select id="recovery-role"></select>
+  <button id="recovery-sweep" disabled>Return to Faucet</button>
+</main></body>
+</html>

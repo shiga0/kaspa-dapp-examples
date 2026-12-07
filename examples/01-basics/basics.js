@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('recovery-generate')) return initializeRecovery(wallet);
   if ($('treasury-generate')) return initializeTreasury(wallet);
   if ($('stablecoin-generate')) return initializeStablecoin(wallet);
   if ($('lending-generate')) return initializeLending(wallet);
@@ -2383,6 +2384,85 @@ async function initializeTreasury(wallet) {
         amount: el(['initialize', 'deposit'].includes(action) ? 'deposit-amount' : 'amount').value,
         role: el('return-role').value,
       });
+      if (result.txid) status.textContent = result.txid;
+      await refresh();
+    });
+  }
+  el('refresh').onclick = event => perform(event, refresh);
+  await refresh();
+}
+
+async function initializeRecovery(wallet) {
+  const el = id => $('recovery-' + id);
+  const guardians = ['alice', 'bob', 'carol'];
+  let data;
+  function render() {
+    const { live, draft, history, roles } = data;
+    const pending = live?.state.pending;
+    const remaining = pending ? BigInt(live.readyDaa) - BigInt(data.daa) : 0n;
+    const last = history.at(-1);
+    const ready = Boolean(last?.confirmation?.state === 'accepted' && !data.uncertain.length);
+    const active = Boolean(live && ready && !pending);
+    el('wallet').textContent = wallet?.address ? 'Development wallet connected' : 'Generate a development wallet on the Wallet page first.';
+    el('state').textContent = [
+      `Wallet ID: ${data.tag ?? "—"}\nGuardians: 2 of 3\nDAA score: ${data.daa}`,
+      live ? `${pending ? 'Pending Recovery' : 'Active'} · ${kas(live.kas)} · Nonce ${live.state.nonce}`
+        : ready && last.action === 'close' ? 'Closed' : last ? 'No matching live UTXO' : 'Wallet not funded',
+      live && `Owner: ${live.state.owner} · ${data.keys[live.state.owner]}`,
+      live && `Outpoint: ${live.outpoint}\nCovenant ID: ${live.covenantId}\nRecovery delay: ${live.state.delay} DAA`,
+      pending && `Replacement: ${live.state.candidate}\nIncluded at: ${live.creationDaa}\nEligible at: ${live.readyDaa}\nRemaining: ${remaining > 0n ? remaining : 0n} DAA`,
+      last && `Latest transaction: ${last.confirmation?.state ?? last.state}`,
+      data.uncertain.length && `Reconciling: ${data.uncertain.map(row => row.txid).join(', ')}`,
+    ].filter(Boolean).join('\n');
+    el('source').textContent = data.source;
+    el('history').textContent = [...history, ...data.sweeps].map(row =>
+      [`${row.action ?? 'Return ' + row.role} · ${row.txid} · ${row.confirmation?.state ?? row.state}`,
+        `Fee: ${kas(row.fee)} · Change: ${kas(row.change)}`, row.spent && `Spent: ${row.spent}`,
+        row.mass && `Mass: ${row.mass} · Inputs: ${row.inputCount} · Outputs: ${row.outputCount}`,
+        row.previous && `Previous state: ${JSON.stringify(row.previous)}`,
+        row.feeInput && `Fee input: ${row.feeInput}`,
+        ...(row.created ?? []).map(item => `${item.outpoint} · ${kas(item.kas)} · ${item.address}\n${item.state ? JSON.stringify(item.state) : ''}`),
+      ].filter(Boolean).join('\n')).join('\n\n');
+    const selectedRole = el('role').value;
+    el('roles').replaceChildren(...Object.entries(roles).map(([role, address]) => {
+      const item = document.createElement('li');
+      item.textContent = `${role} · ${address} · ${data.keys[role]}`;
+      return item;
+    }));
+    el('role').replaceChildren(...Object.keys(roles).map(role => new Option(role, role, false, role === selectedRole)));
+    el('draft').textContent = draft ? [
+      `Recovery commitment (TXID): ${draft.txid}\nState input: ${draft.spent}\nFee input: ${draft.feeInput}`,
+      `Successor: ${draft.created[0].address} · ${kas(draft.created[0].kas)}\n${JSON.stringify(draft.created[0].state)}`,
+      `Fee: ${kas(draft.fee)} · Change: ${kas(draft.change)} · Candidate proof present`,
+      `Guardian approvals: ${draft.approvals.length}/2 · ${draft.approvals.join(', ')}`,
+    ].join('\n') : '';
+    const available = {
+      generate: wallet?.address && !data.keys, compile: data.keys, create: data.keys && !last,
+      deposit: active, pay: active, close: active, prepare: active, submit: active && draft?.approvals.length === 2,
+      cancel: ready && pending, finalize: ready && pending && remaining <= 0n,
+      test: live && ready, race: live && ready, sweep: ready && last.action === 'close',
+    };
+    for (const guardian of guardians) {
+      available[guardian] = active && draft?.pair.includes(guardian) && !draft.approvals.includes(guardian);
+    }
+    for (const [id, enabled] of Object.entries(available)) el(id).disabled = !enabled;
+  }
+  async function refresh() {
+    data = await api('recovery/status');
+    render();
+  }
+  for (const id of ['generate', 'compile', 'create', 'deposit', 'pay', 'close', 'prepare', 'submit',
+    ...guardians, 'cancel', 'finalize', 'test', 'race', 'sweep']) {
+    el(id).onclick = event => perform(event, async () => {
+      const action = guardians.includes(id) ? 'approve' : id;
+      const result = await api('recovery/' + action, {
+        outpoint: data.live?.outpoint, txid: data.draft?.txid, guardian: id,
+        amount: el('amount').value, delay: el('delay').value, candidate: el('candidate').value,
+        pair: el('pair').value, recipient: el('recipient').value, scenario: el('scenario').value,
+        mode: el('mode').value, role: el('role').value,
+      });
+      if (action === 'compile') el('compiled').textContent = `${result.address} · ${result.bytecode.length / 2} bytes\n${result.bytecode}`;
+      if (['test', 'race'].includes(action)) el('test-result').textContent = JSON.stringify(result, null, 2);
       if (result.txid) status.textContent = result.txid;
       await refresh();
     });

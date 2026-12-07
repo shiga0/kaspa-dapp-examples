@@ -205,3 +205,11 @@
 !05-governance/treasury/scripts/
 !05-governance/treasury/scripts/*.mjs
 !05-governance/treasury/scripts/compile.py
+
+!06-security/recovery/
+!06-security/recovery/index.html
+!06-security/recovery/contracts/
+!06-security/recovery/contracts/*.sil
+!06-security/recovery/scripts/
+!06-security/recovery/scripts/*.mjs
+!06-security/recovery/scripts/compile.py

@@ -95,3 +95,7 @@ WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID
 ### Post-Quantum Vault 暗号ラボ
 
 `/post-quantum-vault` は既存の Security 画面とローカル Devnet Wallet セッションを再利用します。`/api/devnet/pq-lab/` は同一オリジンと Devnet のガードを通り、鍵生成、署名、検証を Node.js 24.11.1 の OpenSSL に委譲します。暗号ラボ処理は Kaspa RPC、REST、Faucet や UTXO にアクセスしません。秘密鍵と最後の署名はサーバーのセッション内に保持し、レスポンスには測定値と公開フィンガープリントを返します。[調査資料](research/post-quantum-cryptography.md)
+
+## Native Social Recovery
+
+`/recovery` は既存 Wallet・Faucet と開発用セッションを共有する。Python SDK v2.1.0 で固定の回復テンプレートをコンパイルし、WASM SDK v2.1.0 で状態 UTXO と手数料入力の取引および SIGHASH_ALL を構築する。2-of-3 Guardian と候補鍵の認可で Pending へ遷移する。相対 DAA 下限後の Finalize は Executor の通常入力署名で費用を負担し、ウォレットの元本を保ったまま新しい Owner の UTXO を作る。承認は REST／wRPC、現在の状態は一致するライブ UTXO で検証する。[設計](research/recovery-design.md)

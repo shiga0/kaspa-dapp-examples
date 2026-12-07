@@ -41,6 +41,7 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Assets · Native NFT | [NFT の発行、所有権移転、メタデータ検証](examples/03-assets/nft/USAGE.md) |
 | DeFi · Native Atomic Swap | [KET/KAS と KET/KEU を交換](examples/04-defi/atomic-swap/USAGE.md) |
 | DeFi · Native Orderbook | [売り注文と部分約定・対象指定の買い注文](examples/04-defi/orderbook/USAGE.md) |
+| Security · Native Social Recovery | [2-of-3 Guardian による遅延付き鍵回復](examples/06-security/recovery/USAGE.md) |
 | Governance · DAO Treasury | [固定メンバーの投票と承認支出](examples/05-governance/treasury/USAGE.md) |
 | DeFi · Native Stablecoin | [担保付き発行・焼却・担保回収](examples/04-defi/stablecoin/USAGE.md) |
 | DeFi · Native Lending | [担保付き融資と原子的な返済・担保回収](examples/04-defi/lending/USAGE.md) |
