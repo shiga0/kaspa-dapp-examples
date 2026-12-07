@@ -1,0 +1,187 @@
+pragma silverscript ^0.1.0;
+
+contract AdvancedPool(pubkey alice, pubkey bob, pubkey initial_owner, int initial_quantity, int initial_pool, int initial_a, int initial_b) {
+    pubkey owner = initial_owner;
+    int quantity = initial_quantity;
+    int pool = initial_pool;
+    int a = initial_a;
+    int b = initial_b;
+
+    function requireExitCapacity(int tokens, int kas, int alice_shares, int bob_shares) {
+        int total = alice_shares + bob_shares;
+        require(total > 0 && total <= 10000);
+        if (alice_shares > 0) {
+            require(tokens * alice_shares >= total && kas * alice_shares >= 100000000 * total);
+        }
+        if (bob_shares > 0) {
+            require(tokens * bob_shares >= total && kas * bob_shares >= 100000000 * total);
+        }
+    }
+
+    entry initialize(sig approval) {
+        require(pool == 0);
+        require(quantity == 10000);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputCount(0) == 2);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpAuthOutputIdx(0, 1) == 1);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(OpOutputCovenantId(1) == OpInputCovenantId(0));
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 1000000000);
+        require(tx.outputs[1].value == 100000000);
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { owner: owner, quantity: 1000, pool: 1, a: 1000, b: 0 });
+        validateOutputState(1, State { owner: owner, quantity: 9000, pool: 0, a: 0, b: 0 });
+    }
+
+    entry buy(pubkey recipient, int deposit, int minimum) {
+        require(pool == 1);
+        require(this.activeInputIndex == 0);
+        require(quantity > 0 && quantity <= 10000);
+        require(tx.inputs[0].value >= 1000000 && tx.inputs[0].value <= 100000000000);
+        require(tx.outputs[0].value >= 1000000 && tx.outputs[0].value <= 100000000000);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs.length == 2);
+        require(tx.outputs.length == 3);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 1);
+        require(OpAuthOutputCount(0) == 2);
+        require(OpAuthOutputIdx(0, 1) == 1);
+        require(OpOutputCovenantId(1) == OpInputCovenantId(0));
+        require(tx.outputs[1].value == 100000000);
+        require(deposit > 0 && deposit <= 100000000000);
+        require(minimum > 0 && minimum <= 10000);
+        require(tx.outputs[0].value == tx.inputs[0].value + deposit);
+        int received = quantity * (deposit * 997) / (tx.inputs[0].value * 1000 + deposit * 997);
+        require(received >= minimum && received < quantity);
+        requireExitCapacity(quantity - received, tx.outputs[0].value, a, b);
+        validateOutputState(0, State { owner: owner, quantity: quantity - received, pool: 1, a: a, b: b });
+        validateOutputState(1, State { owner: recipient, quantity: received, pool: 0, a: 0, b: 0 });
+    }
+
+    entry sell(int minimum) {
+        require(pool == 1);
+        require(this.activeInputIndex == 0);
+        require(quantity > 0 && quantity <= 10000);
+        require(tx.inputs[0].value >= 1000000 && tx.inputs[0].value <= 100000000000);
+        require(tx.outputs[0].value >= 1000000 && tx.outputs[0].value <= 100000000000);
+        require(OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        require(tx.inputs.length == 3);
+        require(tx.outputs.length == 3);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 2);
+        require(OpCovInputIdx(OpInputCovenantId(0), 1) == 1);
+        require(OpAuthOutputCount(0) == 1);
+        require(tx.inputs[1].value == 100000000);
+        require(minimum > 0 && minimum <= 100000000000);
+        State trader = readInputState(1);
+        require(trader.pool == 0 && trader.quantity > 0 && trader.quantity <= 10000 - quantity);
+        int received = tx.inputs[0].value * (trader.quantity * 997) / (quantity * 1000 + trader.quantity * 997);
+        require(received >= minimum);
+        require(tx.outputs[0].value == tx.inputs[0].value - received);
+        require(tx.outputs[1].value == received + 100000000);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(trader.owner)));
+        requireExitCapacity(quantity + trader.quantity, tx.outputs[0].value, a, b);
+        validateOutputState(0, State { owner: owner, quantity: quantity + trader.quantity, pool: 1, a: a, b: b });
+    }
+
+    entry authorizeSell(sig approval) {
+        require(pool == 0);
+        require(this.activeInputIndex == 1);
+        require(tx.inputs.length == 3);
+        require(OpInputCovenantId(0) == OpInputCovenantId(1));
+        require(OpCovInputCount(OpInputCovenantId(0)) == 2);
+        require(OpAuthOutputCount(1) == 0);
+        require(checkSig(approval, owner));
+        State active = readInputState(0);
+        require(active.pool == 1);
+    }
+
+    entry allocate(pubkey recipient, int units, sig approval) {
+        require(pool == 0 && a == 0 && b == 0);
+        require(quantity > 1 && quantity <= 10000 && units > 0 && units < quantity);
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 3);
+        require(tx.inputs[0].value == 100000000);
+        require(tx.outputs[0].value == 100000000 && tx.outputs[1].value == 100000000);
+        require(OpAuthOutputCount(0) == 2 && OpAuthOutputIdx(0, 0) == 0 && OpAuthOutputIdx(0, 1) == 1);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0) && OpOutputCovenantId(1) == OpInputCovenantId(0));
+        require(checkSig(approval, owner));
+        validateOutputState(0, State { owner: recipient, quantity: units, pool: 0, a: 0, b: 0 });
+        validateOutputState(1, State { owner: owner, quantity: quantity - units, pool: 0, a: 0, b: 0 });
+    }
+
+    entry add() {
+        require(pool == 1 && this.activeInputIndex == 0);
+        require(tx.inputs.length == 3 && tx.outputs.length == 3);
+        require(quantity > 0 && quantity <= 10000 && a >= 0 && b >= 0 && a + b > 0 && a + b <= 10000);
+        require(tx.inputs[0].value >= 1000000 && tx.inputs[0].value <= 100000000000);
+        require(tx.outputs[0].value <= 100000000000);
+        require(tx.inputs[1].value == 100000000 && tx.outputs[1].value == 100000000);
+        require(OpCovInputCount(OpInputCovenantId(0)) == 2 && OpCovInputIdx(OpInputCovenantId(0), 1) == 1);
+        require(OpAuthOutputCount(0) == 1 && OpAuthOutputIdx(0, 0) == 0);
+        require(OpOutputCovenantId(0) == OpInputCovenantId(0));
+        State deposit = readInputState(1);
+        require(deposit.pool == 0 && deposit.quantity > 0 && deposit.quantity <= 10000 - quantity);
+        require(deposit.owner == alice || deposit.owner == bob);
+        require(tx.outputs[1].scriptPubKey == byte[](new ScriptPubKeyP2PK(deposit.owner)));
+        int kas_in = tx.outputs[0].value - tx.inputs[0].value;
+        require(kas_in > 0 && kas_in * quantity == tx.inputs[0].value * deposit.quantity);
+        int minted = deposit.quantity * (a + b) / quantity;
+        require(minted > 0 && a + b + minted <= 10000);
+        int next_a = a;
+        int next_b = b;
+        if (deposit.owner == alice) {
+            next_a = a + minted;
+        } else {
+            next_b = b + minted;
+        }
+        requireExitCapacity(quantity + deposit.quantity, tx.outputs[0].value, next_a, next_b);
+        validateOutputState(0, State { owner: owner, quantity: quantity + deposit.quantity, pool: 1, a: next_a, b: next_b });
+    }
+
+    entry remove(int member, int burn, sig approval) {
+        require(pool == 1 && this.activeInputIndex == 0);
+        require(tx.inputs.length == 2);
+        require(quantity > 0 && quantity <= 10000 && a >= 0 && b >= 0 && a + b > 0 && a + b <= 10000);
+        require(tx.inputs[0].value >= 1000000 && tx.inputs[0].value <= 100000000000);
+        require(member == 0 || member == 1);
+        require(burn > 0 && burn <= a + b);
+        pubkey recipient = alice;
+        int next_a = a;
+        int next_b = b;
+        if (member == 0) {
+            require(burn <= a);
+            next_a = a - burn;
+        } else {
+            require(burn <= b);
+            recipient = bob;
+            next_b = b - burn;
+        }
+        require(checkSig(approval, recipient));
+        int token_out = quantity * burn / (a + b);
+        int kas_out = tx.inputs[0].value * burn / (a + b);
+        require(token_out > 0 && kas_out >= 100000000);
+        int token_index = 0;
+        if (burn == a + b) {
+            require(tx.outputs.length == 3 && OpAuthOutputCount(0) == 1);
+        } else {
+            require(tx.outputs.length == 4 && OpAuthOutputCount(0) == 2);
+            require(OpAuthOutputIdx(0, 0) == 0 && OpOutputCovenantId(0) == OpInputCovenantId(0));
+            require(tx.outputs[0].value == tx.inputs[0].value - kas_out && tx.outputs[0].value >= 1000000);
+            requireExitCapacity(quantity - token_out, tx.outputs[0].value, next_a, next_b);
+            validateOutputState(0, State { owner: owner, quantity: quantity - token_out, pool: 1, a: next_a, b: next_b });
+            token_index = 1;
+        }
+        require(OpAuthOutputIdx(0, token_index) == token_index);
+        require(OpOutputCovenantId(token_index) == OpInputCovenantId(0));
+        require(tx.outputs[token_index].value == 100000000);
+        validateOutputState(token_index, State { owner: recipient, quantity: token_out, pool: 0, a: 0, b: 0 });
+        require(tx.outputs[token_index + 1].value == kas_out);
+        require(tx.outputs[token_index + 1].scriptPubKey == byte[](new ScriptPubKeyP2PK(recipient)));
+    }
+}

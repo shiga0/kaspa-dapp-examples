@@ -6,7 +6,7 @@
 <body><main>
 <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
 <h1>Native AMM</h1>
-<p>Local Devnet · KET/KAS · No swap fee · Network fees apply</p>
+<p id="amm-fee-summary">Local Devnet · KET/KAS · No swap fee · Network fees apply</p>
 <p id="amm-wallet"></p>
 <div class="sample-actions">
 <button id="amm-generate" disabled>Generate Participants</button>
@@ -30,6 +30,23 @@
 <button id="amm-sweep" disabled>Return Selected Wallet KAS</button>
 </div>
 <pre id="amm-preview"></pre>
+<section id="amm-liquidity" hidden>
+<h2>Liquidity · Alice and Bob</h2>
+<p>Swaps retain a 0.3% input fee in the pool. Withdrawals pay the registered LP and require a separate KAS input for the token carrier and network fee.</p>
+<label for="amm-allocate-units">Issuer KET to allocate to Bob</label>
+<input id="amm-allocate-units" inputmode="numeric" value="500">
+<button id="amm-allocate" disabled>Allocate KET to Bob</button>
+<label for="amm-member">Liquidity provider</label>
+<select id="amm-member"><option value="alice">Alice</option><option value="bob">Bob</option></select>
+<label for="amm-lp-token">KET lot to add</label><select id="amm-lp-token"></select>
+<button id="amm-add" disabled>Add Liquidity</button>
+<label for="amm-shares">Shares to burn</label><input id="amm-shares" inputmode="numeric" value="200">
+<button id="amm-remove" disabled>Remove Liquidity</button>
+<p id="amm-withdrawal"></p>
+<label for="amm-lp-case">Invalid withdrawal</label>
+<select id="amm-lp-case"><option value="signer">Wrong signer</option><option value="recipient">Wrong payout recipient</option><option value="amount">Reduced payout</option></select>
+<button id="amm-testlp" disabled>Test Invalid Withdrawal</button>
+</section>
 <h2>Transaction Inspector</h2><pre id="amm-history"></pre>
 <details><summary>Silverscript source</summary><pre id="amm-source"></pre></details>
 <h2>Verification</h2>

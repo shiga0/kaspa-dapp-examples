@@ -21,3 +21,5 @@
 Phase 21 は相対 DAA、固定元本と固定返金先を検証しました。独立 Timelock UTXO による並列請求と、Channel によるオフチェーン更新は別の資金保管・解約・費用モデルとして比較する候補です。[Subscription](../phase-21-subscription-verification.md)
 
 Phase 22 の対象固定型 Buy を起点に、別資産テンプレートの認証、買い部分約定の後継、価格改善の差額配分、公開注文検索を研究します。[方式比較](orderbook-composability.md)
+
+Advanced AMM の次の研究項目は正規の LP 発行・移転・焼却を Pool の Reserve と結ぶ方法、共通 Token の条件付き委任、および複数 Pool と競合を含む mass 測定です。[設計比較](amm-liquidity.md)

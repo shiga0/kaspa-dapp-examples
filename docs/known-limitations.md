@@ -4,7 +4,7 @@
 |---|---|---|
 | Crowdfunding の厳密な募集上限／期限後 Contribution vs Refund | CLTV/CSV の下限は使用可能。実装は最初の返金以降の拠出を禁じる。期限到達と返金が同時には成立しない | 高さの上限を拘束する方法と状態分離を検討。期限過ぎ・返金前、別の wRPC から拠出と返金の順序を検証。[検証](phase-8-crowdfunding-verification.md) · [v2.1.0 Opcode](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/crypto/txscript/src/opcodes/mod.rs) |
 | Orderbook の Buy Order、Cross-order Matching、Price-Time Priority、注文検索 | 専用 Token の sell を検証。買い注文の KAS と別資産の系譜、板全体の順序は現行 Script が保証しない。表示はセッションの注文履歴に依存 | 正規の売買両 genesis、資産と価格の拘束、複数注文の順序・妨害を検証。検索用インデックスは約定ルールから分離。[検証](phase-14-orderbook-verification.md) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) |
-| AMM の Swap Fee、Add/Remove Liquidity、LP Share、LP Token | 手数料なしの小規模単一プール。安全な LP 引き出しがないため10 KASを初期 Reserve とした | 0.3% の丸めと不変積、供給・持分割合・最小受取・競合時の再計算、LP 入出力認証と回収を測定。[検証](phase-15-amm-verification.md) · [公式 Covenant docs](https://docs.kaspa.org/programmability/covenant-state) |
+| AMM の LP ユニバースと通常資産との接続 | Phase 23 は別 Pool を用い、固定 2 LP の持分を状態に保持。回収には別の KAS 入力と LP 鍵が必要。Phase 15 の Pool は流動性回収経路を持たない | 正規の LP 発行・譲渡・焼却と、共通 Token の認証された委任を検証。[Phase 23](phase-23-advanced-amm-verification.md) |
 | DAO の Treasury、Proposal Execution、安全な Covenant 連携、Execution Timelock | 固定メンバー投票は動作。正規可決提案と Treasury 残高にまたがる支出は未実装 | 正規 genesis の相互照合、可決状態の一回消費、固定支払額と残高、相対 DAA 下限を合成取引と実ノードで確認。[検証](phase-16-dao-verification.md) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) |
 | PQ Vault の公式 KAT、On-chain Authentication、Transaction Binding、Key Rotation、Recovery、Hybrid | オフチェーン標準署名とローカル BLAKE3 のみ。ML-DSA／SLH-DSA 専用 opcode を v2.1.0 で確認できず、KOC の公開値は上流 VM 測定 | 公式ベクトルとの照合、既知方式の Script 移植と取引結合、永続的な鍵の一回性、資金を迂回させない Recovery とハイブリッドの拒否試験。[検証](phase-17-post-quantum-vault-verification.md) · [研究](research/post-quantum-cryptography.md) |
 

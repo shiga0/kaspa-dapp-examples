@@ -26,3 +26,22 @@ Uniswap V2 はアカウント上のペアコントラクトが Reserve を読み
 Spot Price はこのプール内の比率です。外部価格の Oracle には使えません。価格インパクト、裁定、フロントラン、MEV を防ぐ設計ではありません。LP の追加・引き出しは未実装で、LP には価格差に伴うインパーマネントロスが生じ得ます。Level 2 の0.3%は `997/1000` の整数比と十分な積の上限が必要です。Level 3 の流動性管理では比率・持分・最小流動性・最後の退出を検証する必要があります。Level 4 ではプール内の固定枠、独立 Share UTXO、譲渡可能 LP Token を候補とし、別 Pool の持分混入や複製の防止が必要です。これらの操作は画面に出していません。
 
 [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) · [Silverscript v1.0.0](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/TUTORIAL.md) · [Uniswap V2 実装](https://github.com/Uniswap/v2-core/blob/master/contracts/UniswapV2Pair.sol) · [Uniswap の仕組み](https://docs.uniswap.org/contracts/v2/concepts/protocol-overview/how-uniswap-works)
+
+## Phase 23 Advanced Native AMM
+
+Open `/advanced-amm` for a separate KET genesis and a fixed two-provider pool.
+Alice initializes 1,000 KET and 10 KAS with 1,000 shares. Bob can supply an
+exact-ratio KET/KAS deposit for proportional shares. Both swap directions apply
+the integer 997/1000 fee factor and leave the full input in the reserves.
+Each provider can burn shares for proportional KET and KAS. The last exit closes
+the pool and returns every remaining reserve unit. The token carrier and network
+fee use an external KAS input. Pool updates verify the signer, output scripts,
+quantities and share balances on-chain. Each active LP must retain the ability
+to withdraw at least 1 KET and 1 KAS at full exit.
+
+The legacy `/amm` route uses its original contract. The sample keeps the
+participant keys in the temporary app session, so complete withdrawals and KAS
+returns before restarting or expiring the session. Transferable LP tokens and
+Phase 19 asset integration are outside this implementation.
+See the [usage guide](USAGE.md), [architecture comparison](../../../docs/research/amm-liquidity.md)
+and [verification](../../../docs/phase-23-advanced-amm-verification.md).

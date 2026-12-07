@@ -170,3 +170,6 @@
 !02-payments/subscription/scripts/subscription.mjs
 !04-defi/orderbook/contracts/bid.sil
 !04-defi/orderbook/scripts/compile_bid.py
+
+!04-defi/amm/contracts/advanced.sil
+!04-defi/amm/scripts/compile_advanced.py

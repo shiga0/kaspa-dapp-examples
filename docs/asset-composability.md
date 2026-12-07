@@ -22,3 +22,5 @@ ExampleToken をそのまま用いる KCT の一つの genesis に対し、通�
 KIP-20 の genesis 検査は、出力に宣言された ID と authorizing input・対象出力から算出した ID の整合性を確認します。第三者が別の正当な genesis を作ることは可能で、利用者が信頼する発行元・シリーズの認証は別です。契約が後継テンプレート、数量、ID、出力先を制約し、アプリは選択対象の Script、Covenant ID、outpoint と承認を読み合わせます。実ノードで偽 ID や不正増量を拒否したケースと、正当な別 genesis を混ぜるケースは個別です。後者を未試験とした AMM・Orderbook の記録を共通保証として扱いません。[Token 検証](phase-9-token-verification.md) · [Orderbook 検証](phase-14-orderbook-verification.md) · [AMM 検証](phase-15-amm-verification.md)
 
 Phase 22 は既存 BookToken と新規 Bid の共支出を確認しました。対象売りの Script と ID を固定し、BookToken の状態後継をそのまま使います。ExampleToken/KCT の再利用は未達です。[注文間連携の設計](research/orderbook-composability.md)
+
+Phase 23 は専用 `AdvancedPool` に固定 LP の状態を加え、回収する KET の Covenant ID を維持します。Phase 19 の KCT と Phase 15 の KET には各々の genesis と支出条件があります。[設計比較](research/amm-liquidity.md)

@@ -44,3 +44,4 @@ Phase 番号は ROADMAP の実装行に対応します。**Verified** は基本�
 | 21 / payments | [Native Subscription](../examples/02-payments/subscription/README.md) | Verified | 手動、事前払い、相対 DAA による支払いと固定返金。払込確認とオンチェーン契約を区別 |
 
 | 22 / defi | [Advanced Native Orderbook](../examples/04-defi/orderbook/README.md) | Partial | 固定された売り UTXO に対する全量 Buy、取消、原子的マッチ。汎用 Buy・部分 Buy・共通資産は未達 |
+| 23 / defi | [Advanced Native AMM](../examples/04-defi/amm/README.md) | Partial | 専用 genesis、手数料、固定 2 LP、部分回収と Pool 終了。移転可能 LP・共通資産は未達 |

@@ -1460,6 +1460,14 @@ async function initializeOrderbook(wallet) {
 
 async function initializeAmm(wallet) {
   const el = id => $('amm-' + id);
+  const advanced = location.pathname === '/advanced-amm';
+  const endpoint = advanced ? 'advancedamm/' : 'amm/';
+  el('liquidity').hidden = !advanced;
+  if (advanced) {
+    document.title = 'Advanced Native AMM';
+    document.querySelector('h1').textContent = 'Advanced Native AMM';
+    el('fee-summary').textContent = 'Local Devnet · KET/KAS · 0.3% swap fee · Network fees apply';
+  }
   let data;
   let quoteKey;
   function enable(id, allowed) {
@@ -1483,9 +1491,25 @@ async function initializeAmm(wallet) {
     enable('quote', eligible);
     enable('swap', eligible && quoteKey === JSON.stringify(args()));
     enable('test', eligible && !sell);
+    if (advanced) {
+      const member = el('member').value;
+      const lots = data.live.filter(item => item.pool === 0 && item.role === member);
+      const prior = el('lp-token').value;
+      el('lp-token').replaceChildren(...lots.map(item => new Option(`${item.quantity} KET · ${item.outpoint}`, item.outpoint)));
+      if (lots.some(item => item.outpoint === prior)) el('lp-token').value = prior;
+      enable('allocate', data.pool && data.live.some(item => item.role === 'issuer' && item.quantity > 1));
+      enable('add', data.pool && lots.length);
+      enable('remove', data.pool?.[member === 'alice' ? 'a' : 'b'] > 0);
+      enable('testlp', data.pool?.[member === 'alice' ? 'a' : 'b'] > 0);
+      const shares = el('shares').value;
+      const owned = data.pool?.[member === 'alice' ? 'a' : 'b'] ?? 0;
+      el('withdrawal').textContent = data.pool && /^[1-9]\d{0,4}$/.test(shares) && Number(shares) <= owned
+        ? `Estimated withdrawal: ${BigInt(data.pool.quantity) * BigInt(shares) / BigInt(data.pool.a + data.pool.b)} KET and ${kas(BigInt(data.pool.kas) * BigInt(shares) / BigInt(data.pool.a + data.pool.b))}.`
+        : '';
+    }
   }
   async function refresh() {
-    data = await api('amm/status');
+    data = await api(endpoint + 'status');
     el('wallet').textContent = wallet ? `Temporary wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
     el('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, addr]) => {
       const li = document.createElement('li');
@@ -1502,7 +1526,9 @@ async function initializeAmm(wallet) {
       `Reserves: ${pool.quantity} KET · ${kas(pool.kas)}`,
       `Spot: ${pool.kas} / ${pool.quantity} sompi per KET`,
       `Constant product: ${BigInt(pool.quantity) * BigInt(pool.kas)} KET·sompi`,
-    ].join('\n') : 'No accepted pool.';
+      ...(advanced ? [`Genesis: ${data.genesisOutpoint} · Fee: 0.3%`,
+        `LP shares: Alice ${pool.a} (${(100 * pool.a / (pool.a + pool.b)).toFixed(2)}%) · Bob ${pool.b} (${(100 * pool.b / (pool.a + pool.b)).toFixed(2)}%) · Total ${pool.a + pool.b}`] : []),
+    ].join('\n') : data.closed ? 'Pool closed. All LP shares burned.' : 'No accepted pool.';
     enable('generate', wallet && !data.roles);
     enable('mint', data.roles && !data.history.length);
     enable('initialize', data.live.some(item => item.quantity === 10000));
@@ -1512,6 +1538,8 @@ async function initializeAmm(wallet) {
       row.txid, `Inputs: ${[...row.spent, row.feeInput].join(', ')}`,
       ...row.outputs.map(item => `Output: ${item.quantity} KET · ${kas(item.kas)} · ${item.outpoint}`),
       row.received && `Reserve before: ${row.previousQuantity} KET / ${kas(row.previousReserve)} · Product ${row.before} → ${row.after}`,
+      row.feeInputAsset && `Trading fee: ${row.feeInputNumerator}/1000 ${row.feeInputAsset} (pricing) · retained in reserves`,
+      row.shares && `Shares: ${row.previousShares.a}/${row.previousShares.b} → ${row.nextShares.a}/${row.nextShares.b} · KAS output: ${kas(row.payment)} to ${row.recipient}`,
       `Fee: ${kas(row.fee)} · Mass: ${row.mass}`,
     ].filter(Boolean).join('\n')).join('\n\n');
     el('source').textContent = data.source;
@@ -1520,7 +1548,7 @@ async function initializeAmm(wallet) {
   for (const action of ['generate', 'mint', 'initialize', 'quote', 'swap', 'test', 'sweep']) {
     el(action).onclick = event => perform(event, async () => {
       const parameters = args();
-      const result = await api('amm/' + action, parameters);
+      const result = await api(endpoint + action, parameters);
       if (action === 'quote') {
         quoteKey = JSON.stringify(parameters);
         const sell = parameters.direction === 'sell';
@@ -1545,6 +1573,24 @@ async function initializeAmm(wallet) {
       el('preview').textContent = '';
       render();
     };
+  }
+  if (advanced) {
+    el('member').oninput = render;
+    el('shares').oninput = render;
+    for (const action of ['allocate', 'add', 'remove', 'testlp']) {
+      el(action).onclick = event => perform(event, async () => {
+        const result = await api(endpoint + action, {
+          outpoint: data.pool?.outpoint,
+          role: el('member').value,
+          token: action === 'allocate' ? data.live.find(item => item.role === 'issuer' && item.quantity > 1)?.outpoint : el('lp-token').value,
+          amount: el('allocate-units').value,
+          shares: el('shares').value,
+          scenario: el('lp-case').value,
+        });
+        if (result.reason) el('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+        await refresh();
+      });
+    }
   }
   el('refresh').onclick = event => perform(event, refresh);
   await refresh();

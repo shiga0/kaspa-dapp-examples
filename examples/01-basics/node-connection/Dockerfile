@@ -38,8 +38,8 @@ COPY 06-security/multisig/index.html ./06-security/multisig/
 COPY 06-security/multisig/contracts/multisig.sil ./06-security/multisig/contracts/
 COPY 06-security/multisig/scripts/multisig.mjs 06-security/multisig/scripts/silverscript.py ./06-security/multisig/scripts/
 COPY 04-defi/amm/index.html ./04-defi/amm/
-COPY 04-defi/amm/contracts/pool.sil ./04-defi/amm/contracts/
-COPY 04-defi/amm/scripts/amm.mjs 04-defi/amm/scripts/compile.py ./04-defi/amm/scripts/
+COPY 04-defi/amm/contracts/pool.sil 04-defi/amm/contracts/advanced.sil ./04-defi/amm/contracts/
+COPY 04-defi/amm/scripts/amm.mjs 04-defi/amm/scripts/compile.py 04-defi/amm/scripts/compile_advanced.py ./04-defi/amm/scripts/
 COPY 04-defi/orderbook/index.html ./04-defi/orderbook/
 COPY 04-defi/orderbook/contracts/order.sil ./04-defi/orderbook/contracts/
 COPY 04-defi/orderbook/contracts/bid.sil ./04-defi/orderbook/contracts/
