@@ -103,3 +103,7 @@ WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID
 ## DeFi / Native AMM
 
 単一 Pool UTXO が KAS 実額と KET Reserve 状態を保持します。プールと流通 KET は同じ KIP-20 系譜です。KAS → KET は単一のプール入力、逆方向はプールと所有者署名済みの同系列 KET 入力を使います。Script が同一取引で Reserve と後継を検査し、整数演算による受取額と最小受取額を強制します。同一 Pool outpoint の競合と、REST・wRPC の照合は既存の共通検証基盤を使います。 [AMM README](../examples/04-defi/amm/README.md)
+
+### Native DAO
+
+`/dao` は既存のローカル Devnet 接続、Wallet、Faucet を用い、Python SDK v2.1.0 で提案の Silverscript をコンパイルし、WASM SDK v2.1.0 で genesis と投票トランザクションを構築・署名します。提案の中身を表すコミットメントと、メンバーの投票済みビット・票数を含む単一 Covenant UTXO を提案ごとに持ちます。REST の承認ブロックを wRPC と照合し、UTXO の outpoint・Covenant ID・元本額・Script が一致した状態を表示します。Vault と同様に元本を維持し、手数料用の通常 UTXO を別に使用します。History は Wallet セッションに保存します。Treasury と提案実行は将来の対象です。

@@ -137,3 +137,11 @@
 !04-defi/amm/scripts/
 !04-defi/amm/scripts/amm.mjs
 !04-defi/amm/scripts/compile.py
+
+!05-governance/dao/
+!05-governance/dao/index.html
+!05-governance/dao/contracts/
+!05-governance/dao/contracts/proposal.sil
+!05-governance/dao/scripts/
+!05-governance/dao/scripts/dao.mjs
+!05-governance/dao/scripts/compile.py

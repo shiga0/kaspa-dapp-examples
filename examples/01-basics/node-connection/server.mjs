@@ -39,6 +39,7 @@ const assets = new Map([
   ['/transfer', ['transfer/index.html', 'text/html']],
   ['/faucet', ['faucet/index.html', 'text/html']],
   ['/counter', ['counter/index.html', 'text/html']],
+  ['/dao', ['05-governance/dao/index.html', 'text/html']],
   ['/voting', ['05-governance/voting/index.html', 'text/html']],
   ['/timelock', ['06-security/timelock/index.html', 'text/html']],
   ['/multisig', ['06-security/multisig/index.html', 'text/html']],

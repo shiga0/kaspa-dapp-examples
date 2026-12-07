@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native DAO · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css"><script type="module" src="/basics.js"></script>
+</head>
+<body><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/voting">Voting</a></nav>
+  <h1>Kaspa Devnet DAO</h1>
+  <p>Local Devnet · Four fixed member keys · Three votes for quorum and three YES votes for approval.</p>
+  <p id="dao-wallet"></p>
+  <div class="sample-actions"><button id="dao-generate" disabled>Generate Participants</button><button id="dao-refresh">Refresh</button></div>
+  <p id="dao-overview"></p>
+  <h2>Membership</h2>
+  <ul id="dao-members"></ul>
+  <h2>Create Proposal</h2>
+  <label for="dao-title">Title</label><input id="dao-title" maxlength="120" value="Fund Kaspa Developer Education">
+  <label for="dao-description">Description</label><textarea id="dao-description" maxlength="2000">Provide materials for Kaspa developer education.</textarea>
+  <p>The title and description hash are committed with the proposed recipient and amount. Each proposal locks 1 test KAS as a state carrier.</p>
+  <div class="sample-actions"><button id="dao-compile" disabled>Compile</button><button id="dao-create" disabled>Create Proposal</button></div>
+  <pre id="dao-artifact"></pre>
+  <h2>Voting</h2>
+  <label for="dao-proposal">Proposal</label><select id="dao-proposal"></select>
+  <label for="dao-member">Member</label>
+  <select id="dao-member"><option value="alice">Alice</option><option value="bob">Bob</option><option value="carol">Carol</option><option value="dave">Dave</option></select>
+  <div class="sample-actions"><button id="dao-yes" disabled>Vote YES</button><button id="dao-no" disabled>Vote NO</button></div>
+  <pre id="dao-current"></pre>
+  <h2>Transaction Inspector</h2>
+  <pre id="dao-history"></pre>
+  <details><summary>Silverscript source</summary><pre id="dao-source"></pre></details>
+  <h2>Security Tests</h2>
+  <label for="dao-scenario">Invalid vote</label><select id="dao-scenario">
+    <option value="outsider">Unregistered signer</option><option value="signature">Invalid signature</option>
+    <option value="duplicate">Duplicate vote</option><option value="closed">Closed proposal</option>
+    <option value="inflate">Inflated tally</option><option value="rollback">Rollback bitmap</option>
+    <option value="commitment">Changed proposal commitment</option><option value="principal">Reduced state value</option>
+  </select>
+  <button id="dao-test" disabled>Test Invalid Vote</button><pre id="dao-result"></pre>
+  <p id="status" role="status"></p>
+</main></body>
+</html>

@@ -1,0 +1,34 @@
+pragma silverscript ^0.1.0;
+
+contract Proposal(pubkey alice, pubkey bob, pubkey carol, pubkey dave,
+                  byte[32] initial_commitment, int initial_mask, int initial_yes, int initial_no) {
+    byte[32] commitment = initial_commitment;
+    int mask = initial_mask;
+    int yes = initial_yes;
+    int no = initial_no;
+
+    #[covenant(binding = auth, from = 1, to = 1, mode = transition)]
+    function vote(State previous, int member, int choice, sig signature) : (State) {
+        require(previous.yes < 3 && previous.no < 2);
+        require(choice == 0 || choice == 1);
+        require(member >= 0 && member < 4);
+
+        int bit = 1;
+        if (member == 0) {
+            require(checkSig(signature, alice));
+        } else if (member == 1) {
+            bit = 2;
+            require(checkSig(signature, bob));
+        } else if (member == 2) {
+            bit = 4;
+            require(checkSig(signature, carol));
+        } else {
+            bit = 8;
+            require(checkSig(signature, dave));
+        }
+        require((previous.mask / bit) % 2 == 0);
+        require(tx.outputs[OpAuthOutputIdx(this.activeInputIndex, 0)].value ==
+                tx.inputs[this.activeInputIndex].value);
+        return(State { commitment: previous.commitment, mask: previous.mask + bit, yes: previous.yes + choice, no: previous.no + 1 - choice });
+    }
+}

@@ -691,6 +691,7 @@ async function initialize() {
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
   if ($('amm-initialize')) return initializeAmm(wallet);
+  if ($('dao-proposal')) return initializeDao(wallet);
   if ($('book-place')) return initializeOrderbook(wallet);
   if ($('swap-plan')) return initializeSwap(wallet);
   if ($('ticket-issue')) return initializeTicket(wallet);
@@ -1476,4 +1477,89 @@ async function initializeAmm(wallet) {
   }
   el('refresh').onclick = event => perform(event, refresh);
   await refresh();
+}
+
+async function initializeDao(wallet) {
+  const el = name => $('dao-' + name);
+  const memberNames = ['alice', 'bob', 'carol', 'dave'];
+  let data;
+  let busy = false;
+  const proposal = () => data?.proposals.find(item => item.id === el('proposal').value);
+  const params = () => ({ proposalId: proposal()?.id, outpoint: proposal()?.current?.outpoint, member: el('member').value });
+  const metadata = () => ({ title: el('title').value, description: el('description').value });
+
+  function render() {
+    const selected = proposal();
+    const current = selected?.current;
+    const member = memberNames.indexOf(el('member').value);
+    const mayVote = current?.status === 'Active' && !(current.mask & (1 << member));
+    el('wallet').textContent = wallet ? 'Founder wallet connected. Fund it via Faucet to create proposals and cover fees.'
+      : 'Create a Devnet wallet first.';
+    el('overview').textContent = data?.id ? 'DAO ID ' + data.id + ' · ' +
+      ['Active', 'Approved', 'Rejected'].map(state => state + ' ' +
+        data.proposals.filter(item => item.current?.status === state).length).join(' · ') : '';
+    el('members').replaceChildren(...Object.entries(data?.roles ?? {}).map(([role, address]) => {
+      const row = document.createElement('li');
+      const index = memberNames.indexOf(role);
+      const voting = index >= 0 ? ' · Weight 1' + (current ? (current.mask & (1 << index) ? ' · Voted' : ' · Eligible') : '') : '';
+      row.textContent = role + voting + ' · ' + address + ' · ' + data.keys[role];
+      return row;
+    }));
+    el('current').textContent = selected ? [
+      selected.type + ' · ' + selected.title, 'Proposal ID ' + selected.id, 'Description hash ' + selected.descriptionHash,
+      'Proposer ' + selected.proposer, 'Recipient ' + selected.recipient, 'Proposed payment ' + kas(selected.payment),
+      'Genesis ' + selected.history[0]?.txid, current ? current.status + ' · YES ' + current.yes + ' · NO ' + current.no +
+        '\nCovenant ID ' + current.covenantId + '\nCurrent UTXO ' + current.outpoint :
+        'Awaiting acceptance and live UTXO verification.',
+    ].join('\n') : '';
+    el('history').textContent = selected?.history.map(row => [
+      row.action + (row.member ? ' · ' + row.member + (row.choice ? ' YES · signed' : ' NO · signed') : ''),
+      'TXID ' + row.txid, 'Inputs ' + [row.spent, row.feeInput].filter(Boolean).join(', '),
+      'State output ' + row.outpoint + ' · ' + kas(row.kas) + ' · Change ' + kas(row.change),
+      'Mass ' + row.mass + ' · Fee ' + kas(row.fee), 'Acceptance ' + (row.confirmation?.state ?? row.state),
+    ].join('\n')).join('\n\n') ?? '';
+    el('generate').disabled = busy || !wallet || Boolean(data?.id);
+    el('compile').disabled = busy || !data?.id;
+    el('create').disabled = busy || !data?.id || data.proposals.some(item => item.history.at(-1)?.confirmation?.state !== 'accepted');
+    el('yes').disabled = el('no').disabled = busy || !mayVote;
+    el('test').disabled = busy || !current;
+    el('refresh').disabled = busy;
+  }
+
+  async function refresh(preferred) {
+    const selected = preferred ?? el('proposal').value;
+    data = await api('dao/status');
+    el('source').textContent = data.source;
+    el('proposal').replaceChildren(...data.proposals.map(item => new Option(item.title + ' · ' + item.id.slice(0, 10), item.id)));
+    if (data.proposals.some(item => item.id === selected)) el('proposal').value = selected;
+    render();
+  }
+
+  async function run(action, body) {
+    if (busy) return;
+    busy = true;
+    render();
+    try {
+      $('status').textContent = '';
+      const result = action ? await api('dao/' + action, body) : null;
+      if (action === 'compile') el('artifact').textContent = result.address + '\n' + result.bytecode;
+      if (action === 'test') el('result').textContent = result.state + ' · ' + result.txid;
+      await refresh(result?.proposalId);
+    } catch (error) {
+      $('status').textContent = error.message;
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  el('generate').onclick = () => run('generate', {});
+  el('create').onclick = () => run('create', metadata());
+  el('compile').onclick = () => run('compile', metadata());
+  el('refresh').onclick = () => run();
+  el('proposal').onchange = el('member').onchange = render;
+  el('yes').onclick = () => run('vote', { ...params(), choice: 1 });
+  el('no').onclick = () => run('vote', { ...params(), choice: 0 });
+  el('test').onclick = () => run('test', { ...params(), choice: 1, scenario: el('scenario').value });
+  await run();
 }

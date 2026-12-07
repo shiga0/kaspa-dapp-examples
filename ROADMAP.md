@@ -10,15 +10,16 @@
 | 5 | Multisig Level 1。2-of-3 の全3ペアと UTXO の支出を [Devnet で検証済み](docs/phase-5-multisig-verification.md) |
 | 6 | Basic Vault。相対 DAA による正常出金と Cold 回収を [Devnet で検証済み](docs/phase-6-vault-verification.md) |
 | 7 | Basic Escrow。4つの決済経路と [Devnet 検証記録](docs/phase-7-escrow-verification.md) |
-| 8 | Basic Crowdfunding。受取・個別返金を Devnet で検証済み。契約での拠出期限上限は [未達](docs/phase-8-crowdfunding-verification.md) |
+| 8 | Basic Crowdfunding。受取・個別返金を Devnet で検証済み。契約での厳密な拠出期限上限は [未達](docs/phase-8-crowdfunding-verification.md) |
 | 9 | Native Fixed Supply Token。 [検証記録](docs/phase-9-token-verification.md) |
 | 10 | Native NFT。単一資産の発行・移転・検証。 [検証記録](docs/phase-10-nft-verification.md) |
 | 11 | Native Ticket。 [検証記録](docs/phase-11-ticket-verification.md) |
 | 12 | Native Fixed Price NFT Marketplace。 [検証記録](docs/phase-12-marketplace-verification.md) |
 | 13 | Native Atomic Swap。 [検証記録](docs/phase-13-atomic-swap-verification.md) |
 | 14 | Native Orderbook。売り注文と部分約定を検証済み。買い注文・交差マッチング・価格時間優先のコンセンサス保証は未実装。 [検証記録](docs/phase-14-orderbook-verification.md) |
-| 15 | Native AMM。手数料なしの単一プール。 [検証記録](docs/phase-15-amm-verification.md) |
-| 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO、Post-Quantum Vault、ZK Applications |
+| 15 | Native AMM Level 1。手数料なしの単一プール。Level 2 の 0.3% 手数料、Level 3 の LP 出し入れ、Level 4 の LP Token は未実装。 [検証記録](docs/phase-15-amm-verification.md) |
+| 16 | Native DAO。固定メンバー投票と提案。Treasury と自律実行は未実装。 [検証記録](docs/phase-16-dao-verification.md) |
+| 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
 
 学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。
 
