@@ -99,3 +99,7 @@ WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID
 ## DeFi / Native Orderbook
 
 専用の KET Covenant は所有者、数量と整数単価を保持します。各売り注文は独立した UTXO です。購入出力と残注文、支払額・宛先、KET の継承を一つの Script で検査します。出品と取消は Maker が署名し、買い手は Maker の再署名なしで決済します。Phase 11 のジャーナルで検証を再開し、wRPC と REST で板の現行 outpoint と承認を照合します。 [Native Orderbook README](../examples/04-defi/orderbook/README.md)
+
+## DeFi / Native AMM
+
+単一 Pool UTXO が KAS 実額と KET Reserve 状態を保持します。プールと流通 KET は同じ KIP-20 系譜です。KAS → KET は単一のプール入力、逆方向はプールと所有者署名済みの同系列 KET 入力を使います。Script が同一取引で Reserve と後継を検査し、整数演算による受取額と最小受取額を強制します。同一 Pool outpoint の競合と、REST・wRPC の照合は既存の共通検証基盤を使います。 [AMM README](../examples/04-defi/amm/README.md)

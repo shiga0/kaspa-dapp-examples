@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native AMM · Kaspa DApp Examples</title><link rel="stylesheet" href="/style.css">
+<script type="module" src="/basics.js"></script></head>
+<body><main>
+<nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+<h1>Native AMM</h1>
+<p>Local Devnet · KET/KAS · No swap fee · Network fees apply</p>
+<p id="amm-wallet"></p>
+<div class="sample-actions">
+<button id="amm-generate" disabled>Generate Participants</button>
+<button id="amm-mint" disabled>Issue 10,000 KET</button>
+<button id="amm-initialize" disabled>Initialize 1,000 KET / 10 KAS</button>
+<button id="amm-refresh">Refresh</button>
+</div>
+<ul id="amm-roles"></ul>
+<h2>Pool Overview</h2><pre id="amm-pool"></pre>
+<h2>Swap</h2>
+<label for="amm-direction">Direction</label>
+<select id="amm-direction"><option value="buy">KAS → KET</option><option value="sell">KET → KAS</option></select>
+<label for="amm-role">Trader or wallet for KAS return</label>
+<select id="amm-role"><option value="bob">Bob</option><option value="carol">Carol</option><option value="dave">Dave</option><option value="alice">Alice</option><option value="issuer">Issuer</option></select>
+<label for="amm-deposit">KAS input (sompi)</label><input id="amm-deposit" inputmode="numeric" value="100000000">
+<label for="amm-token">KET input for a sell</label><select id="amm-token"></select>
+<label for="amm-minimum">Minimum output (KET or sompi)</label><input id="amm-minimum" inputmode="numeric" value="89">
+<div class="sample-actions">
+<button id="amm-quote" disabled>Get Quote</button>
+<button id="amm-swap" disabled>Execute Swap</button>
+<button id="amm-sweep" disabled>Return Selected Wallet KAS</button>
+</div>
+<pre id="amm-preview"></pre>
+<h2>Transaction Inspector</h2><pre id="amm-history"></pre>
+<details><summary>Silverscript source</summary><pre id="amm-source"></pre></details>
+<h2>Verification</h2>
+<label for="amm-case">Invalid KAS-to-KET swap</label>
+<select id="amm-case"><option value="inflate">Inflate token output</option><option value="reserve">Change actual reserve</option><option value="id">Change Covenant ID</option><option value="minimum">Violate signed minimum</option></select>
+<button id="amm-test" disabled>Test Invalid Swap</button><pre id="amm-tests"></pre>
+<p id="status" role="status"></p>
+</main></body></html>

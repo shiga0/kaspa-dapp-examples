@@ -690,6 +690,7 @@ async function initialize() {
   if ($('voting-current')) return initializeVoting(wallet);
   if ($('timelock-form')) return initializeTimelock(wallet);
   if ($('multisig-form')) return initializeMultisig(wallet);
+  if ($('amm-initialize')) return initializeAmm(wallet);
   if ($('book-place')) return initializeOrderbook(wallet);
   if ($('swap-plan')) return initializeSwap(wallet);
   if ($('ticket-issue')) return initializeTicket(wallet);
@@ -1382,5 +1383,97 @@ async function initializeOrderbook(wallet) {
   for (const id of ['price', 'amount', 'output']) el(id).oninput = render;
   el('verify').onclick = event => perform(event, () => refresh(true));
   el('refresh').onclick = event => perform(event, () => refresh());
+  await refresh();
+}
+
+async function initializeAmm(wallet) {
+  const el = id => $('amm-' + id);
+  let data;
+  let quoteKey;
+  function enable(id, allowed) {
+    el(id).dataset.available = String(Boolean(allowed));
+    el(id).disabled = !allowed;
+  }
+  function args() {
+    return { outpoint: data.pool?.outpoint, direction: el('direction').value, role: el('role').value,
+      amount: el('deposit').value, token: el('token').value, minimum: el('minimum').value, scenario: el('case').value };
+  }
+  function render() {
+    const sell = el('direction').value === 'sell';
+    const role = el('role').value;
+    const previous = el('token').value;
+    const tokens = data.live.filter(item => item.pool === 0 && item.role === role);
+    el('token').replaceChildren(...tokens.map(item => new Option(`${item.quantity} KET · ${item.outpoint}`, item.outpoint)));
+    if (tokens.some(item => item.outpoint === previous)) el('token').value = previous;
+    el('deposit').disabled = sell;
+    el('token').disabled = !sell;
+    const eligible = data.pool && ['bob', 'carol', 'dave'].includes(role) && (!sell || tokens.length);
+    enable('quote', eligible);
+    enable('swap', eligible && quoteKey === JSON.stringify(args()));
+    enable('test', eligible && !sell);
+  }
+  async function refresh() {
+    data = await api('amm/status');
+    el('wallet').textContent = wallet ? `Temporary wallet expires at ${wallet.expiresAt}.` : 'Create the Issuer wallet first.';
+    el('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, addr]) => {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      const total = data.live.filter(item => item.role === role).reduce((sum, item) => sum + item.quantity, 0);
+      link.href = '/faucet?' + new URLSearchParams({ address: addr });
+      link.textContent = 'Fund ' + role;
+      li.append(`${role} · ${total} KET · `, link);
+      return li;
+    }));
+    const pool = data.pool;
+    el('pool').textContent = pool ? [
+      `Pool ID: ${data.poolId}`, `Token / Covenant ID: ${pool.covenantId}`, `Pool UTXO: ${pool.outpoint}`,
+      `Reserves: ${pool.quantity} KET · ${kas(pool.kas)}`,
+      `Spot: ${pool.kas} / ${pool.quantity} sompi per KET`,
+      `Constant product: ${BigInt(pool.quantity) * BigInt(pool.kas)} KET·sompi`,
+    ].join('\n') : 'No accepted pool.';
+    enable('generate', wallet && !data.roles);
+    enable('mint', data.roles && !data.history.length);
+    enable('initialize', data.live.some(item => item.quantity === 10000));
+    enable('sweep', data.roles);
+    el('history').textContent = data.history.toReversed().map(row => [
+      `${row.action} · ${row.confirmation ? acceptanceText(row.confirmation) : row.state}`,
+      row.txid, `Inputs: ${[...row.spent, row.feeInput].join(', ')}`,
+      ...row.outputs.map(item => `Output: ${item.quantity} KET · ${kas(item.kas)} · ${item.outpoint}`),
+      row.received && `Reserve before: ${row.previousQuantity} KET / ${kas(row.previousReserve)} · Product ${row.before} → ${row.after}`,
+      `Fee: ${kas(row.fee)} · Mass: ${row.mass}`,
+    ].filter(Boolean).join('\n')).join('\n\n');
+    el('source').textContent = data.source;
+    render();
+  }
+  for (const action of ['generate', 'mint', 'initialize', 'quote', 'swap', 'test', 'sweep']) {
+    el(action).onclick = event => perform(event, async () => {
+      const parameters = args();
+      const result = await api('amm/' + action, parameters);
+      if (action === 'quote') {
+        quoteKey = JSON.stringify(parameters);
+        const sell = parameters.direction === 'sell';
+        const input = BigInt(result.input);
+        const out = BigInt(result.received);
+        const x = BigInt(data.pool.quantity);
+        const y = BigInt(data.pool.kas);
+        const impact = sell ? (input * y - out * x) * 10_000n / (input * y)
+          : (input * x - out * y) * 10_000n / (input * x);
+        el('preview').textContent = `Expected: ${sell ? kas(out) : out + ' KET'} · Price impact: ${Number(impact) / 100}%\nPool output: ${result.nextX} KET · ${kas(result.nextY)} · Fee calculated at submission.`;
+        render();
+        return;
+      }
+      if (result.reason) el('tests').textContent = `${result.state} · ${result.txid}\n${result.reason}`;
+      quoteKey = null;
+      await refresh();
+    });
+  }
+  for (const id of ['role', 'direction', 'deposit', 'minimum', 'token']) {
+    el(id).oninput = () => {
+      quoteKey = null;
+      el('preview').textContent = '';
+      render();
+    };
+  }
+  el('refresh').onclick = event => perform(event, refresh);
   await refresh();
 }
