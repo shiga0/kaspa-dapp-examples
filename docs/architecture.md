@@ -99,3 +99,7 @@ WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID
 ## Native Social Recovery
 
 `/recovery` は既存 Wallet・Faucet と開発用セッションを共有する。Python SDK v2.1.0 で固定の回復テンプレートをコンパイルし、WASM SDK v2.1.0 で状態 UTXO と手数料入力の取引および SIGHASH_ALL を構築する。2-of-3 Guardian と候補鍵の認可で Pending へ遷移する。相対 DAA 下限後の Finalize は Executor の通常入力署名で費用を負担し、ウォレットの元本を保ったまま新しい Owner の UTXO を作る。承認は REST／wRPC、現在の状態は一致するライブ UTXO で検証する。[設計](research/recovery-design.md)
+
+## Native Privacy
+
+Web Crypto がタブ内で開示情報から SHA-256 を計算する。Commit API は digest を受け取り、Python SDK が固定契約、WASM SDK が Covenant と別手数料入力を構築する。Reveal では承認者の署名と開示情報を Script が検証する。状態の承認は既存 REST／wRPC とライブ UTXO で照合する。[設計](research/privacy-design.md)

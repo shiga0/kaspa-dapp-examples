@@ -160,3 +160,5 @@ Genesis、担保付き発行、移転、部分焼却、全額焼却・回収の 
 Genesis、入金、提案、投票、実行、全額終了と carrier 返却の SDK mass と手数料は [検証記録](../phase-27-treasury-verification.md) に記録します。
 
 - Phase 28 は Recovery Covenant の bytecode、Genesis・Deposit・Payment・Request・Cancel・Finalize・Close の SDK mass と実手数料を記録します。オフチェーン承認に独立した取引はありません。[計測](../phase-28-recovery-verification.md)
+
+- Phase 29 は Salt／hash の固定長、Script サイズ、入力予算、取引 mass と手数料を記録します。[計測](../phase-29-privacy-verification.md)

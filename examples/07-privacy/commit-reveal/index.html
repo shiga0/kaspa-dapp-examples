@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Commit-Reveal · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/privacy.js"></script>
+</head>
+<body data-privacy="commit-reveal"><main>
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a></nav>
+  <h1>Native Commit-Reveal</h1>
+  <p>Local Devnet · 3 KAS principal · Fees use a separate input</p>
+  <p>Openings are stored in this tab until revealed or manually removed. Closing the tab can erase them. Revealing publishes the message and salt.</p>
+  <button id="privacy-generate">Generate Participants</button>
+  <button id="privacy-refresh">Refresh</button>
+  <p id="privacy-status" role="status"></p>
+  <pre id="privacy-state"></pre>
+  <details><summary>Addresses and public keys</summary><ul id="privacy-roles"></ul></details>
+  <p>Fund Owner for the principal and Executor for transaction fees with Faucet.</p>
+  <label for="privacy-delay">Reveal delay (DAA score units)</label>
+  <input id="privacy-delay" inputmode="numeric" value="300">
+  <h2>Commitment Lab</h2>
+  <p id="privacy-domain"></p>
+  <label for="privacy-message">Message (one hexadecimal byte)</label><input id="privacy-message" value="01" maxlength="2">
+  <label for="privacy-salt">Private salt (32 bytes, hexadecimal)</label><input id="privacy-salt" maxlength="64" autocomplete="off" spellcheck="false">
+  <button id="privacy-random">Generate Salt</button>
+  <button id="privacy-verify">Calculate / Verify Commitment</button>
+  <pre id="privacy-digest"></pre>
+  <details><summary>Private opening backup</summary>
+    <p>Keep this backup private until reveal. Restore it only in the matching wallet and proposal.</p>
+    <textarea id="privacy-backup" autocomplete="off" spellcheck="false"></textarea>
+    <button id="privacy-export">Export Opening</button><button id="privacy-import">Restore Opening</button>
+    <button id="privacy-forget">Forget Local Opening</button>
+  </details>
+  <button id="privacy-create" disabled>Commit</button>
+  <button id="privacy-reveal" disabled>Reveal and Close</button>
+  <button id="privacy-cancel" disabled>Cancel and Recover Principal</button>
+  <details><summary>Silverscript source</summary><pre id="privacy-source"></pre></details>
+  <h2>Transaction Inspector</h2>
+  <pre id="privacy-history"></pre>
+  <details><summary>Devnet rejection tests</summary>
+    <p>Reveal probes send an opening to the Devnet node. Use disposable commitments only.</p>
+    <label for="privacy-scenario">Test</label><select id="privacy-scenario"><option value="early">Early reveal</option><option value="zero">Zero sequence</option><option value="disabled">Disabled sequence</option><option value="message">Changed message</option><option value="salt">Changed salt</option><option value="owner">Wrong signer</option><option value="drain">Reduced principal</option></select>
+    <button id="privacy-test" disabled>Submit Invalid Transaction</button>
+  </details>
+  <h2>Return test funds</h2>
+  <label for="privacy-return">Wallet</label><select id="privacy-return"></select>
+  <button id="privacy-sweep" disabled>Return to Faucet</button>
+</main></body>
+</html>

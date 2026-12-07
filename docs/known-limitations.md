@@ -27,3 +27,5 @@ KUSD-LAB は模擬価格に基づく制御付き発行です。Oracle の厳密�
 DAO Treasury は固定メンバーと KAS 専用です。承認時の残高予約・任意参加・多資産は未実装です。期限は相対下限で、DAA は実時間と区別します。[設計](research/treasury-design.md)
 
 Native Social Recovery は固定 Guardian に限定されます。Active の Owner 鍵漏洩、2人の共謀、成熟後の取消競合、セッション失効による鍵消失に注意が必要です。[設計](research/recovery-design.md)
+
+Phase 29 の投票内容は開示時に公開されます。匿名性、強制耐性、厳密な期限上限、ZK 投票・認証は未実装です。全員開示に依存し、不参加時は遅延付き返金を使います。[設計](research/privacy-design.md)

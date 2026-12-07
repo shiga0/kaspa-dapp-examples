@@ -25,3 +25,5 @@
 各 DApp の正負ケース、制約、設計の証跡は[サンプル棚卸し](../sample-inventory.md)で索引化しています。
 
 - Native Social Recovery は 2-of-3 Guardian と候補鍵の保有を検証します。相対 DAA は異議を唱える機会を設けます。鍵漏洩、共謀、競合の限界は設計記録を参照してください。[設計](../research/recovery-design.md)
+
+- Phase 29 の Salt はブラウザタブで生成し、Commit は digest のみを送信します。Reveal は開示データを公開します。[秘匿範囲](../research/privacy-design.md)

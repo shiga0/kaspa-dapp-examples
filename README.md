@@ -34,6 +34,8 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [DeFi · Native Oracle and conditional payment](examples/04-defi/oracle/USAGE.md)
 - [DeFi · Native Lending and collateral recovery](examples/04-defi/lending/USAGE.md)
 - [DeFi · Native Stablecoin mint, burn and recovery](examples/04-defi/stablecoin/USAGE.md)
+- [Privacy · Native Commit-Reveal](examples/07-privacy/commit-reveal/USAGE.md)
+- [Privacy · Secret Voting](examples/07-privacy/secret-voting/USAGE.md)
 - [Security · Native Social Recovery](examples/06-security/recovery/USAGE.md)
 - [Governance · DAO Treasury and approved spending](examples/05-governance/treasury/USAGE.md)
 - [Payments · Escrow](examples/02-payments/escrow/USAGE.md)

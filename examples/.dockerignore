@@ -213,3 +213,17 @@
 !06-security/recovery/scripts/
 !06-security/recovery/scripts/*.mjs
 !06-security/recovery/scripts/compile.py
+
+!07-privacy/
+!07-privacy/commit-reveal/
+!07-privacy/commit-reveal/index.html
+!07-privacy/commit-reveal/contracts/
+!07-privacy/commit-reveal/contracts/*.sil
+!07-privacy/secret-voting/
+!07-privacy/secret-voting/index.html
+!07-privacy/secret-voting/contracts/
+!07-privacy/secret-voting/contracts/*.sil
+!07-privacy/commit-reveal/scripts/
+!07-privacy/commit-reveal/scripts/*.mjs
+!07-privacy/commit-reveal/scripts/*.js
+!07-privacy/commit-reveal/scripts/compile.py

@@ -1,0 +1,23 @@
+pragma silverscript ^0.1.0;
+
+contract CommitReveal(byte[9] domain, pubkey owner, byte[32] context, byte[32] commitment, int delay) {
+    entry reveal(byte[1] message, byte[32] salt, sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(this.ageDaa >= delay);
+        require(sha256(domain + context + byte[](owner) + message + salt) == commitment);
+        require(checkSig(approval, owner));
+    }
+
+    entry cancel(sig approval) {
+        require(this.activeInputIndex == 0);
+        require(tx.inputs.length == 2 && tx.outputs.length == 2);
+        require(tx.outputs[0].value == tx.inputs[0].value);
+        require(OpAuthOutputCount(0) == 0);
+        require(tx.outputs[0].scriptPubKey == byte[](new ScriptPubKeyP2PK(owner)));
+        require(checkSig(approval, owner));
+    }
+}

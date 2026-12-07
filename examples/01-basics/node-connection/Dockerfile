@@ -94,5 +94,10 @@ COPY 06-security/post-quantum-vault/scripts/lab.mjs ./06-security/post-quantum-v
 COPY 06-security/vault/index.html ./06-security/vault/
 COPY 06-security/vault/contracts/vault.sil ./06-security/vault/contracts/
 COPY 06-security/vault/scripts/vault.mjs 06-security/vault/scripts/silverscript.py ./06-security/vault/scripts/
+COPY 07-privacy/commit-reveal/index.html ./07-privacy/commit-reveal/
+COPY 07-privacy/commit-reveal/contracts/*.sil ./07-privacy/commit-reveal/contracts/
+COPY 07-privacy/commit-reveal/scripts/ ./07-privacy/commit-reveal/scripts/
+COPY 07-privacy/secret-voting/index.html ./07-privacy/secret-voting/
+COPY 07-privacy/secret-voting/contracts/*.sil ./07-privacy/secret-voting/contracts/
 USER node
 CMD ["node", "server.mjs"]

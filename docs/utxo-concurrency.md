@@ -28,3 +28,5 @@ KUSD-LAB の発行・焼却は共通 Authority と競合し、発行はさらに
 DAO Treasury の入金と Proposal 実行は同じ Treasury を消費します。Phase 26 の Authority と同様に資金状態の更新は競合します。独立 Proposal は別の投票入力を持ちます。[検証](phase-27-treasury-verification.md)
 
 Recovery の支払いと Request は同じ Active UTXO、Cancel と Finalize は同じ Pending UTXO を消費します。両者が有効になっても合意が選ぶのは一方です。承認済み後継を照合し、古いドラフトの承認を引き継がずに作り直します。[検証](phase-28-recovery-verification.md)
+
+Secret Voting は Commit・Open・Reveal・Finalize が単一の状態 UTXO を消費します。独立 Commit-Reveal は別 UTXO で実施できます。いずれも同一スポンサー入力を同時に消費すると競合します。[設計](research/privacy-design.md)

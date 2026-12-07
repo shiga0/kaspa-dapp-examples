@@ -1,3 +1,4 @@
+import { createPrivacy } from '../07-privacy/commit-reveal/scripts/privacy.mjs';
 import { createRecovery } from '../06-security/recovery/scripts/recovery.mjs';
 import { createTreasury } from '../05-governance/treasury/scripts/treasury.mjs';
 import { createStablecoin, stableOracleOptions } from '../04-defi/stablecoin/scripts/stablecoin.mjs';
@@ -180,6 +181,9 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.lending?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.stablecoin?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.stableOracle?.roles ?? {})) role.key.free();
+        for (const sample of Object.values(wallet.privacy ?? {})) {
+          for (const role of Object.values(sample.roles)) role.key.free();
+        }
         wallet.recovery?.draft?.built.tx.free();
         for (const role of Object.values(wallet.recovery?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.treasury?.roles ?? {})) role.key.free();
@@ -385,6 +389,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runLending = createLending({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle });
   const runStableOracle = createOracle({ ...covenantDependencies, makeWallet, getFaucet, withNode }, stableOracleOptions);
   const runStablecoin = createStablecoin({ ...covenantDependencies, makeWallet, getFaucet, withNode, runOracle: runStableOracle });
+  const runPrivacy = createPrivacy({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runRecovery = createRecovery({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runTreasury = createTreasury({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runAmm = createAmm({ ...covenantDependencies, makeWallet, getFaucet, withNode });
@@ -463,6 +468,26 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         wallet.busy = true;
         locked = wallet;
         return send(200, await runLab(wallet, action, await readBody(request), RequestError));
+      }
+
+      const privacyRoute = /^\/api\/devnet\/(commit-reveal|secret-voting)\/([a-z]+)$/.exec(path);
+      if (privacyRoute) {
+        const [, sample, action] = privacyRoute;
+        const actions = sample === 'secret-voting' ? ['commit', 'open', 'finalize', 'close', 'refund'] : ['cancel'];
+        if (![...actions, 'status', 'generate', 'create', 'reveal', 'test', 'race', 'sweep'].includes(action)) {
+          throw new RequestError(404, 'Unknown Privacy action.');
+        }
+        if (!localRpc) throw new RequestError(403, 'This sample requires the local Devnet endpoint.');
+        if (method !== (action === 'status' ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        let body;
+        if (action !== 'status') {
+          if (!wallet) throw new RequestError(409, 'Generate and fund a wallet first.');
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+          body = await readBody(request);
+        }
+        return send(200, await withNode((rpc, info, signal) => runPrivacy({ sample, action, rpc, info, signal, wallet, body })));
       }
 
       const securityRoute = /^\/api\/devnet\/(timelock|multisig|vault|escrow|crowdfunding|composability|token|nft|marketplace|ticket|swap|orderbook|amm|advancedamm|oracle|stableoracle|stablecoin|lending|treasury|recovery|dao)\/([a-z]+)$/.exec(path);

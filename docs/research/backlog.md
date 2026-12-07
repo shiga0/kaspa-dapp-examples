@@ -33,3 +33,5 @@ Native Stablecoin の次の研究項目は、分散型発行と供給の分割�
 DAO Treasury の次の課題は固定メンバーの変更、委任、予算の分割、多資産、失効や過剰承認に対する回収規則です。[設計](treasury-design.md)
 
 - Native Social Recovery の Level 4–5。Guardian・閾値変更の遅延、旧認可の失効、独立端末の署名連携、監視・バックアップ・履歴再発見。[設計](recovery-design.md)
+
+- Native Privacy の ZK Voting／Authentication。回路、正規 root・nullifier、challenge、実ノードの検証費用を計測する。[実現性](zk-verification-feasibility.md)
