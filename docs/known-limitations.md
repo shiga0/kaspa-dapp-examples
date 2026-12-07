@@ -11,3 +11,5 @@
 Phase 19 で既存 ExampleToken の通常移転と固定額の原子的決済を追加しました。再署名不要の注文、LP の回収、既存 NFT の出品は未達です。価格拘束を持つ委任や共支出規約の評価が必要です。[調査と互換性マトリクス](research/asset-composability/README.md)
 
 未達の行は現在のリポジトリと検証条件の範囲を示します。資産契約の互換性は[別表](asset-composability.md)、研究候補は[Research Backlog](research/backlog.md)に記載しています。
+
+Payment Suite は通常 P2PK と一時セッションで請求を管理します。公式 Payment URI の互換、複数入金の合算、永続会計、Batch、Native Token Payment は未提供です。少額の SDK 構築結果は入力・出力条件に依存します。[Phase 20](phase-20-payment-suite-verification.md)

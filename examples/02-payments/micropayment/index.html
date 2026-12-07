@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Micropayment · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css"><script type="module" src="/basics.js"></script>
+</head>
+<body><main id="payments-suite" data-kind="micropayment">
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/payment">Payment</a> <a href="/tipping">Tipping</a> <a href="/micropayment">Micropayment</a></nav>
+  <h1>Micropayment</h1>
+  <p id="pay-wallet"></p>
+  <div class="sample-actions"><button id="pay-setup" disabled>Generate Participants</button><button id="pay-refresh">Refresh</button></div>
+  <ul id="pay-roles"></ul>
+  <p>Measure eight amounts against one Customer UTXO. The experiment previews without broadcasting.</p>
+  <label for="pay-input">Customer funding outpoint (optional for single preview)</label><input id="pay-input" placeholder="TXID:index">
+  <label for="pay-destination">Devnet recipient (optional, defaults to Creator)</label><input id="pay-destination">
+  <button id="pay-measure" disabled>Run Minimum Payment Experiment</button><pre id="pay-measurements"></pre>
+  <label for="pay-amount">Payment amount (KAS)</label><input id="pay-amount" inputmode="decimal" value="0.1">
+  <div class="sample-actions"><button id="pay-preview" disabled>Preview Transaction</button><button id="pay-submit" disabled>Sign and Send Micro Payment</button></div>
+  <pre id="pay-details"></pre>
+  <h2>Transaction History</h2><pre id="pay-history"></pre>
+  <p id="status" role="status"></p>
+</main></body></html>

@@ -13,6 +13,9 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 | Balance | V | — | — | — | — | — | — | — |
 | UTXO Management | V | — | — | — | — | — | — | — |
 | Transfer | V | V | — | V | — | — | — | — |
+| Payment | V | V | — | V | — | — | — | — |
+| Tipping | V | V | — | V | — | — | — | — |
+| Micropayment | V | V | — | V | — | — | — | — |
 | Faucet | V | V | — | V | — | — | — | — |
 | Counter | V | V | V | V | — | — | — | V |
 | Voting Level 1 | V | V | V | V | — | — | — | V |
@@ -41,6 +44,9 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 | Balance | — | — | — | — | — | — | — | — | V | — | — |
 | UTXO Management | — | — | — | — | — | — | — | — | V | — | — |
 | Transfer | — | — | — | — | — | — | — | L | V | V | V |
+| Payment | — | — | — | — | — | — | — | L | V | V | V |
+| Tipping | — | — | — | — | — | — | — | L | V | V | V |
+| Micropayment | — | — | — | — | — | — | — | L | V | V | V |
 | Faucet | — | — | — | — | — | — | — | L | V | V | V |
 | Counter | V | V | V | V | V | — | — | I | V | V | V |
 | Voting Level 1 | V | V | V | V | V | — | — | I | V | V | V |
@@ -61,3 +67,5 @@ V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ロ
 | Post-Quantum Vault | — | — | L | — | — | L | — | — | — | — | — |
 
 Phase 19 行の証跡は[同一系譜の移転・決済](phase-19-asset-composability-verification.md)に記載しています。KCT の交換には資産所有者と資金提供者の2入力の署名が必要です。単一入力で複数役割に署名を要求する欄の「複数署名」とは区別しています。
+
+Phase 20 の Payment、Tipping、Micropayment は通常 P2PK 送金を用います。アプリの請求・受取状態は Covenant 状態と区別します。[検証記録](phase-20-payment-suite-verification.md)

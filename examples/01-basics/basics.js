@@ -693,6 +693,7 @@ async function initialize() {
   if ($('amm-initialize')) return initializeAmm(wallet);
   if ($('dao-proposal')) return initializeDao(wallet);
   if ($('pq-algorithm')) return initializePqLab(wallet);
+  if ($('payments-suite')) return initializePaymentSuite(wallet);
   if ($('book-place')) return initializeOrderbook(wallet);
   if ($('swap-plan')) return initializeSwap(wallet);
   if ($('ticket-issue')) return initializeTicket(wallet);
@@ -1662,4 +1663,136 @@ async function initializePqLab(wallet) {
     el(action).onclick = () => run(action, { message: el('message').value });
   }
   await run('status');
+}
+
+async function initializePaymentSuite(wallet) {
+  const el = name => $('pay-' + name);
+  const kind = $('payments-suite').dataset.kind;
+  let data;
+  let draft;
+  function enable(name, available) {
+    el(name).dataset.available = String(Boolean(available));
+    el(name).disabled = !available;
+  }
+  const invoice = () => data?.invoices.find(item => item.id === el('selected')?.value);
+  const payload = () => ({
+    kind, invoiceId: invoice()?.id, amount: el('amount').value,
+    payer: el('payer')?.value, input: el('input')?.value || undefined, destination: el('destination')?.value || undefined,
+  });
+  const describe = row => [
+    `${row.network} · ${row.from} → ${row.to}`, `${kas(row.amount)} · ${row.amount} sompi`,
+    `Inputs ${row.inputs.join(', ')}`, ...row.outputs.map(item => `Output ${item.index} · ${kas(item.amount)} · ${item.to}`),
+    `Change ${kas(row.change)} · Mass ${row.mass} · Fee ${kas(row.fee)} · ${(Number(row.fee) / Number(row.amount) * 100).toFixed(2)}%`,
+  ].join('\n');
+  const clear = () => {
+    draft = null;
+    enable('submit', false);
+    el('details').textContent = '';
+  };
+  function renderInvoice() {
+    if (kind !== 'payment') return;
+    const current = invoice();
+    el('request').textContent = current ? [
+      `${current.description} · ${kas(current.amount)} · ${current.status}`,
+      `Invoice ${current.id} · ${current.address}`,
+      `Created ${new Date(current.createdAt).toISOString()} · Expires ${new Date(current.expiresAt).toISOString()}`,
+      ...(current.receipt ? [`Output ${current.receipt.txid}:${current.receipt.outputIndex} · ${current.receipt.confirmation?.state ?? 'pending'}`] : []),
+      JSON.stringify(current.request),
+    ].join('\n') : 'No invoices in this session.';
+    el('qr').hidden = !current;
+    if (current) el('qr').src = current.qr;
+    enable('verify', !(!current));
+    enable('preview', !(!current || Boolean(current.receipt)));
+  }
+
+  async function refresh(preferred) {
+    const prior = preferred ?? el('selected')?.value;
+    data = await api('payments/status');
+    el('wallet').textContent = wallet ? 'Local Devnet · temporary participant keys' : 'Create a Devnet wallet first.';
+    enable('setup', !(!wallet || Boolean(data.roles)));
+    enable('preview', !(!data.roles));
+    if (el('measure')) enable('measure', !(!data.roles));
+    el('roles').replaceChildren(...Object.entries(data.roles ?? {}).map(([role, address]) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/faucet?' + new URLSearchParams({ address });
+      link.textContent = 'Fund';
+      item.append(`${role} · ${address} · `, link);
+      return item;
+    }));
+    if (kind === 'payment') {
+      enable('invoice', !(!data.roles));
+      el('selected').replaceChildren(...data.invoices.map(item => new Option(`${item.description} · ${item.status}`, item.id)));
+      if (data.invoices.some(item => item.id === prior)) el('selected').value = prior;
+      renderInvoice();
+    }
+    if (kind === 'tipping') {
+      const creator = data.creator;
+      el('creator').textContent = creator ?
+        `${creator.name}\n${creator.description}\n${creator.receivingAddress}\n${creator.count} accepted tips · ${kas(creator.total)} received` : '';
+    }
+    el('history').textContent = data.payments.filter(row => row.kind === kind).map(row =>
+      `${row.txid} · ${row.confirmation?.state ?? row.state}\n${describe(row)}`).reverse().join('\n\n');
+  }
+
+  el('setup').onclick = event => perform(event, async () => {
+    await api('payments/setup', {});
+    await refresh();
+  });
+  el('refresh').onclick = event => perform(event, () => refresh());
+  el('preview').onclick = event => perform(event, async () => {
+    clear();
+    draft = await api('payments/preview', payload());
+    el('details').textContent = describe(draft);
+    enable('submit', true);
+  });
+  el('submit').onclick = event => perform(event, async () => {
+    if (!draft) return;
+    const { id } = draft;
+    clear();
+    try {
+      const row = await api('payments/submit', { id });
+      el('details').textContent = `${row.state} · ${row.txid}\n${describe(row)}`;
+    } finally {
+      await refresh();
+    }
+  });
+  if (kind === 'payment') {
+    el('invoice').onclick = event => perform(event, async () => {
+      const created = await api('payments/invoice', { description: el('description').value,
+        amount: el('invoice-amount').value, seconds: Number(el('seconds').value) });
+      clear();
+      el('amount').value = el('invoice-amount').value;
+      await refresh(created.id);
+    });
+    el('selected').onchange = () => {
+      clear();
+      const current = invoice();
+      if (current) el('amount').value = kas(current.amount).split(' ')[0];
+      renderInvoice();
+    };
+    el('verify').onclick = event => perform(event, async () => {
+      const checked = await api('payments/verify', { invoiceId: invoice().id, txid: el('txid').value,
+        outputIndex: Number(el('index').value) });
+      el('details').textContent = checked.confirmation?.state ?? checked.status;
+      await refresh();
+    });
+  }
+  if (kind === 'tipping') {
+    for (const button of el('presets').querySelectorAll('[data-tip]')) button.onclick = () => {
+      el('amount').value = button.dataset.tip;
+      clear();
+    };
+  }
+  if (kind === 'micropayment') {
+    el('measure').onclick = event => perform(event, async () => {
+      clear();
+      const rows = await api('payments/measure', payload());
+      el('measurements').textContent = rows.map(row =>
+        `${row.kas} KAS · ${row.sompi} sompi · SDK ${row.sdk} · node ${row.node}\n` +
+        (row.reason ?? `${row.inputs.length} inputs / ${row.outputs.length} outputs · Change ${kas(row.change)} · Mass ${row.mass} · Fee ${kas(row.fee)} · ${row.feeRatio.toFixed(2)}%${row.withinFeeCap ? '' : ' · exceeds app fee cap'}`)).join('\n\n');
+    });
+  }
+  for (const input of ['amount', 'destination', 'input', 'payer']) el(input)?.addEventListener('input', clear);
+  await refresh();
 }

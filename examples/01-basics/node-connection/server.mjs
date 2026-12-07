@@ -54,6 +54,9 @@ const assets = new Map([
   ['/nft/metadata.json', ['03-assets/nft/assets/metadata.json', 'application/json']],
   ['/asset-composability', ['03-assets/token/index.html', 'text/html']],
   ['/token', ['03-assets/token/index.html', 'text/html']],
+  ['/payment', ['02-payments/payment/index.html', 'text/html']],
+  ['/tipping', ['02-payments/tipping/index.html', 'text/html']],
+  ['/micropayment', ['02-payments/micropayment/index.html', 'text/html']],
   ['/crowdfunding', ['02-payments/crowdfunding/index.html', 'text/html']],
   ['/escrow', ['02-payments/escrow/index.html', 'text/html']],
   ['/post-quantum-vault', ['06-security/post-quantum-vault/index.html', 'text/html']],
@@ -129,8 +132,10 @@ let pending;
 createServer(async (request, response) => {
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('X-Content-Type-Options', 'nosniff');
-  response.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'");
   const route = new URL(request.url, 'http://localhost');
+  response.setHeader('Content-Security-Policy', route.pathname === '/payment'
+    ? "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
+    : "default-src 'self'; frame-ancestors 'none'");
   if (route.pathname.startsWith('/api/devnet/')) {
     await devnetApi(request, response, route);
     return;

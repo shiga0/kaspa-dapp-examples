@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tipping · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css"><script type="module" src="/basics.js"></script>
+</head>
+<body><main id="payments-suite" data-kind="tipping">
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/payment">Payment</a> <a href="/tipping">Tipping</a> <a href="/micropayment">Micropayment</a></nav>
+  <h1>Tipping</h1>
+  <p id="pay-wallet"></p>
+  <div class="sample-actions"><button id="pay-setup" disabled>Generate Participants</button><button id="pay-refresh">Refresh</button></div>
+  <ul id="pay-roles"></ul>
+  <h2>Creator Profile</h2><pre id="pay-creator"></pre>
+  <label for="pay-payer">Sender wallet</label><select id="pay-payer"><option value="supporter">Supporter</option><option value="customer">Customer</option></select>
+  <div class="sample-actions" id="pay-presets"><button data-tip="0.01">0.01 KAS</button><button data-tip="0.1">0.1 KAS</button><button data-tip="1">1 KAS</button></div>
+  <label for="pay-amount">Payment amount (KAS)</label><input id="pay-amount" inputmode="decimal" value="0.1">
+  <div class="sample-actions"><button id="pay-preview" disabled>Preview Transaction</button><button id="pay-submit" disabled>Sign and Send Tip</button></div>
+  <pre id="pay-details"></pre>
+  <h2>Transaction History</h2><pre id="pay-history"></pre>
+  <p id="status" role="status"></p>
+</main></body></html>

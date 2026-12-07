@@ -30,3 +30,14 @@ Phase 番号は ROADMAP の実装行に対応します。**Verified** は基本�
 | 15 / defi | [Native AMM](../examples/04-defi/amm/README.md) · [Script](../examples/04-defi/amm/contracts/pool.sil) | Partial | 専用 Token と KAS Reserve を同じ pool 状態で継承 | 両方向、整数丸め、競合、reserve 改変拒否 | Swap Fee、LP 出入、LP Token | [手順](../examples/04-defi/amm/USAGE.md) · [記録](phase-15-amm-verification.md) |
 | 16 / governance | [Native DAO](../examples/05-governance/dao/README.md) · [Script](../examples/05-governance/dao/contracts/proposal.sil) | Partial | 提案ごとの Covenant、登録鍵ごとの投票済みビット | 可決・否決、二重票・改変拒否、独立クライアント競合 | Treasury、自律実行、実行 Timelock | [手順](../examples/05-governance/dao/USAGE.md) · [記録](phase-16-dao-verification.md) |
 | 17 / security | [Post-Quantum Vault](../examples/06-security/post-quantum-vault/README.md) | Experimental | OpenSSL で公開メッセージ検証、ローカル BLAKE3 Script プローブ | ブラウザ署名と改変拒否。PQ 支出の実ノード試験なし | KAT、取引結合、鍵更新、回収、ハイブリッド | [手順](../examples/06-security/post-quantum-vault/USAGE.md) · [記録](phase-17-post-quantum-vault-verification.md) |
+
+## Phase 18 棚卸し後の追加
+
+この表は上の Phase 0〜17 集計に含めません。
+
+| Phase / Category | サンプル | Status | 構造と制約 |
+|---|---|---|---|
+| 19 / assets | [Native Asset Composability](../examples/03-assets/composability/README.md) | Partial | 通常移転と原子的交換は同じ契約で検証。Orderbook・AMM・Marketplace は研究範囲 |
+| 20 / payments | [Payment](../examples/02-payments/payment/README.md) | Verified | 専用受取アドレスの請求と通常 KAS 決済。期限と状態はアプリの責務 |
+| 20 / payments | [Tipping](../examples/02-payments/tipping/README.md) | Verified | 独立した送信者からの投げ銭、REST と wRPC 照合。履歴はセッション内 |
+| 20 / payments | [Micropayment](../examples/02-payments/micropayment/README.md) | Verified | 同一入力で8金額を比較し、構築できた少額送金を実 Devnet で確認。Batch 未実装 |

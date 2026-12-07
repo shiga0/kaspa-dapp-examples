@@ -9,8 +9,9 @@ FROM node:24.11.1-bookworm-slim@sha256:48abc13a19400ca3985071e287bd405a1d9930677
 
 FROM python:3.13.11-slim-bookworm@sha256:20080e807bfc404f8450b185cf0fc95d553462673598549613735f70a5b4d5d0
 COPY 01-basics/counter/requirements.txt /tmp/counter-requirements.txt
-RUN pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /tmp/counter-requirements.txt && \
-    rm /tmp/counter-requirements.txt
+COPY 02-payments/payment/requirements.txt /tmp/payment-requirements.txt
+RUN pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /tmp/counter-requirements.txt -r /tmp/payment-requirements.txt && \
+    rm /tmp/counter-requirements.txt /tmp/payment-requirements.txt
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 RUN groupadd -g 1000 node && useradd -u 1000 -g node node && node --version
 WORKDIR /app
@@ -59,6 +60,9 @@ COPY 03-assets/nft/assets/metadata.json 03-assets/nft/assets/crystal.png ./03-as
 COPY 03-assets/token/index.html ./03-assets/token/
 COPY 03-assets/token/contracts/fixed-supply.sil ./03-assets/token/contracts/
 COPY 03-assets/token/scripts/token.mjs 03-assets/token/scripts/compile.py ./03-assets/token/scripts/
+COPY 02-payments/payment/index.html 02-payments/payment/suite.mjs 02-payments/payment/qr.py ./02-payments/payment/
+COPY 02-payments/tipping/index.html ./02-payments/tipping/
+COPY 02-payments/micropayment/index.html ./02-payments/micropayment/
 COPY 02-payments/crowdfunding/index.html ./02-payments/crowdfunding/
 COPY 02-payments/crowdfunding/contracts/crowdfunding.sil ./02-payments/crowdfunding/contracts/
 COPY 02-payments/crowdfunding/scripts/crowdfunding.mjs 02-payments/crowdfunding/scripts/compile.py ./02-payments/crowdfunding/scripts/

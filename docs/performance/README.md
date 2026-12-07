@@ -103,3 +103,14 @@ Crowdfunding は達成例で計100 KAS、返金例で30・50 KASを個別返金�
 ## オフチェーン測定
 
 Phase 17 ラボの ML-DSA-44 署名は2,420 B、SLH-DSA-SHA2-128s は7,856 B、合成 Script の BLAKE3 プローブは58 B。これらは on-chain 取引の Mass、手数料、実行時間とは別の値です。[Phase 17](../phase-17-post-quantum-vault-verification.md)
+
+## Phase 20 Native Payment Suite
+
+| Micropayment | 入力 / 出力 | SDK mass | 手数料 KAS | Fee / Payment | Node |
+| --- | --- | ---: | ---: | ---: | --- |
+| 1 KAS | 1 / 2 | 10,206 | 0.002036 | 0.2036% | 固定入力で構築のみ |
+| 0.2 KAS | 1 / 2 | 50,037 | 0.002036 | 1.0180% | 固定入力で承認 |
+| 0.5 KAS | 1 / 2 | 20,101 | 0.002036 | 0.4072% | 0.2 KAS 送信後の新入力で承認 |
+| 0.1 KAS 以下の7候補 | — | — | — | — | SDK storage mass 上限で拒否、未送信 |
+
+固定入力は 7.488702 KAS の通常 UTXO です。0.2 KAS は今回の送信試験で承認された最少額です。これらは SDK の集約 mass で、Compute と Storage の内訳は計測していません。[Phase 20 測定条件と TXID](../phase-20-payment-suite-verification.md)

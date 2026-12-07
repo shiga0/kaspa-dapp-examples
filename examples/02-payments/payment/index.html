@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment · Kaspa DApp Examples</title>
+  <link rel="stylesheet" href="/style.css"><script type="module" src="/basics.js"></script>
+</head>
+<body><main id="payments-suite" data-kind="payment">
+  <nav aria-label="Samples"><a href="/">Samples</a> <a href="/wallet">Wallet</a> <a href="/faucet">Faucet</a> <a href="/payment">Payment</a> <a href="/tipping">Tipping</a> <a href="/micropayment">Micropayment</a></nav>
+  <h1>Payment</h1>
+  <p id="pay-wallet"></p>
+  <div class="sample-actions"><button id="pay-setup" disabled>Generate Participants</button><button id="pay-refresh">Refresh</button></div>
+  <ul id="pay-roles"></ul>
+  <h2>Create Invoice</h2>
+  <label for="pay-description">Description</label><input id="pay-description" maxlength="120" value="Kaspa Developer Book">
+  <label for="pay-invoice-amount">Invoice amount (KAS)</label><input id="pay-invoice-amount" inputmode="decimal" value="2">
+  <label for="pay-seconds">Expires in (seconds)</label><input id="pay-seconds" type="number" min="1" max="3600" value="600">
+  <button id="pay-invoice" disabled>Create Invoice</button>
+  <h2>Payment Request</h2>
+  <label for="pay-selected">Invoice</label><select id="pay-selected"></select>
+  <pre id="pay-request"></pre><img id="pay-qr" hidden width="180" height="180" alt="Public Devnet invoice QR code">
+  <details><summary>Verify an on-chain output</summary>
+    <label for="pay-txid">Transaction ID</label><input id="pay-txid" maxlength="64">
+    <label for="pay-index">Output index</label><input id="pay-index" type="number" min="0" value="0">
+    <button id="pay-verify" disabled>Verify Output</button>
+  </details>
+  <label for="pay-amount">Payment amount (KAS)</label><input id="pay-amount" inputmode="decimal" value="2">
+  <div class="sample-actions"><button id="pay-preview" disabled>Preview Transaction</button><button id="pay-submit" disabled>Sign and Pay Invoice</button></div>
+  <pre id="pay-details"></pre>
+  <h2>Transaction History</h2><pre id="pay-history"></pre>
+  <p id="status" role="status"></p>
+</main></body></html>

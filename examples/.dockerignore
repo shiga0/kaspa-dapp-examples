@@ -150,3 +150,13 @@
 !06-security/post-quantum-vault/index.html
 !06-security/post-quantum-vault/scripts/
 !06-security/post-quantum-vault/scripts/lab.mjs
+
+!02-payments/payment/
+!02-payments/payment/index.html
+!02-payments/payment/suite.mjs
+!02-payments/payment/qr.py
+!02-payments/payment/requirements.txt
+!02-payments/tipping/
+!02-payments/tipping/index.html
+!02-payments/micropayment/
+!02-payments/micropayment/index.html

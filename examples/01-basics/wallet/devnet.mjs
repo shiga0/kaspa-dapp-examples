@@ -1,3 +1,4 @@
+import { createPaymentSuite } from '../02-payments/payment/suite.mjs';
 import { runLab } from '../06-security/post-quantum-vault/scripts/lab.mjs';
 import { createDao } from '../05-governance/dao/scripts/dao.mjs';
 import { createAmm } from '../04-defi/amm/scripts/amm.mjs';
@@ -169,6 +170,11 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         for (const role of Object.values(wallet.orderbook?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.amm?.roles ?? {})) role.key.free();
         for (const role of Object.values(wallet.dao?.participants ?? {})) role.key.free();
+        for (const role of Object.values(wallet.payments?.roles ?? {})) {
+          discardDraft(role);
+          role.key.free();
+        }
+        for (const invoice of wallet.payments?.invoices ?? []) invoice.wallet.key.free();
         sessions.delete(id);
       }
     }
@@ -318,7 +324,7 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
     return result.json();
   }
 
-  async function acceptance(rpc, signal, txid) {
+  async function acceptance(rpc, signal, txid, withTimestamp = false) {
     try {
       const dag = await rpc.getBlockDagInfo();
       const restNetwork = await rest('/info/network', signal);
@@ -337,7 +343,8 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         signal.throwIfAborted();
         const block = await rpc.getBlock({ hash: record.acceptingBlockHash, includeTransactions: false });
         if (block.block?.verboseData?.isChainBlock) {
-          return { txid, state: 'accepted', block: record.acceptingBlockHash, source: 'REST indexer and wRPC' };
+          return { txid, state: 'accepted', block: record.acceptingBlockHash, source: 'REST indexer and wRPC',
+            ...(withTimestamp ? { acceptedAt: Number(block.block.header?.timestamp) } : {}) };
         }
       }
     } catch {
@@ -353,6 +360,8 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
   const runMultisig = createMultisig({ ...covenantDependencies, preview, updateDraft, discardDraft,
     makeWallet, address, parseAmount });
 
+  const runPayments = createPaymentSuite({ ...covenantDependencies, makeWallet, parseAmount, address, preview,
+    updateDraft, discardDraft, rest, getFaucet, acceptance: (rpc, signal, txid) => acceptance(rpc, signal, txid, true) });
   const runDao = createDao({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runAmm = createAmm({ ...covenantDependencies, makeWallet, getFaucet, withNode });
   const runOrderbook = createOrderbook({ ...covenantDependencies, makeWallet, getFaucet, withNode });
@@ -386,6 +395,23 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       const session = sessions.get(sid);
       const wallet = session?.expires > Date.now() ? session : undefined;
       const path = route.pathname;
+
+      const paymentRoute = /^\/api\/devnet\/payments\/(status|setup|invoice|preview|submit|verify|measure|sweep)$/.exec(path);
+      if (paymentRoute) {
+        if (!localRpc) throw new RequestError(403, 'Payment samples require local Devnet.');
+        const action = paymentRoute[1];
+        const readOnly = action === 'status';
+        if (method !== (readOnly ? 'GET' : 'POST')) throw new RequestError(405, 'Method not allowed.');
+        if (!readOnly && !wallet) throw new RequestError(409, 'Generate a wallet first.');
+        // Status reconciles pending receipts and shares the session lock.
+        if (wallet) {
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+        }
+        const body = readOnly ? undefined : await readBody(request);
+        return send(200, await withNode((rpc, info, signal) => runPayments({ action, rpc, info, signal, wallet, body })));
+      }
 
       const pqLab = /^\/api\/devnet\/pq-lab\/(status|generate|sign|verify|test)$/.exec(path);
       if (pqLab) {
