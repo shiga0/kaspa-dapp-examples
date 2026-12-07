@@ -59,7 +59,7 @@ RC の Transfer は `246fd73d5847e3774d0a6dba7224e2c836213daa4d8f45f62b086c9b35e
 
 ## 過去の検証残高
 
-以下は各報告書の**記録終点**です。現在残高を再照会した一覧ではありません。資産の carrier・研究用状態を通常 KAS の損失と合算しません。既存セッションや回収権限には介入していません。
+以下は各報告書の**記録終点**です。Phase 7 の outpoint は最終レビューで読み取り照合しました。他の過去残高は現在未確認です。資産の carrier・研究用状態を通常 KAS の損失と合算しません。既存セッションや回収権限には介入していません。
 
 | Phase | 区分 | 残高・扱い |
 |---|---|---|
@@ -68,7 +68,8 @@ RC の Transfer は `246fd73d5847e3774d0a6dba7224e2c836213daa4d8f45f62b086c9b35e
 | 4 | セッション喪失 | 初回 Timelock 1 KAS。再試験は回収済み |
 | 5 | セッション終了 | Multisig ロック3件は消費。受取出力 9.996239 KAS ×3 と、資金元の釣銭 9.993859 KAS |
 | 6 | セッション喪失 | 初回 Vaulted 10 KAS と釣銭 2.990726 KAS。再試験2経路は返却 |
-| 7–8 | 返却済み | 記録された Escrow と Crowdfunding は通常残高および未回収預託なし |
+| 7 | 回収済み＋セッション喪失 | 正常4経路と追加検証の再試行分は回収。別の初回追加試験では Buyer の通常 UTXO 10.0001 KAS が未回収。預託取引は送信前に拒否され、Escrow UTXO は作られなかった。最終レビュー時も REST 承認と wRPC の live outpoint を確認。[Phase 7](../phase-7-escrow-verification.md#テスト資金の返却) |
+| 8 | 回収済み | Crowdfunding の通常残高および未回収預託なし |
 | 9–11 | 意図的保持 | Token 1出力の 1 KAS、NFT 2出力の計2 KAS、Ticket 3出力の計3 KAS |
 | 12 | セッション喪失＋保持 | 初回の通常4出力は 6.919278、8、207、105 KAS、NFT 1 KAS。再試験の3 NFT は各1 KASを保持、未決済 Listing なし |
 | 13–14 | 意図的保持 | Swap 6 Token、Orderbook 8 Token の carrier は各1 KAS |

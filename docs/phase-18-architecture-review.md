@@ -56,7 +56,7 @@ Phase 0〜17 の実装、操作ガイド、テスト、検証証跡を整理し�
 | 4 | 初回試験でロック出力1 KASが未回収。再試験では通常回収を確認。[Timelock](phase-4-timelock-verification.md) |
 | 5 | ロック出力3件は消費済み。通常の受取出力3件に各9.996239 KASを残しセッション終了。[Multisig](phase-5-multisig-verification.md) |
 | 6 | 初回の失効セッションに Vaulted 10 KAS＋通常釣銭2.990726 KAS。修正版2経路は Faucet 返却済み。[Vault](phase-6-vault-verification.md) |
-| 7–8 | 記録にある正常シナリオは通常 KAS を返却、未回収預託なし。[Escrow](phase-7-escrow-verification.md) · [Crowdfunding](phase-8-crowdfunding-verification.md) |
+| 7–8 | 正常シナリオは通常 KAS を返却、未回収預託なし。別の Escrow 追加試験でセッション喪失により Buyer の通常 UTXO 10.0001 KAS が未回収。[Escrow](phase-7-escrow-verification.md) · [Crowdfunding](phase-8-crowdfunding-verification.md) |
 | 9–11 | 通常 KAS 運用分を返却、Token 出力に1 KAS、NFT 2出力に計2 KAS、Ticket 3出力に計3 KASを保持。[Token](phase-9-token-verification.md) · [NFT](phase-10-nft-verification.md) · [Ticket](phase-11-ticket-verification.md) |
 | 12 | 初回セッションでは通常出力4件と1 KASの NFT が未回収。再試行は通常 KAS 返却済みで3 NFT 出力に各1 KAS。[Marketplace](phase-12-marketplace-verification.md) |
 | 13–14 | 通常 KAS は返却済み。Swap 6出力と Orderbook 8出力はそれぞれ各1 KASの担保を保持。[Swap](phase-13-atomic-swap-verification.md) · [Orderbook](phase-14-orderbook-verification.md) |
