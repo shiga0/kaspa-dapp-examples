@@ -218,7 +218,7 @@ export function createWorkspace({ sdk, RequestError, withNode, withUtxos, inputI
   }
 
   return async function run({ action, rpc, info, signal, wallet, body, localRpc }) {
-    const store = wallet ? wallet.scaffold ??= { history: [], sweeps: [], draft: null } : null;
+    const store = wallet ? wallet.scaffold ??= { history: [], sweeps: [], rejections: [], draft: null } : null;
     const last = store?.history.at(-1);
     if (last && last.confirmation?.state !== 'accepted') last.confirmation = await acceptance(rpc, signal, last.txid);
     const active = track(store?.history ?? []);
@@ -231,7 +231,7 @@ export function createWorkspace({ sdk, RequestError, withNode, withUtxos, inputI
       try { indexed = await indexer(rpc, signal); }
       catch { indexed = { state: 'unavailable', source: 'REST indexer' }; }
       return { node: { version: info.serverVersion, network: info.networkId, synced: info.isSynced, daa: String(info.virtualDaaScore) },
-        indexed, ledger, templates, active: checked, history: store?.history ?? [], sweeps: store?.sweeps ?? [],
+        indexed, ledger, templates, active: checked, history: store?.history ?? [], sweeps: store?.sweeps ?? [], rejections: store?.rejections ?? [],
         owner: wallet ? publicKey(wallet) : null, expires: wallet?.expires, localRpc,
         draft: store?.draft?.expires > Date.now() ? viewDraft(store.draft) : null };
     }
@@ -278,7 +278,11 @@ export function createWorkspace({ sdk, RequestError, withNode, withUtxos, inputI
       signDraft(draft, wallet, fault === 'signature');
       await withNode(client => client.submitTransaction({ transaction: draft.tx, allowOrphan: false }));
     } catch (error) {
-      if (/Rejected transaction/i.test(String(error))) return { state: 'node-rejected', txid: draft.record.txid };
+      if (/Rejected transaction/i.test(String(error))) {
+        const state = active.find(row => row.outpoint === draft.record.spent);
+        store.rejections.push({ scenario: fault, txid: draft.record.txid, covenantId: state?.covenantId });
+        return { state: 'node-rejected', txid: draft.record.txid };
+      }
       throw error;
     } finally {
       draft.tx.free();

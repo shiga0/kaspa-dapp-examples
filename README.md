@@ -47,6 +47,10 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Security · Vault](examples/06-security/vault/USAGE.md)
 - [Security · Post-Quantum Vault laboratory](examples/06-security/post-quantum-vault/USAGE.md)
 
+## Speedrun Kaspa
+
+Edit starter code, run the challenge tests and verify Hello Kaspa, Wallet & Transfer, and Counter against local Devnet. [Getting started](docs/speedrun-kaspa/getting-started.md) · [Verification](docs/phase-33-speedrun-verification.md)
+
 ## Reference and verification
 
 The supported sample environment is local Kaspa Devnet v2.1.0 with Docker Compose, the existing kaspa-dev-lab, Borsh wRPC, REST/Simply Kaspa Indexer, and the official WASM and Python SDKs v2.1.0. The browser groups the samples into Basics, Payments, Assets, DeFi, Governance and Security.

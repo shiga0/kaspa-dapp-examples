@@ -1,0 +1,5 @@
+02 Build a Counter
+Read speedrun/challenges/02-counter/README.md.
+Edit the guard in counter.sil. The grader checks that the rest of the starter, including Close, is preserved.
+Deploy only after tests pass. Compile and create count 0, run the successor rejection test, increment to count 1.
+Check while count 1 is live, Close, return the remaining funds, then check again.

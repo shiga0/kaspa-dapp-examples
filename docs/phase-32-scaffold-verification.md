@@ -10,9 +10,12 @@
 sh scaffold/devtool.sh setup
 sh scaffold/devtool.sh dev
 sh scaffold/devtool.sh test
-# 専用Chrome DevToolsとPython websocketsを用意した上で実行
-PYTHONDONTWRITEBYTECODE=1 python3 examples/scaffold/tests/live.py 9265 /tmp/scaffold-public.json 8850
+sh scaffold/devtool.sh verify
+# 初回の専用 Chrome DevTools 9264 と Python websockets を用意してから実行
+PYTHONDONTWRITEBYTECODE=1 python3 examples/scaffold/tests/live.py 9264 /tmp/kaspa-phase32-public.json 8850
 ```
+
+再検証はアプリ 8851、専用 Chrome DevTools 9265、ジャーナル /tmp/kaspa-phase32-final-public.json を指定しました。ABI 表示版 8852 の再試験は [Phase 33](phase-33-speedrun-verification.md) を参照してください。
 
 ## 検証結果
 

@@ -35,3 +35,7 @@ Native Games は非換金の学習用結果のみ。Dice・Lottery は Selective
 Phase 31 の Merkle・Preimage は公開され、Owner の Schnorr に依存する。full-size Native Lamport、Native PQ Vault、実 Proof による ZK 認可は未達。[検証](phase-31-cryptography-verification.md)
 
 Scaffold Kaspa の Prototype は Counter と Relative Timelock の固定テンプレートのみ。任意の Script・外部 Wallet・複数入力の資金集約・reorg 時の履歴再構築は未対応。[検証](phase-32-scaffold-verification.md)
+
+## Phase 33 Speedrun Kaspa
+
+課題は 00〜02 のみ利用可能です。ローカル進捗は自習用で、署名済みの第三者認定はありません。資金保持中の reset や自動再送は提供しません。ローカル Docker Desktop と既存 Devnet が前提で、新規利用者による手動試験は未実施です。[検証](phase-33-speedrun-verification.md)

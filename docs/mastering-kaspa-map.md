@@ -20,3 +20,7 @@
 Phase 31 はハッシュのドメイン分離、*ordered* Merkle tree、outpoint・出力の拘束、ワンタイム鍵の状態をローカル実験に対応付ける。[暗号能力表](research/cryptographic-capability-matrix.md)
 
 Phase 32 は UTXO、Covenant、SDK と実ノードの章を、Scaffold の Preview、署名、承認済み後継の操作に対応付ける。次の Speedrun Kaspa で Counter と Timelock の実践課題に再利用できる。[Scaffold ガイド](scaffold-kaspa/README.md)
+
+## Speedrun Kaspa
+
+00 は章 07・10・22、01 は章 15・16・24、02 は章 31・32。相対 Timelock の設計は章 13・16、Merkle Proof の設計は章 03 と紐付けます。[課題別カリキュラム](speedrun-kaspa/curriculum.md)

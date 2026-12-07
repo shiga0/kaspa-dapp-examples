@@ -44,3 +44,7 @@ Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です
 - L1 UTXO を使う Wallet、送金、支払いから進めます。Counter や Vault では後続 UTXO の制約を検証します。
 - 資産、投票、DEX は状態更新、認証、競合処理、インデックスの要件を個別に調べます。Argent は Silverscript を生成する実験的な選択肢です。[公式 Argent ガイド](https://github.com/kaspanet/docs/blob/main/content/docs/toccata/argent.mdx)
 - ZK、L2、vProgs、耐量子署名、ゲームの乱数・オラクルは個別に前提を調べます。対応ネットワークや実用性を確認したものからサンプル化します。[vProgs リポジトリ](https://github.com/kaspanet/vprogs)
+
+## Phase 33 — Speedrun Kaspa
+
+教材は 00〜02 を実装し、03〜17 は設計案を整理しました。[教材](docs/speedrun-kaspa/README.md) · [検証](docs/phase-33-speedrun-verification.md) · [最終レビュー](docs/speedrun-kaspa/final-review.md)

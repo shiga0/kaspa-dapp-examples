@@ -1,0 +1,4 @@
+01 Wallet & Transfer
+Read speedrun/challenges/01-wallet-transfer/README.md.
+Edit transfer.mjs. In the learner app send 1 KAS to the displayed Faucet address.
+Check while the change is unspent. Return the remaining change from Scaffold, then check again.

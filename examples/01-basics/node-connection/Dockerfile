@@ -117,5 +117,9 @@ COPY 09-cryptography/hash/index.html 09-cryptography/hash/browser.js ./09-crypto
 COPY scaffold/index.html scaffold/style.css scaffold/browser.js ./scaffold/
 COPY scaffold/lib/ ./scaffold/lib/
 COPY scaffold/templates/*.sil ./scaffold/templates/
+COPY speedrun/browser.js speedrun/index.html speedrun/evidence.mjs ./speedrun/
+COPY speedrun/starters/ ./speedrun/starters/
+COPY speedrun/starters/hello.mjs speedrun/starters/transfer.mjs ./speedrun/student/
+COPY speedrun/lessons/*.txt ./speedrun/lessons/
 USER node
 CMD ["node", "server.mjs"]

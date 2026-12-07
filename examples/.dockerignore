@@ -283,3 +283,13 @@
 !scaffold/lib/compile.py
 !scaffold/templates/
 !scaffold/templates/*.sil
+
+!speedrun/
+!speedrun/*.mjs
+!speedrun/browser.js
+!speedrun/index.html
+!speedrun/starters/
+!speedrun/starters/*.mjs
+!speedrun/starters/*.sil
+!speedrun/lessons/
+!speedrun/lessons/*.txt

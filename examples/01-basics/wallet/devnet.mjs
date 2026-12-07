@@ -1,3 +1,4 @@
+import { readChallengeEvidence } from '../speedrun/evidence.mjs';
 import { createWorkspace, freeWorkspace } from '../scaffold/lib/workspace.mjs';
 import { createReadClient } from '../scaffold/lib/client.mjs';
 import { createAuthorization } from '../09-cryptography/hash-authorization/scripts/authorization.mjs';
@@ -347,6 +348,10 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
       throw new RequestError(502, 'Submission was not confirmed by the node. Check the transaction ID before retrying.');
     }
     wallet.lastTransfer.state = 'submitted';
+    if (wallet !== faucet) {
+      const { to, amount, fee, change, inputs } = draft.summary;
+      wallet.speedrunTransfer = { txid, to, payment: amount, fee, change, inputs, input: String(draft.pending.aggregateInputAmount) };
+    }
     discardDraft(wallet);
     return wallet.lastTransfer;
   }
@@ -453,6 +458,20 @@ export function createDevnetApi({ sdk, withNode, network, restUrl, faucetConfig,
         wallet.busy = true;
         locked = wallet;
         return send(200, await runLab(wallet, action, await readBody(request), RequestError));
+      }
+
+      if (path === '/api/devnet/speedrun/status' || path === '/api/devnet/speedrun/check') {
+        const checking = path.endsWith('/check');
+        if (!localRpc) throw new RequestError(403, 'Speedrun requires the local Devnet endpoint.');
+        if (method !== (checking ? 'POST' : 'GET')) throw new RequestError(405, 'Method not allowed.');
+        if (checking && wallet) {
+          if (wallet.busy) throw new RequestError(409, 'A wallet operation is already in progress.');
+          wallet.busy = true;
+          locked = wallet;
+        }
+        return send(200, await withNode((rpc, info, signal) => readChallengeEvidence({
+          wallet: checking ? wallet : null, rpc, info, signal, acceptance, indexer, withUtxos, getFaucet, runWorkspace,
+        })));
       }
 
       const workspaceRoute = /^\/api\/devnet\/scaffold\/([a-z]+)$/.exec(path);

@@ -16,6 +16,10 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 - [セキュリティ](docs/security.md)
 - [ロードマップ](ROADMAP.md)
 
+## Speedrun Kaspa
+
+Starter の TODO を編集し、Hello Kaspa、Wallet & Transfer、Counter の達成条件をローカル Devnet で検証します。[はじめての手順](docs/speedrun-kaspa/getting-started.md) · [カリキュラム](docs/speedrun-kaspa/curriculum.md) · [検証記録](docs/phase-33-speedrun-verification.md)
+
 ## 各サンプルの使い方
 
 初めて操作するときは **Node Connection → Wallet → Faucet** の順に進みます。入金を確認したら、残高照会・送金・Counter・Voting を試せます。

@@ -1,0 +1,5 @@
+00 Hello Kaspa
+In your repository, start at speedrun/challenges/00-hello-kaspa/README.md.
+Edit hello.mjs in the new working directory created by the Speedrun CLI.
+Unit tests check that RPC node fields and REST Indexer status are independent.
+After deploying your learner app, Check Current Session verifies actual Devnet data.
