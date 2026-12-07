@@ -6,7 +6,7 @@ A Level 1 Kaspa L1 example on local Devnet. The contract counts public yes and n
 
 ## Run it
 
-1. Start the app with `docker compose up -d --build` and open `http://127.0.0.1:8787`.
+1. Follow the [startup guide](../../../docs/getting-started.md) and open [Voting on port 8860](http://127.0.0.1:8860/voting).
 2. Generate a Wallet and request test KAS from Faucet. Voting genesis locks 1 KAS and needs a single mature wallet input large enough to also cover fees and change.
 3. Open **Governance → Voting**. **Compile** shows the initial bytecode and P2SH address. Use **Create Voting**, then **Refresh** until the initial output is accepted and unspent.
 4. Vote **Yes**, **No**, then **Yes**, refreshing to confirm each update. Inspect the consumed input, successor, fee, Covenant ID, and recorded state. **Test Invalid Vote** asks the local Silverscript engine to increase both tallies and reports its rejection without broadcasting.

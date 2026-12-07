@@ -1,5 +1,7 @@
 # Native Lending の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/lending)
+
 1. 既存 Devnet を起動し、Wallet から一時ウォレットを作ります。DeFi の **Native Lending** を開き、**Generate Participants** を押します。
 2. **Fund issuer** と **Fund borrower** を使います。10 KAS 担保と 2 KAS 追加の例では Issuer に 9 KAS、Borrower に 14 KAS 用意します。
 3. **Issue 1,000 Demo Units** を実行します。承認後、Issuer のロットを選び、Lender に 100 単位を **Allocate Units** で渡します。Issuer の残りから、利息分の 10 単位を Borrower へ渡します。各取引の承認を待って **Refresh** します。

@@ -1,6 +1,6 @@
 # Native Social Recovery の使い方
 
-ローカル Devnet のサンプルアプリで **Security → Native Social Recovery** を開きます。パスは `/recovery` です。
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/recovery)
 
 ## 準備と通常支払い
 
@@ -9,6 +9,13 @@
 3. **Recovery delay** は既定の 300 DAA のままにします。必要なら **Compile** で P2SH アドレス、スクリプトのサイズとバイトコードを確認します。
 4. 金額 `1000000000` sompi（10 KAS）で **Create Wallet** を押します。**Refresh** で承認を確認します。追加で入金する場合は金額を指定して **Deposit** を使います。
 5. 送付先ロールと金額を選んで **Pay as Current Owner** を押します。例えば `100000000` sompi は 1 KAS です。支払い後は少なくとも 1 KAS を Covenant に残します。手数料は Executor の別入力から支払われます。
+
+```mermaid
+flowchart LR
+    Active["現在の Owner · Active"] -->|Guardian 2人と候補鍵で認可| Pending["Pending"]
+    Pending -->|待機後に Finalize| New["新しい Owner · Active"]
+    Pending -->|Cancel| Active
+```
 
 ## 鍵の回復
 

@@ -1,5 +1,17 @@
 # はじめての Speedrun Kaspa
 
+- ポート 8860 のアプリ · [課題一覧を開く](http://127.0.0.1:8860/speedrun)
+- このガイドの専用起動コマンドを実行した場合 · [デプロイ後の学習画面を開く](http://127.0.0.1:8854/speedrun)
+
+```mermaid
+flowchart LR
+    Starter["Starter 展開"] --> Edit["TODO を実装"]
+    Edit --> Test["ローカルテスト"]
+    Test --> Deploy["学習者ビルドを起動"]
+    Deploy --> Devnet["Devnet で照合"]
+    Devnet --> Recover["Close・Sweep で返却"]
+```
+
 Docker Desktop、同期済みの kaspa-dev-lab Devnet v2.1.0、稼働中の REST／Indexer、既存 Faucet の Docker ボリュームを用意します。Mac の Docker から Borsh wRPC は host.docker.internal:17310、REST は host.docker.internal:8000 を使います。既存インフラの起動手順は [プロジェクトの接続ガイド](../getting-started.md) を参照してください。
 
 リポジトリのルートから実行します。`<新規ディレクトリ>` は手元の未作成パスに置き換えてください。

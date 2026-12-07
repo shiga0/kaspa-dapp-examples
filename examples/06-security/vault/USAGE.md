@@ -1,6 +1,16 @@
 # Vault の使い方
 
-1. 既存 kaspa-dev-lab と Miner を起動済みの状態で `docker compose up -d --build` を実行します。**Wallet** を作り、Faucet から 10 KAS と手数料分を超える資金を受け取ります。検証では 13 KAS を使いました。
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/vault)
+
+```mermaid
+flowchart LR
+    Deposit["Deposit · 10 KAS"] --> Vaulted["Vaulted UTXO"]
+    Vaulted -->|Hot · Request Withdrawal| Pending["Pending UTXO"]
+    Pending -->|待機後 · Finalize Withdrawal| Withdrawn["指定先に出金"]
+    Pending -->|Recovery · Emergency Recovery| Recovered["Cold Wallet に回収"]
+```
+
+1. [起動手順](../../../docs/getting-started.md) に沿ってアプリを用意し、**Wallet** を作ります。Faucet から 10 KAS と手数料分を受け取ります。検証では 13 KAS を使いました。
 2. **Security → Vault** で **Generate Keys** を押します。Hot、Recovery の公開鍵と Cold アドレスを確認します。**Compile** はプレビュー、**Create Vault** は入力した DAA 待機期間を使う Vaulted／Pending のスクリプトを設定します。
 3. **Deposit · 10 KAS** を押し、**Refresh** で Vaulted が承認されたことを確認します。**Test Unauthorized Withdrawal** は Hot Key の署名があっても直接送金できないことを実ノードで確認します。
 4. **Request Withdrawal** を押し、**Refresh** で Pending へ移行したことを確認します。Covenant ID と 10 KAS は維持され、outpoint が変わります。

@@ -1,11 +1,13 @@
 # Node Connection の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/node-connection)
+
 Node Connection は、アプリから既存の Kaspa ノードに情報を取りにいけるか確かめる画面です。ウォレットやテスト KAS は不要です。
 
 ## 操作手順
 
 1. [共通の起動手順](../../../docs/getting-started.md)に従ってアプリを起動します。
-2. トップページの **Node Connection** を開き、**Refresh** を押します。
+2. **Refresh** を押します。
 3. **Connected** が表示され、**Network** が `devnet`、**Node version** が既存ノードの `2.1.0` と一致することを確認します。
 4. 後続サンプルを使う場合は **UTXO index** が **Enabled** であることも確認します。
 

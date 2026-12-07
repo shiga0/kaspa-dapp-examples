@@ -6,7 +6,7 @@
 
 ## 起動と操作
 
-1. `docker compose up -d --build` で起動し、`http://127.0.0.1:8787` を開きます。
+1. [起動手順](../../../docs/getting-started.md)に沿ってアプリを用意し、[Voting（8860）](http://127.0.0.1:8860/voting) を開きます。
 2. Wallet を生成して Faucet で入金します。初期化は 1 KAS をロックし、手数料と釣り銭を含めて賄える成熟済みのウォレット入力が一つ必要です。
 3. **Governance → Voting** で **Compile** を押すと、初期状態の bytecode と P2SH アドレスが表示されます。**Create Voting** で初期化し、**Refresh** で承認と未使用状態を確認します。
 4. **Vote Yes → Vote No → Vote Yes** の順に操作し、各回の承認を確認します。履歴には消費入力、後続出力、手数料、Covenant ID、変更前後の状態が表示されます。**Test Invalid Vote** では両方の票を同時に増やす案をローカルで検証します。

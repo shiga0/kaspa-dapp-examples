@@ -1,5 +1,7 @@
 # Asset Composability の使い方
 
+- ポート 8860 のアプリ · [Asset Composability を開く](http://127.0.0.1:8860/asset-composability)
+
 1. ローカル Devnet の **Wallet** を作成し、**Assets → Asset Composability** を開きます。**Generate Participants** で Issuer、Alice、Bob、Carol のアドレスを確認します。
 2. 例では Faucet で Issuer に5 KAS、Alice と Bob に各3 KAS、Carol に **2.08 KAS と3 KASを別々の払い出し**で取得します。2.08 KAS は交換用、3 KAS は後続移転の費用用です。承認まで待ちます。
 3. **Deploy Token → Initial Mint** で1,000 KCT を発行します。**Refresh** で genesis と Asset ID を控えます。

@@ -15,7 +15,9 @@ Cold Key が回収後の出力を管理します。Recovery Key は回収の指�
 
 保護された入力は常に入力 0、対応する元本は出力 0 です。遷移は入力二つと出力二つに制限し、アプリは別の通常 UTXO を手数料入力として追加します。資金元に釣り銭を戻す構築を採用しました。Script が保護入力と出力の額を一致させるため、保護元本を費用へ振り替えられません。スポンサー自身の費用はスポンサーが選びます。
 
-絶対 locktime は特定の DAA または時刻を起点にできますが、この機能の待機は **実際の Pending UTXO の DAA** が起点です。v2.1.0 の sequence 検査は `評価 DAA >= Pending UTXO の DAA + delay` で成熟します。CSV は sequence の相対下限を要求し、無効化フラグを拒否します。DAA は正確な秒数を保証しません。待機後は通常出金と緊急回収の双方が可能になり、同じ Pending UTXO を奪い合います。一方が承認されれば、もう一方は同じ出力を消費できません。早期発見や手数料競争で回収が優先される保証はありません。 [Silverscript v1.0.0](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/TUTORIAL.md) · [Covenant 宣言](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/DECL.md) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) · [v2.1.0 の sequence 検証](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/consensus/src/processes/transaction_validator/tx_validation_in_utxo_context.rs)
+絶対 locktime は特定の DAA または時刻を起点にできますが、この機能の待機は **実際の Pending UTXO の DAA** が起点です。v2.1.0 の sequence 検査は `評価 DAA >= Pending UTXO の DAA + delay` で成熟します。CSV は sequence の相対下限を要求し、無効化フラグを拒否します。DAA は正確な秒数を保証しません。
+
+待機後は通常出金と緊急回収の双方が可能になり、同じ Pending UTXO を奪い合います。一方が承認されれば、もう一方は同じ出力を消費できません。早期発見や手数料競争で回収が優先される保証はありません。 [Silverscript v1.0.0](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/TUTORIAL.md) · [Covenant 宣言](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/DECL.md) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) · [v2.1.0 の sequence 検証](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/consensus/src/processes/transaction_validator/tx_validation_in_utxo_context.rs)
 
 ## Ethereum・Bitcoin との比較
 

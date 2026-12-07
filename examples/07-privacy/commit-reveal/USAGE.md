@@ -1,5 +1,7 @@
 # Commit-Reveal の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/commit-reveal)
+
 1. Wallet で開発用ウォレットを作り、**Privacy → Native Commit-Reveal** を開きます。
 2. **Generate Participants** を押します。Faucet から Owner に 3 KAS を超える額、Executor に手数料用 KAS を払い出します。
 3. 1バイトのメッセージを16進数で入力し、**Generate Salt** を押します。**Calculate / Verify Commitment** はタブ内で SHA-256 を計算します。必要なら **Export Opening** で開示情報を手元に控えます。

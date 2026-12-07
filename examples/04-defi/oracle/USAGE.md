@@ -1,5 +1,7 @@
 # Native Oracle の使い方
 
+- ポート 8860 のアプリ · [Native Oracle を開く](http://127.0.0.1:8860/oracle)
+
 1. 既存のローカル Devnet とアプリを起動し、Wallet で一時ウォレットを作ります。DeFi の **Native Oracle** を開き、**Generate Participants** を押します。
 2. **Fund aggregator** から開発用 KAS を取得します。1 KAS の Feed と 1 KAS の支払いを一つずつ試す場合は、手数料の余裕を含め 5 KAS を用意します。
 3. Publisher A に 5000000、B に 5100000、C に 20000000 を入力します。それぞれで同じ **Report round** を指定し、**Sign Report** を押します。**Verify Signed Report** で個別に確認し、**Verify Reports and Calculate Median** で 0.05100000 USD を確認します。

@@ -2,6 +2,17 @@
 
 [Phase 11](phase-11-ticket-verification.md) separates browser session state, submission intent and verifiable public results. The browser and server retain temporary credentials. The reusable [session helper](../examples/03-assets/shared/verification/session.py) stores public fields in an atomically replaced journal and retries read-only observations with a deadline.
 
+```mermaid
+flowchart LR
+    Intent["Record intent"] --> Submit["Submit once"]
+    Submit --> Journal["Record TXID or mark pending"]
+    Journal --> Rest["REST accepting block"]
+    Rest --> Rpc["wRPC chain and live UTXO"]
+    Rpc --> Next["Record result and continue"]
+    Journal -.->|No TXID| Lookup["Reconcile with app history or ledger"]
+    Lookup --> Rest
+```
+
 1. Keep the same app process and Chrome profile while keys are in use. Record participant public addresses and check that they match on resume.
 2. Record Faucet and mutation intent before the request, then save the TXID. A pending journal entry with no TXID requires reconciliation with public app history or the ledger. Do not blindly resend it.
 3. Poll REST for the accepting block and ask wRPC whether the block is on the virtual chain. Poll the UTXO index for the old input's disappearance and the current output's amount, Script and Covenant ID.
@@ -24,15 +35,12 @@
 Use the running app container with the repo's current image, or a separate localhost app when the existing container contains sessions that must survive. The Node suite reads its module from stdin in `/app`; this resolves the intentionally container-relative imports. Python tests get the container source path from `__file__`.
 
 ```sh
-app=kaspa-pq-verification
-for test in $(find examples -name '*.test.mjs'); do
-  docker exec -i -w /app "$app" node --input-type=module - < "$test" || break
-done
-for test in $(find examples \( -name policy.py -o -name escrow_test.py -o -name script_probe.py \)); do
-  docker exec -i "$app" python3 -I -c "__file__='/app/${test#examples/}'; import sys; exec(sys.stdin.read())" < "$test" || break
-done
-python3 -B examples/03-assets/shared/verification/test_session.py
+docker ps --format '{{.Names}} {{.Ports}}'
+# 末尾の引数を、検証対象の現行アプリのコンテナ名に置き換える
+sh scripts/release-regression.sh kaspa-final-readiness-node-connection-1
 ```
+
+このコマンドは既存の JavaScript と Python／VM／共通セッションのテストを実行します。Speedrun の Starter テストは [Speedrun の手順](speedrun-kaspa/getting-started.md) に沿って別に実行します。未完成 Starter の失敗は想定内です。
 
 HTTP checks use GET only. To test a non-Devnet setting without connecting to another network, start a temporary isolated app with an unreachable loopback RPC endpoint and check for HTTP 403 on Devnet-only routes. Browser scripts require `websockets`, a local Chrome CDP port, and the matching app port from the report. See the environment variables and setup in [Getting Started](getting-started.md).
 

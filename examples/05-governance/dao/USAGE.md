@@ -1,5 +1,7 @@
 # Native DAO の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/dao)
+
 1. ローカル Devnet のアプリで **Wallet** を開き、Founder の開発用ウォレットを作成します。
 2. **Faucet** で Founder にテスト KAS を入金し、承認を待ちます。提案1件につき1 KASの状態出力とネットワーク手数料が必要です。投票手数料も Founder の通常 UTXO が負担します。
 3. **Governance → Native DAO** を開き、**Generate Participants** で参加者を生成します。メンバー欄で Alice、Bob、Carol、Dave の公開鍵を確認します。

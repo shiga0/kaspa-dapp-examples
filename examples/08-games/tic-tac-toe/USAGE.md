@@ -1,5 +1,7 @@
 # Tic-Tac-Toe の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/tic-tac-toe)
+
 1. **Wallet** で開発用ウォレットを作り、トップページの **Games → Tic-Tac-Toe** を開きます。
 2. **Generate Players** を押します。**Players and fee wallets** の Owner と Executor のアドレスに Faucet から資金を用意します。Owner の単独 UTXO が 3 KAS と初期化手数料を上回る必要があります。複数試合を行う場合は、その試合数に見合う大きさの入力を用意してください。
 3. DAA 下限を入力して **Create Game** を押します。承認待ちの間は **Refresh** を押します。ターンが表示されたら盤面の空いているセルをクリックしてください。X から始まり、承認された一手ごとに O と X が交代します。

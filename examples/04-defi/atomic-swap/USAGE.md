@@ -1,10 +1,21 @@
 # Native Atomic Swap の操作手順
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/atomic-swap)
+- このガイドの専用起動コマンドを実行した場合 · [サンプル（8800）](http://127.0.0.1:8800/atomic-swap)
+
 既存 kaspa-dev-lab を使用し、既存アプリの一時鍵を維持するため別ポートで起動します。
 
 ```sh
 docker compose build node-connection
 docker compose run -d --rm --no-deps -p 127.0.0.1:8800:8787 --name kaspa-swap-verification node-connection
+```
+
+```mermaid
+flowchart LR
+    Alice["Alice の KET"] --> Tx["双方が同じ取引に署名"]
+    Bob["Bob の KAS または KEU"] --> Tx
+    Tx --> OutA["Alice に KAS または KEU"]
+    Tx --> OutB["Bob に KET"]
 ```
 
 1. ポート8800の **Wallet** で Issuer を作り、**DeFi → Native Atomic Swap → Generate Participants** を開きます。

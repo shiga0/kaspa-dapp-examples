@@ -1,10 +1,12 @@
 # Wallet の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/wallet)
+
 Wallet で、このブラウザのセッション用の Devnet アドレスを作ります。同じブラウザで Balance、Transfer、Counter、Voting に移動すると、このウォレットを使えます。
 
 ## 操作手順
 
-1. トップページの **Wallet** を開き、**Generate wallet** を押します。
+1. **Generate wallet** を押します。
 2. **Funding address** に `kaspadev:` で始まるアドレスが表示されます。必要なら **Copy address** でコピーします。
 3. **Request Devnet test KAS** を押します。[Faucet](../faucet/USAGE.md) が開き、いま作ったアドレスが宛先に入ります。
 4. 入金の承認を確認して Wallet に戻り、**Check test funds** を押します。**spendable** が増えたら、その金額を後続サンプルで使えます。

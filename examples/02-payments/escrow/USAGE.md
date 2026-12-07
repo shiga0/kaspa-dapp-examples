@@ -1,6 +1,17 @@
 # Escrow の操作手順
 
-既存の kaspa-dev-lab と Miner が動作していることを確認し、リポジトリのルートで `docker compose up -d --build node-connection` を実行します。アプリを再起動すると一時鍵が消えるため、既存の検証資金は先に回収してください。
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/escrow)
+
+```mermaid
+flowchart LR
+    Buyer["Buyer"] -->|Deposit| Funded["Escrow UTXO · Funded"]
+    Funded -->|支払いを承認| Seller["Seller に 10 KAS"]
+    Funded -->|返金に合意| Refund["Buyer に 10 KAS"]
+    Funded -->|仲裁| Seller
+    Funded -->|仲裁| Refund
+```
+
+起動が必要な場合は [起動手順](../../../docs/getting-started.md) を参照してください。
 
 1. Wallet で Buyer を作成します。Faucet で Buyer に10 KASより多く入金し、承認を待ちます。4経路を続けて試す場合は、手数料分を含めて45 KASが目安です。
 2. トップページの **Payments → Escrow** を開き、**Generate Participants** で Seller と Arbiter を生成します。**Compile** でソースとバイトコードを確認できます。

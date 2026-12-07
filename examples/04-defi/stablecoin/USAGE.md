@@ -1,5 +1,7 @@
 # Native Stablecoin の使い方
 
+- ポート 8860 のアプリ · [Native Stablecoin を開く](http://127.0.0.1:8860/stablecoin) · [Stablecoin Oracle を開く](http://127.0.0.1:8860/stablecoin-oracle)
+
 1. Wallet で一時ウォレットを作り、**Native Stablecoin** で **Generate Participants** を押します。Issuer に16 KAS、Alice に17 KAS、Bob に10 KAS を用意すれば、2ポジションと分割・返済の例を試せます。
 2. 同じブラウザの **Stablecoin Oracle** で参加者を作成し、模擬価格 90000000 を入力して **Initialize Feed** を押します。承認後、Stablecoin に戻って **Initialize Zero-Supply Authority** を実行します。
 3. Alice に担保 500000000 sompi と300単位を指定し、**Lock Collateral and Mint** を押します。次に Bob に 400000000 sompi と200単位を指定します。取引ごとに承認を待ち、**Refresh** で同じ Asset ID の残高、供給500単位、債務500単位を確認します。

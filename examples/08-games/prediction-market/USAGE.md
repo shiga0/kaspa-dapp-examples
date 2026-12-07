@@ -1,5 +1,7 @@
 # Prediction Market の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/prediction-market)
+
 1. **Games → Prediction Market** で **Generate Participants** を押します。Owner に Feed 1 KAS、Market 3 KAS とそれぞれの手数料を上回るテスト資金を用意します。Executor にも別途手数料用の UTXO を用意します。
 2. Round 1 の模擬価格を入力し **Initialize Oracle Round 1** を押します。例えば `4000000` は 0.04 USD です。承認後に **Create Market** を押します。
 3. Alice と Bob を選び、それぞれ1回だけ **Register Prediction** を押します。両方が承認されたら **Close Registration** を押します。

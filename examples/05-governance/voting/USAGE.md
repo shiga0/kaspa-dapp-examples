@@ -1,11 +1,20 @@
 # Voting の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/voting)
+
 Simple Voting は、賛成・反対を Covenant UTXO の状態として更新する学習用サンプルです。同じ人が繰り返し投票できます。
+
+```mermaid
+flowchart LR
+    Create["Create Voting"] --> Start["初期 UTXO · YES 0 / NO 0"]
+    Start -->|Vote Yes| Yes["後継 UTXO · YES 1 / NO 0"]
+    Start -->|Vote No| No["後継 UTXO · YES 0 / NO 1"]
+```
 
 ## 投票ボタンを押せる状態にする
 
 1. **Wallet** で **Generate wallet** を押し、[Faucet](../../01-basics/faucet/USAGE.md) でテスト KAS を受け取ります。取引が承認され、残高を使えるようになったことを確かめます。
-2. トップページの **Governance → Voting** を開きます。**Compile** でソースと bytecode を確認できます。投票を作る前にコンパイルボタンを押す必要はありません。
+2. ソースと bytecode を見たい場合は **Compile** を押します。Vote の作成に必要なコンパイルはアプリ内で行われます。
 3. **Create Voting · lock 1 KAS** を押します。初期化には 1 KAS のロック額、手数料、釣り銭を賄える単一の成熟済み UTXO が必要です。
 4. **Refresh** を押して **Accepted** と **YES 0 / NO 0** を確認します。この状態で **Vote Yes** と **Vote No** が有効になります。
 

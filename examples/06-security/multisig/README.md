@@ -4,9 +4,13 @@
 
 ## 仕様と方式
 
-Kaspa Script の `OpCheckMultiSig` は、鍵リストを順方向に走査し、一つの鍵位置を使って次の署名へ進みます。署名の並びは鍵の登録順に対応させ、登録する鍵自体も重複させない必要があります。このサンプルでは **Silverscript の個別 `checkSig`** を選び、二人の枠と署名を明示しました。P2SH の redeem script は三つの x-only 公開鍵が相互に異なることと、枠番号が `0 ≤ first < second ≤ 2` を満たすことを検証します。その後、各枠に対応する公開鍵と Schnorr 署名を検証します。同じ人物を二つの枠に指定すると要件を満たせません。 [Kaspa v2.1.0 Opcode 実装](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/crypto/txscript/src/opcodes/mod.rs) · [マルチ署名 VM 実装](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/crypto/txscript/src/lib.rs) · [Silverscript v1.0.0](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/TUTORIAL.md)
+Kaspa Script の `OpCheckMultiSig` は、鍵リストを順方向に走査し、一つの鍵位置を使って次の署名へ進みます。署名の並びは鍵の登録順に対応させ、登録する鍵自体も重複させない必要があります。
 
-WASM SDK の `createInputSignature` に SIGHASH ALL を指定します。署名対象には支出入力・参照する UTXO 情報と出力を含む取引の内容が入り、送金先や金額の変更を検出します。アプリは提案 ID と入力を照合し、枠番号ごとに部分署名を保持します。再提案で署名は空になり、古い提案 ID は拒否されます。クリック順に関係なく、送信時は枠番号の順に二つを並べます。公式 Python SDK がコンパイルした ABI に従って呼び出しスクリプトを作り、WASM SDK で P2SH の redeem script を追加します。署名作成後、確定させるのはノードの検証と REST／wRPC での承認です。 [WASM 署名 API](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/wallet/core/src/wasm/signer.rs) · [Sighash 実装](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/consensus/core/src/hashing/sighash.rs)
+このサンプルでは **Silverscript の個別 `checkSig`** を選び、二人の枠と署名を明示しました。P2SH の redeem script は三つの x-only 公開鍵が相互に異なることと、枠番号が `0 ≤ first < second ≤ 2` を満たすことを検証します。その後、各枠に対応する公開鍵と Schnorr 署名を検証します。同じ人物を二つの枠に指定すると要件を満たせません。 [Kaspa v2.1.0 Opcode 実装](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/crypto/txscript/src/opcodes/mod.rs) · [マルチ署名 VM 実装](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/crypto/txscript/src/lib.rs) · [Silverscript v1.0.0](https://github.com/kaspanet/silverscript/blob/v1.0.0/docs/TUTORIAL.md)
+
+WASM SDK の `createInputSignature` に SIGHASH ALL を指定します。署名対象には支出入力・参照する UTXO 情報と出力を含む取引の内容が入り、送金先や金額の変更を検出します。アプリは提案 ID と入力を照合し、枠番号ごとに部分署名を保持します。再提案で署名は空になり、古い提案 ID は拒否されます。
+
+クリック順に関係なく、送信時は枠番号の順に二つを並べます。公式 Python SDK がコンパイルした ABI に従って呼び出しスクリプトを作り、WASM SDK で P2SH の redeem script を追加します。署名作成後、確定させるのはノードの検証と REST／wRPC での承認です。 [WASM 署名 API](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/wallet/core/src/wasm/signer.rs) · [Sighash 実装](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/consensus/core/src/hashing/sighash.rs)
 
 ## Ethereum との比較
 

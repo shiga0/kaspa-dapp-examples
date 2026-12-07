@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-現行の構成図、コンポーネントと信頼境界は [Common Architecture](architecture/README.md) を参照してください。ここではフェーズごとの採用理由と接続設定を記録します。
+最初に [全体構成図](architecture/README.md) で、ブラウザ・アプリ・Devnet の関係を確認できます。このページは、接続設定と各フェーズの技術選定を調べるための資料です。起動と操作は [起動手順](getting-started.md) から始めます。
 
 ## Phase 0 Node Connection
 
@@ -18,7 +18,7 @@ Rusty Kaspa v2.1.0 のリリースノートは Devnet での Toccata 有効化�
 
 ## Phase 1 と kaspa-dev-lab
 
-アプリの Compose プロジェクトは既存インフラから独立しています。Docker Desktop のホスト経由で既存サービスのループバック公開に接続し、各インフラサービスは kaspa-dev-lab が管理します。wRPC はネットワーク照合、UTXO の取得とトランザクション送信に使います。履歴検索に使える REST のうち、Phase 1 は `POST /transactions/acceptance` を使い、報告された承認ブロックの仮想チェーン所属を wRPC で照合します。鍵はアプリメモリにのみ存在し、ブラウザが持つのは一時セッションと公開情報です。
+アプリの Compose プロジェクトは既存インフラから独立しています。Docker Desktop のホスト経由で既存サービスのループバック公開に接続し、各インフラサービスは kaspa-dev-lab が管理します。wRPC はネットワーク照合、UTXO の取得とトランザクション送信に使います。履歴検索に使える REST のうち、Phase 1 は `POST /transactions/acceptance` を使い、報告された承認ブロックの仮想チェーン所属を wRPC で照合します。一時ウォレットの鍵はアプリメモリに保持します。ブラウザは一時セッションと公開情報を扱います。
 
 | 接続設定 | 既定値 |
 |---|---|
@@ -90,7 +90,7 @@ WASM SDK が KET/KAS と KET/KEU の取引を組み立て、双方が同じ TXID
 
 ### Native DAO
 
-`/dao` は既存のローカル Devnet 接続、Wallet、Faucet を用い、Python SDK v2.1.0 で提案の Silverscript をコンパイルし、WASM SDK v2.1.0 で genesis と投票トランザクションを構築・署名します。提案の中身を表すコミットメントと、メンバーの投票済みビット・票数を含む単一 Covenant UTXO を提案ごとに持ちます。REST の承認ブロックを wRPC と照合し、UTXO の outpoint・Covenant ID・元本額・Script が一致した状態を表示します。Vault と同様に元本を維持し、手数料用の通常 UTXO を別に使用します。History は Wallet セッションに保存します。Treasury と提案実行は将来の対象です。
+`/dao` は既存のローカル Devnet 接続、Wallet、Faucet を用い、Python SDK v2.1.0 で提案の Silverscript をコンパイルし、WASM SDK v2.1.0 で genesis と投票トランザクションを構築・署名します。提案の中身を表すコミットメントと、メンバーの投票済みビット・票数を含む単一 Covenant UTXO を提案ごとに持ちます。REST の承認ブロックを wRPC と照合し、UTXO の outpoint・Covenant ID・元本額・Script が一致した状態を表示します。Vault と同様に元本を維持し、手数料用の通常 UTXO を別に使用します。History は Wallet セッションに保存します。Phase 16 の画面は提案・投票を扱います。Phase 27 では別画面に、承認済み提案による KAS 支出を追加しました。汎用の提案実行は研究範囲です。[Treasury 検証](phase-27-treasury-verification.md)
 
 ### Post-Quantum Vault 暗号ラボ
 

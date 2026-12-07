@@ -1,5 +1,8 @@
 # はじめに
 
+- ポート 8860 のアプリ · [Scaffold を開く](http://127.0.0.1:8860/scaffold)
+- このガイドの専用起動コマンドを実行した場合 · [専用起動の Scaffold を開く](http://127.0.0.1:8850/scaffold)
+
 既存 kaspa-dev-lab の Devnet、Miner、Indexer、REST が動いていることを確認します。このワークスペースはサービスを重複して作りません。
 
 ```sh

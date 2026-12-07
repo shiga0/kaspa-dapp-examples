@@ -1,5 +1,7 @@
 # DAO Treasury の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/treasury)
+
 1. Wallet で一時ウォレットを作り、Governance の **DAO Treasury** で **Generate Participants** を実行します。10 KASを入れ、2 KAS追加し、支払提案と全額終了を試す場合は Founder に25 KAS、Executor に5 KASを用意します。
 2. **Initialize Governance** で Registry を作成し、承認を待って **Refresh** します。Deposit を 1000000000 sompi にして **Initialize Treasury** を押します。2 KASを追加する場合は 200000000 sompi を指定して **Deposit** を押します。
 3. 提案の題名・説明・受取役を指定します。2 KASの支払いなら 200000000 sompi を設定し、待機 DAA と提案者を選んで **Create Proposal** を押します。

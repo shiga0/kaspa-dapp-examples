@@ -1,10 +1,21 @@
 # Native NFT Marketplace の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/marketplace)
+- このガイドの専用起動コマンドを実行した場合 · [サンプル（8796）](http://127.0.0.1:8796/marketplace)
+
 既存の kaspa-dev-lab を起動し、別ポートでアプリを動かします。
 
 ```sh
 docker compose build node-connection
 docker compose run -d --rm --no-deps -p 127.0.0.1:8796:8787 --name kaspa-marketplace-verification node-connection
+```
+
+```mermaid
+flowchart LR
+    Seller["Seller の NFT"] -->|Create Listing| Listed["出品 UTXO"]
+    Listed -->|Buy NFT| Buyer["Buyer に NFT"]
+    Listed -->|購入と同じ取引| Payment["Seller に代金"]
+    Listed -->|Cancel Listing| Seller
 ```
 
 1. ポート8796の **Wallet** で Issuer を作ります。**Assets → NFT Marketplace → Generate Participants** で Seller、Buyer、Buyer2 を生成します。

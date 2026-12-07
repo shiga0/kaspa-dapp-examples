@@ -1,5 +1,7 @@
 # Multisig の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/multisig)
+
 1. 既存 Devnet とアプリを起動し、**Wallet** を生成して **Faucet** から 10 KAS とロック手数料を超える KAS を受け取ります。3 ペアを続けて試す場合は 40 KAS が目安です。
 2. **Security → Multisig → Generate Signers** を押します。Alice、Bob、Carol の三つの公開鍵と各アドレスが表示されます。**Compile** で bytecode と Multisig アドレスを確認できます。
 3. **Create Multisig · lock 10 KAS** を押し、**Refresh** で入金の承認とロック outpoint を確認します。

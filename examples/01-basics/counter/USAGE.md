@@ -1,6 +1,15 @@
 # Counter の使い方
 
-Counter では、Covenant UTXO の状態を `0 → 1` と更新します。画面には現在の状態と、更新に使った取引の履歴が表示されます。
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/counter)
+
+```mermaid
+flowchart LR
+    Create["Create Counter"] --> Old["状態 UTXO · Count 0"]
+    Old -->|Add 1 · 旧出力を消費| New["後継 UTXO · Count 1"]
+    Old -.->|Test invalid +2 locally| Reject["ローカルで拒否"]
+```
+
+Count と outpoint が変わり、Covenant ID は維持されます。
 
 ## 操作手順
 

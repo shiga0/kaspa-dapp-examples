@@ -1,20 +1,26 @@
 # 起動手順
 
+## この Mac で今すぐ開く
+
+[稼働中の現行版のサンプル一覧（8860）](http://127.0.0.1:8860/)から画面を選びます。たとえば [Payment（8860）](http://127.0.0.1:8860/payment) を開けます。8787 には既存セッションのために旧アプリを残しています。README と操作ガイドは、現行版と同じ 8860 へ案内します。
+
+## 新規環境でポート 8860 に起動する
+
 必要なものは Docker Desktop と Compose v2、および稼働中の kaspa-dev-lab（Rusty Kaspa Devnet v2.1.0）です。コンテナ内で Node.js と WASM・Python SDK を使います。次の起動例はアプリを初めて起動するときのものです。稼働中のアプリに維持すべき一時セッションがある場合は、下のチェックリストに従ってください。
 
 ```sh
 cp -n .env.example .env
 docker compose config --quiet
-docker compose up --build -d
-curl -fsS http://127.0.0.1:8787/api/node
+APP_PORT=8860 docker compose up --build -d
+curl -fsS http://127.0.0.1:8860/api/node
 docker compose logs node-connection
 ```
 
-ブラウザで http://127.0.0.1:8787 を開き、**Refresh** で再取得します。未同期のノードでも RPC が応答すれば接続成功として表示し、同期状態を別に示します。
+ブラウザで [サンプル一覧（8860）](http://127.0.0.1:8860/) を開き、**Refresh** で再取得します。未同期のノードでも RPC が応答すれば接続成功として表示し、同期状態を別に示します。
 
 | 変数 | 既定値 | 用途 |
 |---|---|---|
-| `APP_PORT` | `8787` | Mac のブラウザ・HTTP ポート |
+| `APP_PORT` | `8787` | Compose の既定値。README とこのガイドの起動コマンドでは `8860` を明示 |
 | `KASPA_RPC_HOST` | `host.docker.internal` | コンテナから見たノードのホスト名または IPv4 |
 | `KASPA_RPC_PORT` | `17310` | 既存ノードの wRPC ポート |
 | `KASPA_RPC_ENCODING` | `borsh` | `borsh` または `json` |

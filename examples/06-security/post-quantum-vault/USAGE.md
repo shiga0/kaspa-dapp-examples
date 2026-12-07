@@ -1,5 +1,7 @@
 # Post-Quantum Vault 暗号ラボの使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/post-quantum-vault)
+
 1. ローカルアプリの **Wallet** で開発用ウォレットを生成します。残高は不要です。
 2. トップページの **Security → Post-Quantum Vault** を開きます。
 3. **ML-DSA-44** または **SLH-DSA-SHA2-128s** を選び、**Generate Key** を押します。

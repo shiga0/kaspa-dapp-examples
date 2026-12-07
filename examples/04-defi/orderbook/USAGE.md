@@ -1,5 +1,16 @@
 # Native Orderbook の使い方
 
+- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/orderbook)
+- このガイドの専用起動コマンドを実行した場合 · [サンプル（8802）](http://127.0.0.1:8802/orderbook)
+
+```mermaid
+flowchart LR
+    Token["Seller の Token UTXO"] --> List["出品 UTXO"]
+    List -->|全量約定| Full["Buyer の Token ＋ Seller の代金"]
+    List -->|部分約定| Partial["決済出力 ＋ 残注文 UTXO"]
+    List -->|取消| Cancel["Seller に Token を返却"]
+```
+
 既存の kaspa-dev-lab を利用し、別ポートで起動します。
 
 ```sh
