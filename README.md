@@ -9,7 +9,7 @@ cp -n .env.example .env
 docker compose up --build -d
 ```
 
-Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Borsh wRPC on port 17310. Docker Desktop resolves the host as `host.docker.internal`. For Simnet or Testnet, set the endpoint, encoding, and expected network in `.env`. Node Connection rejects Mainnet and network mismatches. Wallet and transfer features require Devnet.
+Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Borsh wRPC on port 17310. Docker Desktop resolves the host as `host.docker.internal`. Use a local Devnet for the DApp samples and verification. Node Connection rejects Mainnet and network mismatches.
 
 - [Getting started and troubleshooting](docs/getting-started.md)
 - [Architecture and technology choices](docs/architecture.md)
@@ -33,3 +33,17 @@ Open http://127.0.0.1:8787. The defaults target a local Devnet node exposing Bor
 - [Security · Multisig](examples/06-security/multisig/README.md)
 - [Security · Vault](examples/06-security/vault/USAGE.md)
 - [Security · Post-Quantum Vault laboratory](examples/06-security/post-quantum-vault/USAGE.md)
+
+## Reference and verification
+
+The supported sample environment is local Kaspa Devnet v2.1.0 with Docker Compose, the existing kaspa-dev-lab, Borsh wRPC, REST/Simply Kaspa Indexer, and the official WASM and Python SDKs v2.1.0. The browser groups the samples into Basics, Payments, Assets, DeFi, Governance and Security.
+
+Phase 0–17 contains 18 phases and 22 browser samples. At the sample level, 17 are Verified on Devnet, 4 are Partial, and 1 is Experimental. Planned work is tracked separately. [Sample inventory](docs/sample-inventory.md) · [Phase 18 review](docs/phase-18-architecture-review.md)
+
+- [Common architecture](docs/architecture/README.md) · [Capability matrix](docs/capability-matrix.md) · [Design patterns](docs/design-patterns/README.md)
+- [Asset composability](docs/asset-composability.md) · [Security model](docs/security/README.md) · [Mass and fees](docs/performance/README.md) · [UTXO concurrency](docs/utxo-concurrency.md)
+- [Verification framework](docs/verification-framework.md) · [Known limitations](docs/known-limitations.md) · [Research backlog](docs/research/backlog.md) · [Mastering Kaspa map](docs/mastering-kaspa-map.md)
+
+### Contributing
+
+For a sample change, document the supported version, inputs and outputs, security invariants, steps and verification layer. Start with synthetic tests. Keep keys and session credentials out of reports and preserve existing live sessions. [Sample template](docs/design-patterns/dapp-template.md) · [Repository guidance](AGENTS.md)

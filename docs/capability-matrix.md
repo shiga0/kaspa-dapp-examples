@@ -1,0 +1,59 @@
+# Capability Matrix
+
+V は実 Devnet の記録で動作を確認、L はアプリ・合成 UTXO・ローカル VM の確認、I はコードで使用するが当該能力を単独で検証していない、— は対象外または記録なしです。P2PK と Schnorr は通常の資金入力・受取を含みます。複数署名は Script が複数の役割を要求する場合を指し、単に別々の入力に署名する場合とは分けます。Hash Commitment は提案・メタデータ・イベントなど明示的なコミットメントです。状態継承は Covenant の後継出力を対象とします。Covenant は KIP-20 の binding を指します。CLTV は絶対 DAA 下限、CSV 欄は相対 Sequence と ageDaa の検証を含みます。Atomic Settlement は異なる資産または支払と資産移転が一つの取引で成立する場合を指します。Storage Mass は専用の分解測定がない場合 I としています。SDK が集約 mass を返すことと Storage Mass 単独の評価は区別します。
+
+各行の実測・異常系証跡は[棚卸し](sample-inventory.md)へ。例えば PQ ラボの L は BLAKE3 プリミティブの VM 試験です。契約による支出の V を意味しません。
+
+## 支出条件と時間制約
+
+| サンプル | UTXO | P2PK | P2SH | Schnorr | 複数署名 | CLTV | CSV | Covenant |
+|---|---|---|---|---|---|---|---|---|
+| Node Connection | — | — | — | — | — | — | — | — |
+| Wallet | — | — | — | — | — | — | — | — |
+| Balance | V | — | — | — | — | — | — | — |
+| UTXO Management | V | — | — | — | — | — | — | — |
+| Transfer | V | V | — | V | — | — | — | — |
+| Faucet | V | V | — | V | — | — | — | — |
+| Counter | V | V | V | V | — | — | — | V |
+| Voting Level 1 | V | V | V | V | — | — | — | V |
+| Timelock | V | V | V | V | — | V | — | — |
+| Multisig | V | V | V | V | V | — | — | — |
+| Vault | V | V | V | V | — | — | V | V |
+| Escrow | V | V | V | V | V | — | — | V |
+| Crowdfunding | V | V | V | V | — | V | — | V |
+| Native Token | V | V | V | V | — | — | — | V |
+| Native NFT | V | V | V | V | — | — | — | V |
+| Native Ticket | V | V | V | V | V | — | — | V |
+| NFT Marketplace | V | V | V | V | — | — | — | V |
+| Native Atomic Swap | V | V | V | V | — | — | — | V |
+| Native Orderbook | V | V | V | V | — | — | — | V |
+| Native AMM | V | V | V | V | — | — | — | V |
+| Native DAO | V | V | V | V | — | — | — | V |
+| Post-Quantum Vault | — | — | — | — | — | — | — | — |
+
+## 状態、費用、接続
+
+| サンプル | Covenant ID | Genesis | Silverscript | 状態継承 | Transaction Introspection | Hash Commitment | Atomic Settlement | Storage Mass | Borsh wRPC | REST | Indexer |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Node Connection | — | — | — | — | — | — | — | — | V | — | — |
+| Wallet | — | — | — | — | — | — | — | — | V | — | — |
+| Balance | — | — | — | — | — | — | — | — | V | — | — |
+| UTXO Management | — | — | — | — | — | — | — | — | V | — | — |
+| Transfer | — | — | — | — | — | — | — | L | V | V | V |
+| Faucet | — | — | — | — | — | — | — | L | V | V | V |
+| Counter | V | V | V | V | V | — | — | I | V | V | V |
+| Voting Level 1 | V | V | V | V | V | — | — | I | V | V | V |
+| Timelock | — | — | V | — | V | — | — | I | V | V | V |
+| Multisig | — | — | V | — | — | — | — | I | V | V | V |
+| Vault | V | V | V | V | V | — | — | I | V | V | V |
+| Escrow | V | V | V | — | V | — | — | I | V | V | V |
+| Crowdfunding | V | V | V | V | V | — | — | I | V | V | V |
+| Native Token | V | V | V | V | V | — | — | I | V | V | V |
+| Native NFT | V | V | V | V | V | V | — | I | V | V | V |
+| Native Ticket | V | V | V | V | V | V | — | I | V | V | V |
+| NFT Marketplace | V | V | V | V | V | V | V | I | V | V | V |
+| Native Atomic Swap | V | V | V | V | V | — | V | I | V | V | V |
+| Native Orderbook | V | V | V | V | V | — | V | I | V | V | V |
+| Native AMM | V | V | V | V | V | — | V | I | V | V | V |
+| Native DAO | V | V | V | V | V | V | — | I | V | V | V |
+| Post-Quantum Vault | — | — | L | — | — | L | — | — | — | — | — |

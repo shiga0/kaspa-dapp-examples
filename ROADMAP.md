@@ -5,7 +5,7 @@
 | 0 | 既存ノードへの読み取り専用接続、Docker Compose、基本ドキュメント |
 | 1 | Wallet、Balance、UTXO Management、Transfer、ローカル Faucet。Devnet 実送金と承認を [検証済み](docs/phase-1-verification.md) |
 | 2 | Silverscript のコンパイルと Counter の Devnet 状態遷移を [検証済み](docs/phase-2-counter-verification.md) |
-| 3 | Voting Level 1 を [Devnet で検証済み](docs/phase-3-voting-verification.md)。Voting Rights・Lifecycle は設計候補。Payment、Escrow、Crowdfunding は今後の対象 |
+| 3 | Voting Level 1 を [Devnet で検証済み](docs/phase-3-voting-verification.md)。固定メンバーによる Voting Rights は Phase 16。期限を含む Lifecycle は設計候補 |
 | 4 | Timelock Level 1。絶対 DAA と所有者署名を使ったロック・回収を [Devnet で検証済み](docs/phase-4-timelock-verification.md) |
 | 5 | Multisig Level 1。2-of-3 の全3ペアと UTXO の支出を [Devnet で検証済み](docs/phase-5-multisig-verification.md) |
 | 6 | Basic Vault。相対 DAA による正常出金と Cold 回収を [Devnet で検証済み](docs/phase-6-vault-verification.md) |
@@ -20,7 +20,10 @@
 | 15 | Native AMM Level 1。手数料なしの単一プール。Level 2 の 0.3% 手数料、Level 3 の LP 出し入れ、Level 4 の LP Token は未実装。 [検証記録](docs/phase-15-amm-verification.md) |
 | 16 | Native DAO。固定メンバー投票と提案。Level 3 Treasury と Level 4 Proposal Execution は未達。 [検証記録](docs/phase-16-dao-verification.md) |
 | 17 | Post-Quantum Vault。Level 1 の暗号ラボを実装。Level 2 の実ノード認証、Level 3 Vault、Level 4 Hybrid は未達。 [検証記録](docs/phase-17-post-quantum-vault-verification.md) |
+| 18 | Architecture Review。Phase 0〜17 を棚卸しし、安全な回帰テストを再実行。 [レビュー](docs/phase-18-architecture-review.md) |
 | 将来 | Mintable Token、NFT Collection、Auctions、Orderbook、AMM、Lending、DAO Treasury・Execution、Post-Quantum Vault、ZK Applications |
+
+Phase 0〜17 の18フェーズは Verified 13、Partial 4、Experimental 1です。Phase 1 の5サンプルを分けた結果と分類の根拠は [棚卸し](docs/sample-inventory.md)、未達と研究候補は [Known Limitations](docs/known-limitations.md) と [Research Backlog](docs/research/backlog.md) に記載しています。
 
 学習テーマは Basics、Payments、Assets、DeFi、Governance、Security、Privacy、Games を予定しています。各サンプルの着手時に、ネットワーク上の機能、必要な依存、検証方法、制約を確認します。
 

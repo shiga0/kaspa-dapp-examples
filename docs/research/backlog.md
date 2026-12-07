@@ -1,0 +1,19 @@
+# Research Backlog
+
+以下は研究課題です。実装時期や採用方式は未決定です。[未達項目](../known-limitations.md)
+
+| 課題 | 既存成果と問題 | 必要な前提・検証方法 |
+|---|---|---|
+| Covenant Composability | 同一系譜の継承は確認、異種アプリ相互認証は未達 | 正規テンプレート・genesis・入出力を固定。別 ID と正規別 genesis で故障注入 |
+| Native Asset Standard | 現在はサンプル専用の資産契約 | 発行と状態スキーマ、burn/transfer、ABI と indexer 表現を明文化し独立実装で確認 |
+| Token Interoperability | 専用 KET 間で名称が共通 | 異種 Token の明示的な受入・出力保全、価格・数量整合性 |
+| NFT Interoperability | Marketplace は専用 NFT | Phase 10 など異なる系譜の出品、取消、所有権継続、メタデータの検証 |
+| Shared State Contention | 競合勝者は実測、負荷曲線は未測定 | 独立／共有入力を区別して再構築率、レイテンシ、検証者コストを測る |
+| Storage Mass Optimization | 記録は主に集約 mass | 入出力と値の分布を固定したリプレイ。compute と storage の明示的な計測 |
+| Deadline Enforcement | Crowdfunding は厳密な上限が未達 | バージョンで利用可能な条件を確認し、前後と競合を直接検証 |
+| Permissionless Treasury | DAO の可決と否決のみ | 可決権消費、Covenant 系譜の相互照合、固定額支払いと残高維持 |
+| Oracle | 現実のイベントはオフチェーン | 出典・署名、鮮度、故障時の挙動を固定し古い値／改変を試験 |
+| Lending | Token と担保遷移が個別に存在 | 正規価格・過少担保・清算と優先順位、競合返済を検証 |
+| Stablecoin | KAS とサンプル資産の交換のみ | 外部価値参照と担保・発行・償還ルール、危機時シナリオを検証 |
+| Zero-Knowledge Proof | PQ 調査・Covenant サンプルは存在 | 対象 v2.1.0 の検証方式、公開入力の結合、異常 proof と費用を確認 |
+| Post-Quantum Authentication | 標準署名ラボと BLAKE3 の VM 試験 | KAT、既知方式の Script、支出意図の拘束、使い捨て鍵状態と回復を検証 |

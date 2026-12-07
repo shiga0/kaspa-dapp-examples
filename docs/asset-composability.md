@@ -1,0 +1,18 @@
+# Asset Composability
+
+名前、表示用メタデータ、数量の一致だけでは同じ資産と判定できません。各契約の P2SH テンプレート、Covenant ID、正規 genesis の outpoint と、許可された状態遷移を個別に照合します。[KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md)
+
+| サンプル | 利用する契約 | 同一系譜内で確認 | サンプル横断の境界 |
+|---|---|---|---|
+| Native Token | [固定供給 Token](../examples/03-assets/token/contracts/fixed-supply.sil) | genesis、移転、分割、結合、数量保存 | Swap・Orderbook・AMM の KET とは別 genesis と Script |
+| Native NFT | [単一 NFT](../examples/03-assets/nft/contracts/singleton.sil) | 単一状態の所有者移転、メタデータ・ID 継続 | Marketplace の listing 状態に直接移す経路は未確認 |
+| Ticket | [AdmissionTicket](../examples/03-assets/ticket/contracts/ticket.sil) | 同じイベントと NFT 系譜で譲渡、署名による一度の引換 | Marketplace NFT としての入出庫は未確認 |
+| Marketplace | [MarketNft](../examples/03-assets/marketplace/contracts/listing.sil) | 専用 NFT の発行→出品→購入または取消、元本・ID 継続 | Phase 10 の既存 NFT を受け付ける変換契約なし |
+| Atomic Swap | [SwapToken](../examples/04-defi/atomic-swap/contracts/token.sil) | 同一取引で専用 KET と KAS、または KET と KEU を原子的に決済 | Phase 9 Token の支出条件や別チェーン資産は未確認 |
+| Orderbook | [BookToken](../examples/04-defi/orderbook/contracts/order.sil) | 専用 KET の注文・部分約定・残量・取消 | Phase 9 や Swap の系譜は受入実証なし |
+| AMM | [NativePool](../examples/04-defi/amm/contracts/pool.sil) | 専用 KET の pool と circulating 状態、Reserve の実 KAS と数量の拘束 | 別 Token 系譜との互換、LP Token、外部送金先への一般化は未確認 |
+| DAO | [Proposal](../examples/05-governance/dao/contracts/proposal.sil) | 提案単位の Covenant と公開鍵による投票 | Token 加重、Treasury 資産を支出する相互連携は未実装 |
+
+## コンセンサスとアプリの責務
+
+KIP-20 の genesis 検査は、出力に宣言された ID と authorizing input・対象出力から算出した ID の整合性を確認します。第三者が別の正当な genesis を作ることは可能で、利用者が信頼する発行元・シリーズの認証は別です。契約が後継テンプレート、数量、ID、出力先を制約し、アプリは選択対象の Script、Covenant ID、outpoint と承認を読み合わせます。実ノードで偽 ID や不正増量を拒否したケースと、正当な別 genesis を混ぜるケースは個別です。後者を未試験とした AMM・Orderbook の記録を共通保証として扱いません。[Token 検証](phase-9-token-verification.md) · [Orderbook 検証](phase-14-orderbook-verification.md) · [AMM 検証](phase-15-amm-verification.md)

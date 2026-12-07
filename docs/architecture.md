@@ -1,13 +1,8 @@
 # アーキテクチャ
 
-## Phase 0 Node Connection
+現行の構成図、コンポーネントと信頼境界は [Common Architecture](architecture/README.md) を参照してください。ここではフェーズごとの採用理由と接続設定を記録します。
 
-```mermaid
-flowchart LR
-  B[Mac のブラウザ] -->|HTTP 127.0.0.1:8787| A[Compose の Node.js サービス]
-  A -->|公式 WASM SDK / Borsh wRPC| H[host.docker.internal:17310]
-  H --> K[既存の kaspad 2.1.0 / Devnet]
-```
+## Phase 0 Node Connection
 
 Node.js の標準 HTTP モジュールが画面と固定の `GET /api/node` を提供します。公式 WASM SDK 2.1.0 の `getServerInfo` でバージョン、ネットワーク、同期、UTXO Index を取得し、ネットワーク照合の後に `getBlockDagInfo` で virtual DAA score、ブロック・ヘッダー件数、sink と DAG tips を取得します。64-bit カウンターは JSON で十進文字列として渡します。[RPC モデル](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/rpc/core/src/model/message.rs)
 
@@ -22,17 +17,6 @@ Node.js の標準 HTTP モジュールが画面と固定の `GET /api/node` を�
 Rusty Kaspa v2.1.0 のリリースノートは Devnet での Toccata 有効化を記載しています。Covenant IDs の仕様は KIP-20 を参照します。Phase 0 の RPC 読み取りによる観測範囲はノード情報と DAG 情報までです。コントラクト付き UTXO の生成・消費によるコンセンサス検証は Phase 2 の対象です。[リリースノート](https://github.com/kaspanet/rusty-kaspa/releases/tag/v2.1.0) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) · [公式 Silverscript ガイド](https://github.com/kaspanet/docs/blob/main/content/docs/toccata/silverscript.mdx)
 
 ## Phase 1 と kaspa-dev-lab
-
-```mermaid
-flowchart LR
-    Browser[ブラウザ / Samples] -->|HTTP 127.0.0.1:8787| App[kaspa-dapp-examples / Node.js + WASM SDK]
-    App -->|wRPC / 17310| Node[kaspa-dev-lab / kaspad]
-    App -->|HTTP / 8000 / 承認照会| Rest[kaspa-dev-lab / REST]
-    Rest --> DB[(既存 PostgreSQL)]
-    Indexer[既存 Indexer] --> DB
-    Indexer --> Node
-    Miner[既存 CPU Miner] -->|内部 gRPC / 16310| Node
-```
 
 アプリの Compose プロジェクトは既存インフラから独立しています。Docker Desktop のホスト経由で既存サービスのループバック公開に接続し、各インフラサービスは kaspa-dev-lab が管理します。wRPC はネットワーク照合、UTXO の取得とトランザクション送信に使います。履歴検索に使える REST のうち、Phase 1 は `POST /transactions/acceptance` を使い、報告された承認ブロックの仮想チェーン所属を wRPC で照合します。鍵はアプリメモリにのみ存在し、ブラウザが持つのは一時セッションと公開情報です。
 

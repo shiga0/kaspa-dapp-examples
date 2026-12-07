@@ -9,7 +9,7 @@ cp -n .env.example .env
 docker compose up --build -d
 ```
 
-http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポート 17310 で公開するローカル Devnet ノード向けです。Docker Desktop では `host.docker.internal` がホストを指します。Simnet や Testnet を使う場合は、`.env` で接続先、エンコード方式、期待するネットワークを指定してください。Node Connection は Mainnet とネットワーク不一致を拒否し、Wallet と送金機能は Devnet を要求します。
+http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポート 17310 で公開するローカル Devnet ノード向けです。Docker Desktop では `host.docker.internal` がホストを指します。DApp サンプルと検証はローカル Devnet で実行してください。Node Connection は Mainnet とネットワーク不一致を拒否します。
 
 - [起動手順とトラブルシューティング](docs/getting-started.md)
 - [構成と技術選定](docs/architecture.md)
@@ -44,3 +44,17 @@ http://127.0.0.1:8787 を開きます。初期設定は、Borsh wRPC をポー�
 | Security · Multisig | [異なる二人の署名で 10 KAS のロックを支出](examples/06-security/multisig/USAGE.md) |
 | Security · Vault | [待機付き出金と Cold 回収](examples/06-security/vault/USAGE.md) |
 | Security · Post-Quantum Vault | [暗号ラボで耐量子署名を検証](examples/06-security/post-quantum-vault/USAGE.md) |
+
+## 技術リファレンスと検証状況
+
+対象環境はローカル Kaspa Devnet v2.1.0、Docker Compose、既存の kaspa-dev-lab、Borsh wRPC、REST／Simply Kaspa Indexer、公式 WASM・Python SDK v2.1.0 です。画面は Basics、Payments、Assets、DeFi、Governance、Security に分類しています。
+
+Phase 0〜17 は18フェーズ、22サンプルです。サンプル単位では Verified 17、Partial 4、Experimental 1。Planned は将来の項目として管理しています。[棚卸し](docs/sample-inventory.md) · [Phase 18 レビュー](docs/phase-18-architecture-review.md)
+
+- [共通アーキテクチャ](docs/architecture/README.md) · [Capability Matrix](docs/capability-matrix.md) · [設計パターン](docs/design-patterns/README.md)
+- [資産互換性](docs/asset-composability.md) · [セキュリティモデル](docs/security/README.md) · [Mass と手数料](docs/performance/README.md) · [UTXO の並列性](docs/utxo-concurrency.md)
+- [検証基盤](docs/verification-framework.md) · [既知の制約](docs/known-limitations.md) · [研究課題](docs/research/backlog.md) · [Mastering Kaspa 対応表](docs/mastering-kaspa-map.md)
+
+### コントリビューション
+
+サンプルを変更するときは対応バージョン、入出力、支出条件、再現手順、検証レイヤーを記録してください。合成 UTXO の試験から始め、既存のライブセッションを維持します。秘密鍵とブラウザ認証情報は報告に含めません。[サンプル雛形](docs/design-patterns/dapp-template.md) · [リポジトリ方針](AGENTS.md)
