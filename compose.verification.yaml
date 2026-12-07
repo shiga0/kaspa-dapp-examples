@@ -1,0 +1,9 @@
+services:
+  node-connection:
+    image: ${KASPA_VERIFICATION_IMAGE:-kaspa-dapp-verification-app}
+    pull_policy: never
+
+volumes:
+  faucet-state:
+    external: true
+    name: ${KASPA_VERIFICATION_FAUCET_VOLUME:-kaspa-dapp-examples_faucet-state}

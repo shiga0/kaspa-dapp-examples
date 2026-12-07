@@ -3,11 +3,11 @@
 - ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/atomic-swap)
 - このガイドの専用起動コマンドを実行した場合 · [サンプル（8800）](http://127.0.0.1:8800/atomic-swap)
 
-既存 kaspa-dev-lab を使用し、既存アプリの一時鍵を維持するため別ポートで起動します。
+通常は上の 8860 の画面で進めます。検証セッションを分ける場合だけ、次のコマンドで専用アプリを起動します。
 
 ```sh
-docker compose build node-connection
-docker compose run -d --rm --no-deps -p 127.0.0.1:8800:8787 --name kaspa-swap-verification node-connection
+sh scripts/verification-app.sh build
+sh scripts/verification-app.sh start kaspa-swap-verification 8800
 ```
 
 ```mermaid
@@ -18,7 +18,7 @@ flowchart LR
     Tx --> OutB["Bob に KET"]
 ```
 
-1. ポート8800の **Wallet** で Issuer を作り、**DeFi → Native Atomic Swap → Generate Participants** を開きます。
+1. サンプルと同じポートの **Wallet** で Issuer を作り、**DeFi → Native Atomic Swap → Generate Participants** を開きます。
 2. **Fund** リンクから、Issuer に数 KAS、Bob に50 KASと手数料を賄える額を順に入金します。
 3. KET を選び **Deploy Token → Refresh → Distribute Token**。もう一度 Refresh して Alice の100 KETを確認します。
 4. **100 KET for 50 KAS → Create Swap → Preview Swap**。入力、宛先、金額、手数料を確認し、**Sign as Alice → Sign as Bob → Execute Swap**。**Verify Swap** で決済を確認します。

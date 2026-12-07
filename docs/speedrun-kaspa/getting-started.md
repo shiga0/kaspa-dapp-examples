@@ -1,7 +1,6 @@
 # はじめての Speedrun Kaspa
 
-- ポート 8860 のアプリ · [課題一覧を開く](http://127.0.0.1:8860/speedrun)
-- このガイドの専用起動コマンドを実行した場合 · [デプロイ後の学習画面を開く](http://127.0.0.1:8854/speedrun)
+[課題一覧（8860）](http://127.0.0.1:8860/speedrun) は普段使いアプリにあります。課題を読むだけなら追加起動は不要です。以下の手順で編集した Starter を実 Devnet で試すときだけ、専用の学習者ビルドを起動します。
 
 ```mermaid
 flowchart LR
@@ -31,7 +30,9 @@ sh speedrun/devtool.sh deploy /tmp/kaspa-learning
 sh speedrun/devtool.sh status
 ```
 
-[Learning Dashboard](http://127.0.0.1:8854/speedrun) を開きます。複数人が同じ Mac を使うときは、起動前に `SPEEDRUN_CONTAINER` と `SPEEDRUN_PORT` を別々に設定します。標準以外の Faucet ボリュームは `SPEEDRUN_FAUCET_VOLUME` で指定します。
+[Learning Dashboard](http://127.0.0.1:8854/speedrun) を開きます。学習者アプリは Docker Desktop の **kaspa-dapp-verification** に表示されます。[検証アプリの停止手順](../getting-started.md#検証用アプリの起動と停止)
+
+複数人が同じ Mac を使うときは、起動前に `SPEEDRUN_CONTAINER` と `SPEEDRUN_PORT` を別々に設定します。標準以外の Faucet ボリュームは `SPEEDRUN_FAUCET_VOLUME` で指定します。
 
 1. **00** はダッシュボードで実ノードと Indexer を確認します。
 2. **01** は Wallet を作り、Faucet から 5 KAS を取得して承認を待ちます。Transfer で画面表示の Faucet アドレスへ 1 KAS を送り、承認後にダッシュボードで `Verified` を確認します。この時点では change を残します。Scaffold で残余を Sweep し、承認後にダッシュボードで `Completed` を確認します。
@@ -40,3 +41,5 @@ sh speedrun/devtool.sh status
 各送金では Preview → Sign → Submit → Refresh の順に進みます。承認待ちでは同じ操作を再送せず Refresh します。課題 01/02 が Verified になる前に該当 UTXO を使うと、ライブ照合のやり直しが必要です。鍵を持つブラウザとアプリのセッションは全資金を返却するまで維持します。CLI の verify は接続確認で、学習の達成はブラウザの Check Current Session を使います。
 
 接続できない場合は出力の node エラーと indexed エラーを分けて読みます。Docker ホストからポート公開、ネットワーク名、ノード同期、Indexer と REST の稼働順を確認します。別のポートに既存アプリがあるときは、上書きせず新しいコンテナ名とポートを指定します。
+
+[Scaffold と Speedrun の分離範囲](../architecture/README.md#scaffold-と-speedrun-の分離範囲)

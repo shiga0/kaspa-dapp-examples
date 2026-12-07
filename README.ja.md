@@ -34,7 +34,7 @@ curl -fsS http://127.0.0.1:8000/info/health
 ```sh
 cp -n .env.example .env
 docker compose config --quiet
-APP_PORT=8860 docker compose up --build -d
+APP_PORT=8860 docker compose -p kaspa-dapp-examples up --build -d
 curl -fsS http://127.0.0.1:8860/api/node
 ```
 
@@ -49,15 +49,10 @@ curl -fsS http://127.0.0.1:8860/api/node
 
 ### 4. 次に試すものを選ぶ
 
+普段は `kaspa-dapp-examples` の1コンテナで、完成済みサンプル、Scaffold、Speedrun の課題一覧を開けます。別のコンテナが必要なのは、編集した Speedrun の Starter をデプロイするときや、検証セッションを分けたいときです。
+
 - **完成済み DApp を触る**。[Counter の画面](http://127.0.0.1:8860/counter) や [Escrow の画面](http://127.0.0.1:8860/escrow) を開き、[各サンプルの使い方](#各サンプルの使い方) に沿って操作します。
-- **Scaffold Kaspa で DApp 開発の土台を使う**。起動したアプリの [Scaffold を開く](http://127.0.0.1:8860/scaffold)。専用インスタンスを起動する場合は、同じリポジトリのルートから次を実行し、新しいブラウザプロファイルで [ポート 8850 の Scaffold](http://127.0.0.1:8850/scaffold) を開きます。[Counter の操作手順](docs/scaffold-kaspa/getting-started.md)
-
-  ```sh
-  sh scaffold/devtool.sh setup
-  sh scaffold/devtool.sh dev
-  sh scaffold/devtool.sh verify
-  ```
-
+- **Scaffold Kaspa で DApp 開発の土台を使う**。[Scaffold（8860）を開く](http://127.0.0.1:8860/scaffold)。[Counter の操作と専用起動](docs/scaffold-kaspa/getting-started.md)
 - **Speedrun Kaspa で自分でコードを書く**。まず [課題一覧](http://127.0.0.1:8860/speedrun) を開けます。課題を進めるには、同じルートで次を実行します。`/tmp/kaspa-learning` は未作成の作業ディレクトリに置き換えられます。
 
   ```sh
@@ -76,9 +71,11 @@ curl -fsS http://127.0.0.1:8860/api/node
 - [セキュリティ](docs/security.md)
 - [ロードマップ](ROADMAP.md)
 
+別インスタンスが必要なときは [検証アプリの起動と停止](docs/getting-started.md#検証用アプリの起動と停止) を使います。新規の検証用アプリは Docker Desktop の `kaspa-dapp-verification` にまとまります。[Scaffold と Speedrun の分離範囲](docs/architecture/README.md#scaffold-と-speedrun-の分離範囲)
+
 ## 各サンプルの使い方
 
-画面リンクは上の起動コマンドで指定するポート 8860 を使います。✅ は記載した範囲を検証済み、🟡 は部分実装、🔬 は実験、📖 は研究資料です。MVP は記載の課題やテンプレートに限定します。[検証記録](docs/release/verification-summary.md)
+画面リンクはポート 8860 を使います。カテゴリ番号は一覧の分類です。目的の画面から始め、各ガイドの準備手順を確認してください。✅ は記載した範囲を検証済み、🟡 は部分実装、🔬 は実験、📖 は研究資料です。MVP は記載の課題やテンプレートに限定します。[検証記録](docs/release/verification-summary.md) · [操作ガイドの再検証](docs/usage-verification.md)
 
 [01. Basics](#01-basics) · [02. Payments](#02-payments) · [03. Assets](#03-assets) · [04. DeFi](#04-defi) · [05. Governance](#05-governance) · [06. Security](#06-security) · [07. Privacy](#07-privacy) · [08. Games](#08-games) · [09. Advanced Cryptography](#09-advanced-cryptography) · [10. Developer Tools](#10-developer-tools)
 

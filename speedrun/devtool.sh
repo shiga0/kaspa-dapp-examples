@@ -3,7 +3,7 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 port=${SPEEDRUN_PORT:-8854}
-container=${SPEEDRUN_CONTAINER:-kaspa-speedrun}
+container=${SPEEDRUN_CONTAINER:-kaspa-speedrun-workspace}
 [ "$(printf '%s' "$port" | tr -d '0-9')" = '' ] && [ -n "$port" ] || exit 2
 case ${1:-list} in
   list) printf '%s\n' '00 Hello Kaspa' '01 Wallet & Transfer' '02 Build a Counter' ;;
@@ -32,11 +32,11 @@ case ${1:-list} in
     [ "$js" -eq 0 ] && [ "$vm" -eq 0 ] || exit 1
     if [ "$1" = deploy ]; then
       docker build -t "$container" -f speedrun/Dockerfile "$scratch"
-      docker run -d --name "$container" --init --read-only --cap-drop ALL --security-opt no-new-privileges:true \
-        -p "127.0.0.1:$port:8787" -v "${SPEEDRUN_FAUCET_VOLUME:-kaspa-dapp-examples_faucet-state}:/app/faucet-state" \
-        -e KASPA_FAUCET_DIRECTORY=/app/faucet-state -e KASPA_NETWORK=devnet \
-        -e KASPA_RPC_HOST=host.docker.internal -e KASPA_RPC_PORT=17310 \
-        -e KASPA_REST_URL=http://host.docker.internal:8000 "$container"
+      KASPA_VERIFICATION_IMAGE=$container \
+      KASPA_VERIFICATION_FAUCET_VOLUME=${SPEEDRUN_FAUCET_VOLUME:-kaspa-dapp-examples_faucet-state} \
+      KASPA_RPC_URL='' KASPA_RPC_HOST=host.docker.internal KASPA_RPC_PORT=17310 KASPA_RPC_ENCODING=borsh \
+      KASPA_REST_URL=http://host.docker.internal:8000 \
+        sh scripts/verification-app.sh start "$container" "$port"
       printf 'http://127.0.0.1:%s/speedrun\n' "$port"
     fi
     ;;

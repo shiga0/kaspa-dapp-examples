@@ -3,11 +3,11 @@
 - ポート 8860 のアプリ · [Native AMM を開く](http://127.0.0.1:8860/amm) · [Advanced AMM を開く](http://127.0.0.1:8860/advanced-amm)
 - このガイドの専用起動コマンドを実行した場合 · [Native AMM（8804）](http://127.0.0.1:8804/amm)
 
-既存の kaspa-dev-lab を利用し、別ポートでアプリを起動します。
+通常は上の 8860 の画面で進めます。検証セッションを分ける場合だけ、次のコマンドで専用アプリを起動します。
 
 ```sh
-docker compose build node-connection
-docker compose run -d --rm --no-deps -p 127.0.0.1:8804:8787 --name kaspa-amm-verification node-connection
+sh scripts/verification-app.sh build
+sh scripts/verification-app.sh start kaspa-amm-verification 8804
 ```
 
 1. Native AMM と同じポートの **Wallet** で Issuer を作成し、**Generate Participants** を押します。

@@ -11,6 +11,8 @@ flowchart LR
 
 Count と outpoint が変わり、Covenant ID は維持されます。
 
+この画面の Counter にはロック元本を回収する操作がありません。終了時に回収まで試したい場合は、[Scaffold の Counter](../../../docs/scaffold-kaspa/getting-started.md)を使ってください。
+
 ## 操作手順
 
 1. [Wallet](../wallet/USAGE.md) を作り、[Faucet](../faucet/USAGE.md) で入金します。初期化には 1 KAS のロック額、手数料、釣り銭を賄える単一の成熟済み UTXO が必要です。

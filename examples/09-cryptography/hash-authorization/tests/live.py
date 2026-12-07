@@ -173,7 +173,7 @@ async def main():
             await verify(row)
             return row
 
-        await page('/cryptography', 'document.querySelector("#hash-run") !== null')
+        await page('/cryptography', 'typeof document.querySelector("#hash-run")?.onclick === "function"')
         await js('document.querySelector("#hash-run").click()')
         await wait('document.querySelector("#hash-result").textContent.includes("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")')
         await js('document.querySelector("#lamport-generate").click()')

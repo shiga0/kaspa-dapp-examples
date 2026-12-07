@@ -6,9 +6,9 @@ port=${SCAFFOLD_PORT:-8850}
 container=${SCAFFOLD_CONTAINER:-kaspa-scaffold-workspace}
 
 case ${1:-help} in
-  setup) docker compose build node-connection ;;
+  setup) sh scripts/verification-app.sh build ;;
   dev)
-    docker compose run -d --rm --no-deps -p "127.0.0.1:$port:8787" --name "$container" node-connection
+    sh scripts/verification-app.sh start "$container" "$port"
     printf 'http://127.0.0.1:%s/scaffold\n' "$port" ;;
   compile)
     if [ "$#" -ne 2 ]; then printf 'Usage: sh scaffold/devtool.sh compile arguments.json\n' >&2; exit 2; fi

@@ -29,3 +29,5 @@ flowchart LR
 | Arbitrate to Seller | Seller と Arbiter | Seller |
 
 預託中に **Test Unauthorized Spend** を押すと、破損した署名の決済をローカル Devnet ノードへ送信して拒否を確認できます。取引説明はオフチェーンです。一時鍵の有効期限は画面に表示されます。有効期限やアプリの再起動までに決済と資金返却を終えてください。
+
+入金・決済が HTTP 502 などで結果不明になったら、同じブラウザで **Refresh** し、履歴の TXID と現在の Escrow UTXO を先に確認します。次の預託は、前の決済が承認され、対象出力が消費済みと確認してから作ります。

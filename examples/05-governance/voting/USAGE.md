@@ -11,6 +11,8 @@ flowchart LR
     Start -->|Vote No| No["後継 UTXO · YES 0 / NO 1"]
 ```
 
+この画面には投票状態のロック額を回収する操作がありません。作成する場合は Devnet のテスト資金を使ってください。
+
 ## 投票ボタンを押せる状態にする
 
 1. **Wallet** で **Generate wallet** を押し、[Faucet](../../01-basics/faucet/USAGE.md) でテスト KAS を受け取ります。取引が承認され、残高を使えるようになったことを確かめます。

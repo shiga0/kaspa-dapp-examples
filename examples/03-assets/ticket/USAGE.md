@@ -3,14 +3,14 @@
 - ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/ticket)
 - このガイドの専用起動コマンドを実行した場合 · [サンプル（8798）](http://127.0.0.1:8798/ticket)
 
-既存の kaspa-dev-lab を利用します。別ポートでアプリを起動します。
+通常は上の 8860 の画面で進めます。検証セッションを分ける場合だけ、次のコマンドで専用アプリを起動します。
 
 ```sh
-docker compose build node-connection
-docker compose run -d --rm --no-deps -p 127.0.0.1:8798:8787 --name kaspa-ticket-verification node-connection
+sh scripts/verification-app.sh build
+sh scripts/verification-app.sh start kaspa-ticket-verification 8798
 ```
 
-1. ポート8798の **Wallet** で Organizer を作成します。**Assets → Native Ticket → Generate Participants → Create Event** を実行します。
+1. サンプルと同じポートの **Wallet** で Organizer を作成します。**Assets → Native Ticket → Generate Participants → Create Event** を実行します。
 2. **Fund** から Organizer、Alice、Bob に順に5 KASを目安に入金します。Validator は受付署名を担当し、手数料を払いません。
 3. **Compile → Issue Ticket**。承認後、**Verify Ticket** で genesis と Unused 状態を確認します。
 4. Recipient を Bob にして **Transfer Ticket**。承認後、**Sign as Owner → Sign as Validator → Redeem Ticket → Refresh** の順に実行し、Used を確認します。

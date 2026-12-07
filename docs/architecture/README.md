@@ -90,3 +90,16 @@ flowchart LR
 ```
 
 Covenant ID と状態 Script、元本額、現在の outpoint を照合します。UI と REST の履歴は探索と表示に使われます。どの genesis を正規と認識するかはサンプルごとの公開識別子と作成経路を確認してください。[KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md) · [v2.1.0](https://github.com/kaspanet/rusty-kaspa/releases/tag/v2.1.0)
+
+## Scaffold と Speedrun の分離範囲
+
+普段は `kaspa-dapp-examples` の1コンテナが、完成済みサンプル、Scaffold のワークスペース、Speedrun の課題一覧を提供します。Devnet 基盤は別の `kaspa-dev-lab` を共有します。
+
+| 対象 | いま分けられる単位 | 現在の依存 |
+|---|---|---|
+| [Scaffold](../../scaffold/README.md) | `scaffold/` に CLI、`examples/scaffold/` に画面・ワークスペース・契約テンプレート。専用コンテナで同じアプリを起動できる | 共通の HTTP サーバー、Devnet API、Wallet、Faucet、SDK と承認照会 |
+| [Speedrun](../../speedrun/README.md) | `speedrun/` に教材と CLI、`examples/speedrun/` に画面・Starter・テスト・達成判定。編集したコードを別の学習者コンテナで実行できる | 共通アプリのイメージを土台にし、Counter の課題は Scaffold ワークスペースを再利用する |
+
+現在分けられるのは、コードの責務、ブラウザセッション、起動するコンテナです。両者を別リポジトリとして単独で公開するには、共通ランタイムのバージョン付き配布と、Wallet・Faucet・承認結果を扱う API の契約が必要です。Speedrun は Scaffold に依存するため、分離するなら先に Scaffold のワークスペース API とテンプレートの互換条件を固定し、次に Speedrun をその利用側へ移します。
+
+将来分離しても、Kaspa ノード、Indexer、REST、Miner を重複起動する必要はありません。運用上の分離は [検証アプリの起動と停止](../getting-started.md#検証用アプリの起動と停止)を参照してください。

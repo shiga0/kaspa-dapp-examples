@@ -34,7 +34,7 @@ Switch to the **kaspa-dapp-examples repository root**, where this README and `co
 ```sh
 cp -n .env.example .env
 docker compose config --quiet
-APP_PORT=8860 docker compose up --build -d
+APP_PORT=8860 docker compose -p kaspa-dapp-examples up --build -d
 curl -fsS http://127.0.0.1:8860/api/node
 ```
 
@@ -49,15 +49,10 @@ curl -fsS http://127.0.0.1:8860/api/node
 
 ### 4. Choose what to try next
 
+One `kaspa-dapp-examples` container serves the finished samples, Scaffold, and the Speedrun catalog. Use another instance to deploy an edited Speedrun starter or isolate a verification session.
+
 - **Try the finished DApps.** Open [Counter](http://127.0.0.1:8860/counter) or [Escrow](http://127.0.0.1:8860/escrow) and follow its guide in the [sample list](#sample-guides).
-- **Use Scaffold Kaspa as a development workspace.** [Open Scaffold in the running app](http://127.0.0.1:8860/scaffold). For a dedicated instance, run the following from the same repository root and use a fresh browser profile to open [Scaffold on port 8850](http://127.0.0.1:8850/scaffold). [Counter walkthrough](docs/scaffold-kaspa/getting-started.md)
-
-  ```sh
-  sh scaffold/devtool.sh setup
-  sh scaffold/devtool.sh dev
-  sh scaffold/devtool.sh verify
-  ```
-
+- **Use Scaffold Kaspa as a development workspace.** [Open Scaffold on port 8860](http://127.0.0.1:8860/scaffold). [Counter walkthrough and dedicated startup](docs/scaffold-kaspa/getting-started.md)
 - **Write code with Speedrun Kaspa.** [Browse the challenges](http://127.0.0.1:8860/speedrun). To start the exercises, run the following from the repository root. You can replace `/tmp/kaspa-learning` with any new working directory.
 
   ```sh
@@ -75,9 +70,11 @@ curl -fsS http://127.0.0.1:8860/api/node
 - [Architecture and technology choices](docs/architecture.md)
 - [Security](docs/security.md)
 - [Roadmap](ROADMAP.md)
+For a separate test instance, use the [verification app commands](docs/getting-started.md#検証用アプリの起動と停止). New test instances share the Docker Desktop group `kaspa-dapp-verification`. [Scaffold and Speedrun separation](docs/architecture/README.md#scaffold-と-speedrun-の分離範囲)
+
 ## Sample guides
 
-Screen links use port 8860, as set by the startup command above. ✅ means verified for the stated scope, 🟡 partial, 🔬 experimental, and 📖 research. MVP applies to the listed challenges or templates. [Verification summary](docs/release/verification-summary.md)
+Screen links use port 8860. Category numbers organize the catalog. Start with the sample you want and follow its own prerequisites. ✅ means verified for the stated scope, 🟡 partial, 🔬 experimental, and 📖 research. MVP applies to the listed challenges or templates. [Verification summary](docs/release/verification-summary.md) · [Usage guide recheck](docs/usage-verification.md)
 
 [01. Basics](#01-basics) · [02. Payments](#02-payments) · [03. Assets](#03-assets) · [04. DeFi](#04-defi) · [05. Governance](#05-governance) · [06. Security](#06-security) · [07. Privacy](#07-privacy) · [08. Games](#08-games) · [09. Advanced Cryptography](#09-advanced-cryptography) · [10. Developer Tools](#10-developer-tools)
 

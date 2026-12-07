@@ -3,11 +3,11 @@
 - ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/marketplace)
 - このガイドの専用起動コマンドを実行した場合 · [サンプル（8796）](http://127.0.0.1:8796/marketplace)
 
-既存の kaspa-dev-lab を起動し、別ポートでアプリを動かします。
+通常は上の 8860 の画面で進めます。検証セッションを分ける場合だけ、次のコマンドで専用アプリを起動します。
 
 ```sh
-docker compose build node-connection
-docker compose run -d --rm --no-deps -p 127.0.0.1:8796:8787 --name kaspa-marketplace-verification node-connection
+sh scripts/verification-app.sh build
+sh scripts/verification-app.sh start kaspa-marketplace-verification 8796
 ```
 
 ```mermaid
@@ -18,7 +18,7 @@ flowchart LR
     Listed -->|Cancel Listing| Seller
 ```
 
-1. ポート8796の **Wallet** で Issuer を作ります。**Assets → NFT Marketplace → Generate Participants** で Seller、Buyer、Buyer2 を生成します。
+1. サンプルと同じポートの **Wallet** で Issuer を作ります。**Assets → NFT Marketplace → Generate Participants** で Seller、Buyer、Buyer2 を生成します。
 2. **Fund** から Issuer と Seller にそれぞれ5 KAS、Buyer に100 KASと手数料を十分に賄う額を払い出します。払い出しは順番に行い、承認を待ちます。
 3. **Compile → Mint NFT**。承認後、Recipient を Seller にして **Transfer NFT**。次に価格100 KASで **Create Listing**。各取引後に **Refresh** で承認を確認します。
 4. **Verify Listing** で出品状態とメタデータを照合し、Buyer を選択して **Buy NFT**。履歴に NFT 出力0、Seller 支払出力1、手数料と mass が出ます。

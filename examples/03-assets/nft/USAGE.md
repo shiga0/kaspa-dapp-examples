@@ -3,14 +3,14 @@
 - ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/nft)
 - このガイドの専用起動コマンドを実行した場合 · [サンプル（8794）](http://127.0.0.1:8794/nft)
 
-既存の kaspa-dev-lab を利用します。他のアプリの一時鍵を維持するには別ポートで起動し、Faucet を共有するアプリ間の払い出しは順番に行います。
+通常は上の 8860 の画面で進めます。検証セッションを分ける場合だけ、次のコマンドで専用アプリを起動します。
 
 ```sh
-docker compose build node-connection
-docker compose run -d --rm --no-deps -p 127.0.0.1:8794:8787 --name kaspa-nft-verification node-connection
+sh scripts/verification-app.sh build
+sh scripts/verification-app.sh start kaspa-nft-verification 8794
 ```
 
-1. `http://127.0.0.1:8794/wallet` で Issuer を作成します。**Assets → Native NFT → Generate Participants** で Alice と Bob を作ります。
+1. サンプルと同じポートの **Wallet** で Issuer を作成します。**Assets → Native NFT → Generate Participants** で Alice と Bob を作ります。
 2. 役ごとの **Fund** リンクから目安5 KASずつ払い出し、承認を待ちます。**Compile** で Silverscript とバイトコードを確認できます。
 3. **Mint NFT** を実行し、**Refresh** で genesis が承認されたことを確認します。Gallery の資産選択欄には、所有者と Asset ID が表示されます。
 4. **Verify NFT** を押し、genesis、lineage、JSON、画像の照合結果を確認します。Metadata JSON の表示から、ハッシュの対象となる情報を確認できます。

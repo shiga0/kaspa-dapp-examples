@@ -12,3 +12,5 @@
 8. 残る支払いは **Refund Payment** で回収し、**Close Feed** で Oracle の元本を回収します。Aggregator と Consumer の通常 KAS を **Return KAS to Faucet** から返却します。承認を待ってからセッションを終了します。
 
 取引ごとに TXID と承認を確認してから次に進みます。アプリ再起動で一時鍵が失われます。価格は模擬データで、Consumer の最低ラウンドは観測時刻の期限上限に相当しません。
+
+価格更新の結果が HTTP 502 などで不明な場合は、**Refresh** で現在のラウンドと outpoint、履歴の TXID を照合します。更新を自動で再送せず、試験を終了する場合は未決済の支払いを Refund してから Feed を閉じます。

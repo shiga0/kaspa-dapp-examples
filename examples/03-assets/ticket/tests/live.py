@@ -10,7 +10,7 @@ from websockets.asyncio.client import connect
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "verification"))
 from session import PublicJournal, observe
 
-app = "http://127.0.0.1:8798"
+app = f"http://127.0.0.1:{int(sys.argv[3]) if len(sys.argv) > 3 else 8798}"
 
 
 async def main():

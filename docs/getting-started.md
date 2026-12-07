@@ -2,7 +2,13 @@
 
 ## この Mac で今すぐ開く
 
-[稼働中の現行版のサンプル一覧（8860）](http://127.0.0.1:8860/)から画面を選びます。たとえば [Payment（8860）](http://127.0.0.1:8860/payment) を開けます。8787 には既存セッションのために旧アプリを残しています。README と操作ガイドは、現行版と同じ 8860 へ案内します。
+[稼働中の現行版のサンプル一覧（8860）](http://127.0.0.1:8860/)から画面を選びます。たとえば [Payment（8860）](http://127.0.0.1:8860/payment) を開けます。Docker Desktop では `kaspa-dapp-examples` グループに表示されます。README と操作ガイドもこのアプリと同じ 8860 へ案内します。サンプル、Scaffold、Speedrun の課題一覧は同じアプリにあります。通常は `kaspa-dev-lab` の5コンテナと、このアプリ1個で使えます。
+
+停止中の既存アプリを再開する場合は、リポジトリのルートで次を実行します。
+
+```sh
+APP_PORT=8860 docker compose -p kaspa-dapp-examples start node-connection
+```
 
 ## 新規環境でポート 8860 に起動する
 
@@ -11,9 +17,9 @@
 ```sh
 cp -n .env.example .env
 docker compose config --quiet
-APP_PORT=8860 docker compose up --build -d
+APP_PORT=8860 docker compose -p kaspa-dapp-examples up --build -d
 curl -fsS http://127.0.0.1:8860/api/node
-docker compose logs node-connection
+docker compose -p kaspa-dapp-examples logs node-connection
 ```
 
 ブラウザで [サンプル一覧（8860）](http://127.0.0.1:8860/) を開き、**Refresh** で再取得します。未同期のノードでも RPC が応答すれば接続成功として表示し、同期状態を別に示します。
@@ -50,3 +56,17 @@ REST の接続先は `KASPA_REST_URL` で指定します。 `/info/health` の d
 6. テストは最初に[読み取り／合成 UTXO の回帰手順](verification-framework.md)を実行します。ライブ検証は資金が動くため、対象フェーズの実行順序と元セッションの継続条件を確認します。
 
 `KASPA_RPC_URL` が設定されている場合はホスト・ポートの個別変数より優先します。REST が応答しても Indexer の同期に遅れがある場合は、読み取りだけを再試行します。未承認・既知 TXID・消費済み outpoint を区別し、応答不明を根拠に別操作を発行しないでください。
+
+## 検証用アプリの起動と停止
+
+普段は [サンプル一覧（8860）](http://127.0.0.1:8860/) から全 DApp を使えます。別セッションで検証するときだけ、リポジトリのルートで次を実行します。
+
+```sh
+sh scripts/verification-app.sh build
+sh scripts/verification-app.sh start kaspa-verify-demo 8861
+sh scripts/verification-app.sh ps
+```
+
+例では [ポート 8861 のサンプル一覧](http://127.0.0.1:8861/) を専用ブラウザプロファイルで開きます。名前とポートは未使用のものを選びます。検証用アプリ、Scaffold、Speedrun の新規インスタンスは Docker Desktop の **kaspa-dapp-verification** グループに入ります。ノード、Indexer、REST は既存の kaspa-dev-lab を参照し、Faucet は既存のボリュームを共有します。
+
+資金回収と承認確認が済んだら、`docker stop kaspa-verify-demo` でその検証用アプリだけを停止します。停止で一時鍵は消えます。新規インスタンスの停止時にコンテナは自動削除されません。以前に作成済みのインスタンスのグループは作成時の設定のままです。

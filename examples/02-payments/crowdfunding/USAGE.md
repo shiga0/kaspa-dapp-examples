@@ -3,14 +3,14 @@
 - ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/crowdfunding)
 - このガイドの専用起動コマンドを実行した場合 · [サンプル（8790）](http://127.0.0.1:8790/crowdfunding)
 
-既存 kaspa-dev-lab を稼働させます。現在のアプリセッションを維持する場合は別ポートを使います。Faucet はアプリ間で共有するため、払い出しは順に実行します。
+通常は上の 8860 の画面で進めます。検証セッションを分ける場合だけ、次のコマンドで専用アプリを起動します。
 
 ```sh
-docker compose build node-connection
-docker compose run -d --rm --no-deps -p 127.0.0.1:8790:8787 --name kaspa-crowdfunding-verification node-connection
+sh scripts/verification-app.sh build
+sh scripts/verification-app.sh start kaspa-crowdfunding-verification 8790
 ```
 
-1. ブラウザでポート8790の Wallet を開き、Creator を生成します。**Payments → Crowdfunding → Generate Participants** を選択します。
+1. サンプルと同じポートの **Wallet** を開き、Creator を生成します。**Payments → Crowdfunding → Generate Participants** を選択します。
 2. 各役の **Fund** リンクから、Creator に5 KAS、Alice に35 KAS、Bob に55 KAS、Carol に25 KASを目安に順番に入金します。各入金の承認を待ちます。
 3. 名前、目標、DAA 単位の待機幅を指定します。**Compile** でバイトコードを確認し、**Create Campaign** で1 KASの状態 UTXO を作ります。**Refresh** で承認と Campaign ID を確認します。
 4. **Act as** で役を選び、**Contribute** を押します。次の拠出前に **Refresh** で承認を確認します。目標100 KASなら、Alice 30、Bob 50、Carol 20 KASを拠出し、Creator を選んで **Claim Funds** で受け取れます。
