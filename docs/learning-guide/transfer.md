@@ -14,7 +14,27 @@
 
 初期状態から手順を追うときは、Recipient と Amount を入力し Preview transfer → Sign → Broadcast on Devnet → Check acceptance。
 
-HTML の主な入力ラベルとボタンは **Recipient Devnet address**、**Amount (KAS)**、**Preview transfer**、**Sign**、**Broadcast on Devnet**、**Transaction ID**、**Check acceptance**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Recipient Devnet address** | 受取先の公開 Devnet アドレス（kaspadev:…）を入力します。 |
+| **Amount (KAS)** | 送金または払い出しの金額を KAS で入力します。手数料は別に確認します。 |
+| **Preview transfer** | 指定した宛先と金額で、入力、釣銭、手数料を含む下書きを作ります。 |
+| **Sign** | 現在の下書きに送信元ウォレットの鍵で署名します。 |
+| **Broadcast on Devnet** | 署名済み取引をローカル Devnet に提出します。送信後に承認を照会します。 |
+| **Transaction ID** | 調べたい取引の TXID を入力します。64桁の16進表記です。 |
+| **Check acceptance** | TXID から承認状況を照会します。未反映の場合は送金を再実行せず照会を待ちます。 |
+
+### 表示項目の意味
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Recipient** | 署名前の下書きに確定した公開受取先です。 |
+| **Amount** | 署名前の下書きで受取先へ渡す KAS です。 |
+| **Fee** | 取引の入力合計から出力合計を引いた手数料です。 |
+| **Change** | 受取額と手数料を除いて送信元へ戻す釣銭です。 |
+| **Inputs** | 取引が消費する候補の出力を outpoint で示します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

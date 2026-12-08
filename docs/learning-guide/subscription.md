@@ -14,7 +14,28 @@
 
 初期状態から手順を追うときは、セットアップ → 前払い → DAA 条件を確認 → 支払いまたは返金。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Plan name**、**Covenant interval (DAA units)**、**Create Plan**、**Plan**、**Billing mode**、**Subscribe**、**Subscription**、**Generate Invoice / Renew**、**Preview Payment**、**Sign and Pay Invoice**、**Cancel Future Billing**、**Deposit 6 KAS**、**Subscription UTXO**、**Fee payer for scheduled payment**、**Execute Payment**、**Cancel and Refund**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Plan name** | 購読プランの表示名を入力します。 |
+| **Covenant interval (DAA units)** | オンチェーンの支払い間隔を DAA Score の差で指定します。 |
+| **Create Plan** | 名前と周期を持つプランを登録します。 |
+| **Plan** | 申込対象のプランを選びます。 |
+| **Billing mode** | アプリからの手動請求または前払い Covenant の利用方式を選びます。 |
+| **Subscribe** | 選んだプランと請求方式で申込みを作成します。 |
+| **Subscription** | 請求、更新、取消の対象となる申込みを選びます。 |
+| **Generate Invoice / Renew** | 選択した申込みの請求書を作るか、次回分に更新します。 |
+| **Preview Payment** | 請求支払いを署名する前に取引の内容を表示します。 |
+| **Sign and Pay Invoice** | プレビュー済みの請求支払を署名して提出します。 |
+| **Cancel Future Billing** | アプリ上の今後の請求を停止します。 |
+| **Deposit 6 KAS** | 前払い方式で6 KAS を契約出力にロックします。 |
+| **Subscription UTXO** | 周期支払や返金の対象となる契約出力を選びます。 |
+| **Fee payer for scheduled payment** | 周期支払いの手数料を供給する役を選びます。 |
+| **Execute Payment** | 周期条件が成立した前払い出力から今回分を支払います。 |
+| **Cancel and Refund** | 前払い契約の取消経路を使い、残額を所定の返金先に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

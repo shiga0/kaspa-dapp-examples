@@ -14,7 +14,31 @@
 
 初期状態から手順を追うときは、3人を生成し、支出案に2人が個別署名して Submit。
 
-HTML の主な入力ラベルとボタンは **Generate Signers**、**Compile**、**Create Multisig · lock 10 KAS**、**Refresh**、**Recipient Devnet address**、**Amount (KAS, blank to spend all after fees)**、**Create Transaction**、**Sign as Alice**、**Sign as Bob**、**Sign as Carol**、**Submit Transaction**、**Test Invalid Signature**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Signers** | Alice、Bob、Carol に独立した開発用署名鍵を作ります。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Create Multisig · lock 10 KAS** | 3人中2人の署名が必要な出力に10 KAS をロックします。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Recipient Devnet address** | 受取先の公開 Devnet アドレス（kaspadev:…）を入力します。 |
+| **Amount (KAS, blank to spend all after fees)** | KAS の支払額を入力します。空欄は手数料を引いた残り全額です。 |
+| **Create Transaction** | ロック出力と宛先を使って、複数人が署名する取引案を作ります。 |
+| **Sign as Alice** | Alice の署名を現在の送金案に追加します。同じ役が複数回署名しても別々の署名者としては数えません。 |
+| **Sign as Bob** | Bob の鍵で現在の案に署名します。 |
+| **Sign as Carol** | Carol の鍵で現在の案に署名します。 |
+| **Submit Transaction** | 必要な署名がそろった取引をノードへ提出します。 |
+| **Test Invalid Signature** | 不足・破損などの署名条件を満たさない候補の拒否を確認します。 |
+
+### 表示項目の意味
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Required signatures** | 支出に必要な、異なる登録署名者の人数です。 |
+| **Locked KAS** | 契約出力にロックされた KAS です。 |
+| **Multisig address** | 複数署名の Script に対応する公開アドレスです。 |
+| **Lock outpoint** | 複数署名で資金を保護している出力です。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

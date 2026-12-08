@@ -14,7 +14,31 @@
 
 初期状態から手順を追うときは、発行者準備 → メッセージと署名 → 集約・公開 → 消費する側で照合。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Publisher**、**Price (scale 100,000,000)**、**Report round**、**Create Price Message**、**Sign Report**、**Verify Signed Report**、**Verify Reports and Calculate Median**、**Publish approvals**、**Initialize Feed · lock 1 KAS**、**Publish Price**、**Close Feed**、**Maximum price (scale 100,000,000)**、**Minimum Oracle round**、**Lock 1 KAS for Payment**、**Active payment**、**Execute Conditional Payment**、**Refund Payment**、**Wallet**、**Return KAS to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Publisher** | 価格レポートに署名する発行者を選びます。 |
+| **Price (scale 100,000,000)** | 価格を1億倍した整数で入力します。 |
+| **Report round** | 価格の報告回を指定します。異なる回の署名は同じ集計に混ぜません。 |
+| **Create Price Message** | 価格とラウンドを含む署名前のメッセージを作ります。 |
+| **Sign Report** | 選択した発行者でその価格メッセージに署名します。 |
+| **Verify Signed Report** | 保存したレポートと発行者の署名を照合します。 |
+| **Verify Reports and Calculate Median** | 有効な報告を確認し、対象ラウンドの価格の中央値を求めます。 |
+| **Publish approvals** | 価格更新を承認する発行者を選びます。 |
+| **Initialize Feed · lock 1 KAS** | 1 KAS をロックして価格系列の初期出力を作ります。 |
+| **Publish Price** | 必要な承認を使って価格を後継の feed 出力に反映します。 |
+| **Close Feed** | 価格系列を終了してロックした資金を回収します。 |
+| **Maximum price (scale 100,000,000)** | 条件付き支払いを許可する価格の上限を1億倍の整数で入力します。 |
+| **Minimum Oracle round** | 条件付き支払いに使える最小の価格報告回を入力します。 |
+| **Lock 1 KAS for Payment** | 価格条件を満たした場合に支払う1 KAS をロックします。 |
+| **Active payment** | 決済または返金する未使用の支払い出力を選びます。 |
+| **Execute Conditional Payment** | 正規の feed と価格条件を確認して支払いを実行します。 |
+| **Refund Payment** | 返金経路で、選んだ支払いにロックした KAS を戻します。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return KAS to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

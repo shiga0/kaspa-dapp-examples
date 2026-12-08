@@ -14,7 +14,25 @@
 
 初期状態から手順を追うときは、Feed 準備 → Predict → Seal → Resolve。回収経路も確認する。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Mock price in units of 10⁻⁸ USD**、**Initialize Oracle Round 1**、**Publish as Two Mock Publishers**、**Close Oracle**、**Create Market**、**Participant**、**Prediction**、**Register Prediction**、**Close Registration**、**Resolve With Oracle**、**Recover Principal**、**Wallet**、**Return to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Mock price in units of 10⁻⁸ USD** | 模擬 Oracle の価格を1 USD＝1億単位の整数で入力します。 |
+| **Initialize Oracle Round 1** | 市場が参照する模擬 Oracle の最初のラウンドを作ります。 |
+| **Publish as Two Mock Publishers** | 2人の模擬発行者による承認で価格を公開します。 |
+| **Close Oracle** | 模擬価格系列を終了し、ロック資金を回収します。 |
+| **Create Market** | 予測を登録する市場出力を作ります。 |
+| **Participant** | 登録、コミット、開示などを行う参加者を選びます。 |
+| **Prediction** | 参加者が市場に登録する予測内容を選びます。 |
+| **Register Prediction** | 選択した参加者の予測を市場に登録します。 |
+| **Close Registration** | 新規参加の受付を閉じ、次の段階へ進めます。 |
+| **Resolve With Oracle** | 正規の模擬 Oracle が公開した価格を使って結果を確定します。 |
+| **Recover Principal** | 終了後に市場へロックしていた元本を回収します。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

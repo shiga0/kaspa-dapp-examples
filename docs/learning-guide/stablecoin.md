@@ -14,7 +14,30 @@
 
 初期状態から手順を追うときは、ゼロ供給 genesis → Mint → Repay。担保と供給の変化を読みます。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Initialize Zero-Supply Authority**、**Collateral owner**、**Collateral (sompi)**、**Mint quantity (integer units, 100 units per KUSD-LAB)**、**Lock Collateral and Mint**、**Active position**、**Additional collateral (sompi)**、**Add Collateral**、**Burn Selected Lot and Repay**、**Token lot**、**Second lot**、**Transfer recipient**、**Transfer units**、**Transfer or Split**、**Merge Lots**、**Close Zero-Supply Authority**、**Wallet**、**Return KAS to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Initialize Zero-Supply Authority** | 供給量0から始める発行用の権限出力を作ります。 |
+| **Collateral owner** | 担保を預ける開発ウォレットを選びます。 |
+| **Collateral (sompi)** | 担保に入れる KAS を sompi の整数で指定します。 |
+| **Mint quantity (integer units, 100 units per KUSD-LAB)** | 発行数量を最小整数単位で入力します。100単位が1 KUSD-LABです。 |
+| **Lock Collateral and Mint** | KAS を担保にロックし、条件に合う数量を発行します。 |
+| **Active position** | 担保追加や返済の対象となるポジションを選びます。 |
+| **Additional collateral (sompi)** | 現在の担保に追加する KAS を sompi で指定します。 |
+| **Add Collateral** | 選んだ融資またはポジションに担保を追加します。 |
+| **Burn Selected Lot and Repay** | 選んだ正規資産を焼却して返済し、条件に合う担保を回収します。 |
+| **Token lot** | 配分・返済・移転・結合などに使うトークン出力を選びます。 |
+| **Second lot** | 結合に使う2番目のトークン出力を選びます。 |
+| **Transfer recipient** | 資産の譲渡先を指定します。 |
+| **Transfer units** | 選択した出力から移す最小単位の数量を入力します。 |
+| **Transfer or Split** | 指定数量を移し、余りがあれば同じ資産系列の分割出力として残します。 |
+| **Merge Lots** | 選んだ2つの出力を消費し、合計単位を持つ1つの出力にまとめます。 |
+| **Close Zero-Supply Authority** | 供給量が0の場合の発行権限終了経路を実行します。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return KAS to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

@@ -18,7 +18,17 @@ SHA-256 と Lamport ワンタイム署名をブラウザで試す。データの
 
 公開文字列 abc を入力した計算結果です。Lamport の一時鍵や署名は操作していません。
 
-HTML の主な入力ラベルとボタンは **UTF-8 input**、**Optional UTF-8 domain**、**Calculate SHA-256**、**Message to sign or verify**、**Generate One-Time Key**、**Sign Once**、**Verify Against Current Message**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **UTF-8 input** | SHA-256 に渡す文字列です。文字を1つ変えて結果を見比べられます。 |
+| **Optional UTF-8 domain** | 同じ文字列を別用途のハッシュとして区別するための任意の名前です。 |
+| **Calculate SHA-256** | 入力と任意のドメインからブラウザ内でハッシュを計算します。 |
+| **Message to sign or verify** | Lamport 署名の対象または照合対象の文字列です。 |
+| **Generate One-Time Key** | ブラウザ内で新しい Lamport ワンタイム鍵を作ります。別のメッセージに署名するときは新規作成します。 |
+| **Sign Once** | 現在の文字列に一度だけ署名します。 |
+| **Verify Against Current Message** | 手元の公開鍵と署名が現在の文字列に対応するかを照合します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

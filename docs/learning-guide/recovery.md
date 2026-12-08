@@ -14,7 +14,33 @@
 
 初期状態から手順を追うときは、候補鍵を準備し、複数承認 → 提出 → DAA を確認し取消または確定。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Recovery delay (DAA score units)**、**Deposit or payment (sompi)**、**Payment recipient**、**Create Wallet**、**Deposit**、**Pay as Current Owner**、**Close to Current Owner**、**Replacement owner**、**Guardian pair**、**Prepare Recovery**、**Approve as Alice**、**Approve as Bob**、**Approve as Carol**、**Submit Recovery Request**、**Cancel as Current Owner**、**Finalize as Executor**、**Compile**、**Rejection scenario**、**Test Invalid Transaction**、**Competing transactions**、**Submit Competing Transactions**、**Wallet**、**Return to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Recovery delay (DAA score units)** | 回収経路を使えるようになるまでの DAA Score の差を設定します。 |
+| **Deposit or payment (sompi)** | 入金または支払に使う KAS を sompi の整数で入力します。 |
+| **Payment recipient** | 現所有者が支払う資金の受取先を指定します。 |
+| **Create Wallet** | 所有者と Guardian による回収条件を持つ保管用ウォレットを設定します。 |
+| **Deposit** | 設定した保管先に Deposit or payment (sompi) の金額を入金します。 |
+| **Pay as Current Owner** | 登録済みの現所有者として通常の支払いを行います。 |
+| **Close to Current Owner** | 保管状態を閉じ、資金を現所有者へ戻します。 |
+| **Replacement owner** | 回収後に新しい所有者となる候補鍵を選びます。 |
+| **Guardian pair** | 回収承認に使う登録済み Guardian の2人を選びます。 |
+| **Prepare Recovery** | 所有者の交代を申請する取引案を準備します。 |
+| **Approve as Alice / Approve as Bob / Approve as Carol** | 該当する Guardian として現在の回収案に署名します。 |
+| **Submit Recovery Request** | 承認がそろった回収要求を提出し、待機状態に進めます。 |
+| **Cancel as Current Owner** | 待機中の回収要求を現所有者の権限で取り消します。 |
+| **Finalize as Executor** | 待機条件成立後に実行者役で所有者交代を確定します。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Rejection scenario** | 権限・待機・出力条件などを変えた拒否ケースを選びます。 |
+| **Test Invalid Transaction** | 選んだ異常候補の拒否を検証します。 |
+| **Competing transactions** | 同じ入力を使うどの操作を競合させるか選びます。 |
+| **Submit Competing Transactions** | 同じ現在出力を参照するテスト取引を提出し、どの経路が採用されるかを確認します。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

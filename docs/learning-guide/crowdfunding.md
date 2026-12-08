@@ -14,7 +14,27 @@
 
 初期状態から手順を追うときは、募集作成 → 拠出 → 目標と DAA を確認 → 請求・返金の条件を見ます。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Campaign name**、**Description (off-chain)**、**Goal (KAS)**、**Refund delay from creation (DAA units)**、**Compile**、**Create Campaign**、**Refresh**、**Act as**、**Contribution (KAS)**、**Contribute**、**Claim Funds**、**Refund**、**Cancel Empty Campaign**、**Return Selected Wallet Funds**、**Test Unauthorized Claim**、**Test Invalid Refund**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Campaign name** | 募集を識別する名前を入力します。 |
+| **Description (off-chain)** | 募集内容を説明する文です。アプリで管理する表示情報です。 |
+| **Goal (KAS)** | 請求経路を使うために必要な募集目標額を KAS で入力します。 |
+| **Refund delay from creation (DAA units)** | キャンペーン作成から返金経路を使えるようになるまでの DAA 差を指定します。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Create Campaign** | 目標と返金待機条件を持つ募集を作ります。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Act as** | 拠出・請求・返金などを行う参加者役を選びます。 |
+| **Contribution (KAS)** | 参加者がこの募集に拠出する KAS を指定します。 |
+| **Contribute** | 指定金額を拠出し、募集の累計と参加者の拠出出力を更新します。 |
+| **Claim Funds** | 目標を達成した募集の資金を主催者が請求します。 |
+| **Refund** | 返金条件を満たす拠出を元の参加者へ戻します。 |
+| **Cancel Empty Campaign** | 拠出前の空の募集を取り消します。 |
+| **Return Selected Wallet Funds** | 選んだ役の回収可能なテスト KAS を戻します。 |
+| **Test Unauthorized Claim** | 許可されていない募集資金の請求を拒否するか確認します。 |
+| **Test Invalid Refund** | 条件や出力を書き換えた返金が拒否されるか確認します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

@@ -14,7 +14,41 @@
 
 初期状態から手順を追うときは、Deposit → Request → Finalize または Cold Wallet へ Recovery。
 
-HTML の主な入力ラベルとボタンは **Withdrawal delay (DAA score units)**、**Generate Keys**、**Compile**、**Create Vault**、**Deposit · 10 KAS**、**Request Withdrawal**、**Finalize Withdrawal**、**Emergency Recovery**、**Refresh**、**Test Unauthorized Withdrawal**、**Test Early Withdrawal**、**Test Invalid Recovery**、**Return Cold Funds**、**Return Funding Wallet Funds**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Withdrawal delay (DAA score units)** | 出金要求から通常出金までに必要な DAA Score の差を指定します。 |
+| **Generate Keys** | Hot、Recovery、Cold の独立した開発鍵を作成します。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Create Vault** | 待機条件と鍵を使って Vault の設定を作ります。 |
+| **Deposit · 10 KAS** | 10 KAS を Vault の保管用出力へ入金します。 |
+| **Request Withdrawal** | Hot Key の承認で保管出力を Pending 出力へ移します。 |
+| **Finalize Withdrawal** | 指定の待機条件を満たした Pending 出力から通常の出金を行います。 |
+| **Emergency Recovery** | Recovery Key を使い、固定の Cold Wallet に資金を移します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Test Unauthorized Withdrawal** | 権限のない即時出金が拒否されることを確認します。 |
+| **Test Early Withdrawal** | 待機条件より早い通常出金を拒否するか確認します。 |
+| **Test Invalid Recovery** | 回収先や金額などが不正な回収候補を検証します。 |
+| **Return Cold Funds** | Cold Wallet が受け取った通常 KAS を Faucet に戻します。 |
+| **Return Funding Wallet Funds** | 元の資金提供ウォレットに残った通常 KAS を戻します。 |
+
+### 表示項目の意味
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Vault state** | 保管中、出金待機中、出金または回収済みなどの現在段階です。 |
+| **Protected balance** | 保管または待機の契約出力に残っている元本です。 |
+| **Current virtual DAA** | ノードから取得した現在の DAA Score です。 |
+| **Remaining DAA units** | 解除や通常出金に必要な残りの DAA Score 差です。残り秒数ではありません。 |
+| **Current UTXO** | 画面が追跡している現在の状態出力の outpoint です。承認・使用済み表示も合わせて確認します。 |
+| **Covenant ID** | 契約の系譜を示す識別子です。同じ系譜の状態更新では出力の outpoint と区別します。 |
+| **Hot public key** | 通常出金を要求する Hot Key の公開鍵です。 |
+| **Recovery public key** | 緊急回収を承認する鍵の公開鍵です。 |
+| **Cold wallet address** | 緊急回収で資金を受け取る固定の公開アドレスです。 |
+| **Normal destination** | 待機条件が成立した後、通常出金で資金を受け取る固定先です。 |
+| **Funding wallet balance** | 入金や取引費用に使うウォレットの残高です。 |
+| **Cold wallet balance** | 緊急回収先のウォレットにある通常残高です。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

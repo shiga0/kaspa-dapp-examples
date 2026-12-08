@@ -14,7 +14,25 @@
 
 初期状態から手順を追うときは、参加者 → 預託 → 経路別の署名 → Submit → 受取を照合。
 
-HTML の主な入力ラベルとボタンは **Trade description (off-chain)**、**Generate Participants**、**Compile**、**Create Escrow**、**Deposit**、**Refresh**、**Release Payment**、**Request Refund**、**Approve Refund as Seller**、**Arbitrate to Buyer**、**Arbitrate to Seller**、**Sign as**、**Sign Transaction**、**Submit Transaction**、**Test Unauthorized Spend**、**Return Buyer Funds**、**Return Seller Funds**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Trade description (off-chain)** | 商品の説明や契約を識別する文です。アプリで管理する表示情報です。 |
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Create Escrow** | 買い手、売り手、仲裁者と決済条件を関連付けて Escrow を準備します。 |
+| **Deposit** | 買い手が10 KAS を Escrow の保管出力へ預けます。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Release Payment** | 買い手が売り手への通常支払いの案を選びます。 |
+| **Request Refund** | 買い手に返金する合意経路の案を作ります。 |
+| **Approve Refund as Seller** | 合意返金案に売り手として承認を加えます。 |
+| **Arbitrate to Buyer / Arbitrate to Seller** | 仲裁結果の受取先を買い手または売り手にする経路を選びます。必要な2者の承認をそろえます。 |
+| **Sign as** | 現在の取引案に署名する役を選びます。 |
+| **Sign Transaction** | 選んだ参加者の鍵で現在の合意案へ署名します。 |
+| **Submit Transaction** | 必要な署名がそろった取引をノードへ提出します。 |
+| **Test Unauthorized Spend** | 必要な署名や権限を欠く Escrow 支出の拒否を確認します。 |
+| **Return Buyer Funds / Return Seller Funds** | 買い手または売り手の通常残高を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

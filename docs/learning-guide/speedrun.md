@@ -14,7 +14,12 @@
 
 初期状態から手順を追うときは、Hello → Wallet Transfer → Counter。課題の Check と Starter のテストを照合します。
 
-HTML の主な入力ラベルとボタンは **Check Current Session**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Check Current Session** | 同じブラウザセッションの公開証跡を読み、Speedrun の各課題で達成した条件を照合します。 |
+| **Start learning** | その課題を「学習開始済み」としてブラウザに記録します。実践画面は Open practice workspace、Starter の手順は Starter instructions、完成例は Completed reference から開きます。Hints を展開するとヒントを確認できます。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

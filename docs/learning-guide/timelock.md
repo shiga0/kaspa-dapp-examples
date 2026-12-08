@@ -14,7 +14,28 @@
 
 初期状態から手順を追うときは、Create Timelock → Test Early Unlock → DAA を確認 → Unlock。
 
-HTML の主な入力ラベルとボタンは **Lock amount (KAS)**、**DAA score units to wait**、**Create Timelock**、**Test Early Unlock**、**Unlock**、**Refresh**、**Compile**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Lock amount (KAS)** | 時間条件を満たすまでロックする KAS を指定します。 |
+| **DAA score units to wait** | 解除できるまでの DAA Score の差を設定します。秒数とは異なります。 |
+| **Create Timelock** | 指定額と時間条件でロック出力を作ります。 |
+| **Test Early Unlock** | 解放条件を満たさない支出候補を作り、早期解除の拒否を確認します。 |
+| **Unlock** | 時間条件が成立した資金を所有者の署名で回収します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+
+### 表示項目の意味
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Owner address** | Timelock を解除して資金を受け取る所有者の公開アドレスです。 |
+| **Current virtual DAA** | ノードから取得した現在の DAA Score です。 |
+| **Unlock when DAA exceeds** | 解除判定で現在値と比較する DAA のしきい値です。 |
+| **Remaining DAA units** | 解除や通常出金に必要な残りの DAA Score 差です。残り秒数ではありません。 |
+| **Original locked amount** | Timelock 作成時の元本です。回収する取引の手数料とは別に表示されます。 |
+| **Locked outpoint** | Timelock でロックした元の出力です。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

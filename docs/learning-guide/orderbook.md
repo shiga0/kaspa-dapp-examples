@@ -14,7 +14,30 @@
 
 初期状態から手順を追うときは、Place → Fill または Cancel。部分約定なら残りの注文出力を比較します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Issue 1,000 KET**、**Refresh**、**Token or order UTXO**、**Recipient, taker or wallet for KAS return**、**Limit price (KAS/KET)**、**Quantity to distribute or fill**、**Distribute KET**、**Place Sell Order**、**Fill Sell Order**、**Cancel Order**、**Verify Order**、**Return Selected Wallet KAS**、**Invalid transaction**、**Test Invalid Order**、**Lock Buy Order**、**Execute Match**、**Cancel Buy Order**、**Buy order**、**Filter live orders by outpoint or role**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Issue 1,000 KET** | 注文に使う1,000 KET を発行します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Token or order UTXO** | 分配するトークン、または約定・取消する注文出力を選びます。 |
+| **Recipient, taker or wallet for KAS return** | 分配先、注文の買い手、または回収するウォレットを選びます。 |
+| **Limit price (KAS/KET)** | 1 KET 当たりの売値を KAS で入力します。 |
+| **Quantity to distribute or fill** | 分配または部分約定に使う KET 数量を指定します。 |
+| **Distribute KET** | 発行済み KET を選んだ参加者へ分配します。 |
+| **Place Sell Order** | トークンを売り注文の条件でロックします。 |
+| **Fill Sell Order** | 指定数量を購入します。部分約定なら残量の注文が後継として作られます。 |
+| **Cancel Order** | 売り手として未約定分を回収します。 |
+| **Verify Order** | 注文に関係する取引の承認と出力を確認します。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Invalid transaction** | 不正な注文・約定候補の種類を選びます。 |
+| **Test Invalid Order** | 選択した候補が拒否される理由を確認します。 |
+| **Lock Buy Order** | 対象の売り注文を指定した買い注文に KAS をロックします。 |
+| **Execute Match** | 選択した売りと買いの出力を同じ取引で決済します。 |
+| **Cancel Buy Order** | 買い注文を取り消し、ロックしていた KAS を回収します。 |
+| **Buy order** | 約定・取消の対象とする買い注文を選びます。 |
+| **Filter live orders by outpoint or role** | 表示中の注文を outpoint または参加者名で絞り込みます。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

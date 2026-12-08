@@ -14,7 +14,23 @@
 
 初期状態から手順を追うときは、請求を作る → 支払をプレビュー → 送信 → 照合。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Description**、**Invoice amount (KAS)**、**Expires in (seconds)**、**Create Invoice**、**Invoice**、**Transaction ID**、**Output index**、**Verify Output**、**Payment amount (KAS)**、**Preview Transaction**、**Sign and Pay Invoice**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Description** | 請求の品目や用途を識別する説明を入力します。 |
+| **Invoice amount (KAS)** | 請求する金額を KAS で入力します。 |
+| **Expires in (seconds)** | 請求をアプリで受け付ける秒数です。 |
+| **Create Invoice** | 請求金額と説明を受取用アドレスに結び付け、請求を作成します。 |
+| **Invoice** | 支払いまたは照合の対象とする請求を選びます。 |
+| **Transaction ID** | 調べたい取引の TXID を入力します。64桁の16進表記です。 |
+| **Output index** | 1件の取引に含まれる、照合対象の出力番号です。最初の出力は0です。 |
+| **Verify Output** | TXID と出力番号を手掛かりに、支払い先、金額、承認状況を請求と照合します。 |
+| **Payment amount (KAS)** | 顧客役が送金する金額です。上の Invoice amount (KAS) は請求額、ここは実際の支払額です。 |
+| **Preview Transaction** | 署名前に入力、宛先、金額、手数料、釣銭を確認する取引候補を作ります。 |
+| **Sign and Pay Invoice** | プレビュー済みの請求支払を署名して提出します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

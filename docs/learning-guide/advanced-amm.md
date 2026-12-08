@@ -14,7 +14,33 @@
 
 初期状態から手順を追うときは、割当、拠出、Swap、部分回収と終了で LP と準備金を比較します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Issue 10,000 KET**、**Initialize 1,000 KET / 10 KAS**、**Refresh**、**Direction**、**Trader or wallet for KAS return**、**KAS input (sompi)**、**KET input for a sell**、**Minimum output (KET or sompi)**、**Get Quote**、**Execute Swap**、**Return Selected Wallet KAS**、**Issuer KET to allocate to Bob**、**Allocate KET to Bob**、**Liquidity provider**、**KET lot to add**、**Add Liquidity**、**Shares to burn**、**Remove Liquidity**、**Invalid withdrawal**、**Test Invalid Withdrawal**、**Invalid KAS-to-KET swap**、**Test Invalid Swap**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Issue 10,000 KET** | この AMM 用のデモ KET を発行します。 |
+| **Initialize 1,000 KET / 10 KAS** | 1,000 KET と10 KAS を初期準備金としてプールを作ります。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Direction** | KAS→KET の買い、または KET→KAS の売りを選びます。 |
+| **Trader or wallet for KAS return** | 交換を行う参加者、または KAS を Faucet へ戻す役を選びます。 |
+| **KAS input (sompi)** | 買いに投入する KAS を sompi の整数で入力します。1 KAS は1億 sompi です。 |
+| **KET input for a sell** | 売りで消費する KET 出力を選びます。 |
+| **Minimum output (KET or sompi)** | 許容する最低受取額。買いは KET、売りは KAS の sompi で指定します。 |
+| **Get Quote** | 現在の準備金から想定受取額と交換後の準備金を見積もります。 |
+| **Execute Swap** | 画面で確認した条件で交換取引を提出します。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Issuer KET to allocate to Bob** | 発行者が保有する KET から Bob に割り当てる数量を入力します。 |
+| **Allocate KET to Bob** | 指定した KET を Bob に割り当て、流動性追加に使えるようにします。 |
+| **Liquidity provider** | 持分を追加・回収する提供者を Alice または Bob から選びます。 |
+| **KET lot to add** | 流動性の追加に使う KET 出力を選びます。 |
+| **Add Liquidity** | 選択した KET と必要な KAS を準備金に加え、選んだ提供者の持分を更新します。 |
+| **Shares to burn** | 回収と引き換えに削除する LP 持分の数量を入力します。 |
+| **Remove Liquidity** | 指定持分に応じた KET と KAS を回収します。 |
+| **Invalid withdrawal** | 不正な署名者、受取先、減額から回収のテストケースを選びます。 |
+| **Test Invalid Withdrawal** | 選択した不正回収が拒否されることを確認します。 |
+| **Invalid KAS-to-KET swap** | 数量の水増し、準備金や ID の変更、最低受取額違反などを選びます。 |
+| **Test Invalid Swap** | 不正な交換候補の拒否を確認します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

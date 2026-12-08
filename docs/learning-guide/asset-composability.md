@@ -14,7 +14,31 @@
 
 初期状態から手順を追うときは、同じ資産を移転・分割後、Swap を行う経路で ID と数量を見ます。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Compile**、**Deploy Token**、**Initial Mint**、**Refresh**、**Token input**、**Second input for merge**、**Recipient**、**Quantity (KET)**、**Transfer Token**、**Split Token**、**Merge Token**、**Return Selected Wallet KAS**、**Carol’s exact funding output**、**Settle Atomic Swap**、**Signed payment mutation**、**Test Invalid Settlement**、**Test Token Decrease**、**Test Unauthorized Transfer**、**Test Invalid Mint**、**Test Changed Covenant ID**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Deploy Token** | 指定資産の発行用 Covenant を準備します。 |
+| **Initial Mint** | 初期発行を実行して固定供給のトークン出力を作ります。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Token input** | 移転・分割・結合に使う未使用のトークン出力を選びます。 |
+| **Second input for merge** | 結合に使う2件目の同じ系譜のトークン出力を選びます。 |
+| **Recipient** | トークンの移転先を選びます。資金返却操作では返却元の役にも使います。 |
+| **Quantity (KET)** | 移転または分割する数量を KET の整数で指定します。 |
+| **Transfer Token** | 選択したトークンを指定先に移します。 |
+| **Split Token** | 入力のトークンを指定数量と残りの出力へ分けます。 |
+| **Merge Token** | 選択した2つのトークン入力を一つにまとめます。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Carol’s exact funding output** | Carol が交換代金に使う所定金額の KAS 出力を選びます。 |
+| **Settle Atomic Swap** | 選択したトークンと Carol の資金を原子的に同じ取引で交換します。 |
+| **Signed payment mutation** | 署名後に宛先または金額を変える試験を選びます。 |
+| **Test Invalid Settlement** | 署名済み決済の条件を変えた取引の拒否を確認します。 |
+| **Test Token Decrease** | 資産量の不正な減少を拒否するか確認します。 |
+| **Test Unauthorized Transfer** | 所有権を持たない署名者による譲渡を拒否するか確認します。 |
+| **Test Invalid Mint** | 発行条件に反する候補を拒否するか確認します。 |
+| **Test Changed Covenant ID** | 異なる Covenant ID に置き換えた出力が拒否されるか確認します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

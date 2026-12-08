@@ -14,7 +14,26 @@ NFT と決済を一緒に移転する固定価格の出品。売り手が管理�
 
 初期状態から手順を追うときは、発行→出品→購入または取消。代金出力と NFT 後継を同時に照合する。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Compile**、**Mint NFT**、**Refresh**、**NFT or listing**、**Recipient, buyer, or wallet for KAS return**、**Listing price (KAS)**、**Transfer NFT**、**Create Listing**、**Buy NFT**、**Cancel Listing**、**Verify Listing**、**Return Selected Wallet KAS**、**Invalid purchase case**、**Test Invalid Purchase**、**Test Unauthorized Cancellation**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Mint NFT** | 新しい NFT の初回出力を作ります。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **NFT or listing** | 操作対象の NFT または公開中の出品を選択します。 |
+| **Recipient, buyer, or wallet for KAS return** | 譲渡先、購入者、または Faucet に KAS を戻すウォレットを選びます。 |
+| **Listing price (KAS)** | 売り手が受け取る固定価格を KAS で入力します。 |
+| **Transfer NFT** | 選んだ NFT を指定の譲渡先へ移します。 |
+| **Create Listing** | 選んだ NFT を指定価格で買える出品出力へ移します。 |
+| **Buy NFT** | 代金を支払い、同じ取引で NFT を購入者へ移します。 |
+| **Cancel Listing** | 出品を取り消し、NFT を売り手へ戻します。 |
+| **Verify Listing** | 選んだ出品の公開取引と承認状況を照合します。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Invalid purchase case** | 購入検証で使う代金・支払い先などの不正ケースを選びます。 |
+| **Test Invalid Purchase** | 選択した不正購入候補の拒否を確認します。 |
+| **Test Unauthorized Cancellation** | 権限のない鍵による出品取消が拒否されることを確認します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

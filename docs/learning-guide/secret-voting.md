@@ -14,7 +14,33 @@
 
 初期状態から手順を追うときは、作成 → Commit → Open → Reveal → Finalize の順で現在のラウンドを読みます。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Inactive-state refund delay (DAA score units)**、**Voter**、**Ballot**、**Private salt (32 bytes, hexadecimal)**、**Generate Salt**、**Calculate / Verify Commitment**、**Export Opening**、**Restore Opening**、**Forget Local Opening**、**Create Proposal**、**Commit Ballot**、**Open Reveal Phase**、**Reveal Ballot**、**Finalize Result**、**Close and Recover Principal**、**Refund Incomplete Vote**、**Test**、**Submit Invalid Transaction**、**Wallet**、**Return to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Inactive-state refund delay (DAA score units)** | 投票が進まないときの返金成立までの DAA Score 差を指定します。 |
+| **Voter** | コミットや開示を行う登録済み投票者を選びます。 |
+| **Ballot** | コミットする賛成・反対の内容を指定します。 |
+| **Private salt (32 bytes, hexadecimal)** | コミットする値を推測されにくくする32バイトの秘密乱数です。開示前は共有しません。 |
+| **Generate Salt** | 開示時に必要になるランダムな salt を生成します。 |
+| **Calculate / Verify Commitment** | 値と salt からコミットメントを計算し、必要に応じて既存の値と照合します。 |
+| **Export Opening** | 開示に必要なローカルデータを保存します。開示前の秘密が含まれるため共有しません。 |
+| **Restore Opening** | 自分が保存した開示データをブラウザに復元します。 |
+| **Forget Local Opening** | ブラウザに保存された開示データを消します。復元に使う控えがなければ開示できなくなります。 |
+| **Create Proposal** | 入力した条件で新しい提案を作ります。 |
+| **Commit Ballot** | 投票者として票のコミットメントを登録します。 |
+| **Open Reveal Phase** | 状態を、参加者が値を開示できる段階に進めます。 |
+| **Reveal Ballot** | 元の票と salt を提示して、コミットメントと合うことを確認します。 |
+| **Finalize Result** | 開示済みの値から最終結果を確定します。 |
+| **Close and Recover Principal** | 終了条件を満たした状態を消費し、ロックしていた元本を回収します。 |
+| **Refund Incomplete Vote** | 進行しなかった投票を、期限などの条件成立後に返金します。 |
+| **Test** | 試す改変や無効な操作の種類を選びます。 |
+| **Submit Invalid Transaction** | 選択した不正候補を検証用に提出して、拒否結果を調べます。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
+| **Private opening backup** | Export Opening の結果を確認し、復元する投票者の開示データを貼り付ける欄です。開示前の票と salt を含むため共有しません。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

@@ -18,7 +18,25 @@
 
 Compile がソースを評価し、バイト数・アドレス・bytecode を返した画面です。ここで得たアドレスに取引を作る段階とは分かれています。
 
-HTML の主な入力ラベルとボタンは **Compile**、**Create Counter · lock 1 KAS**、**Add 1**、**Test invalid +2 locally**、**Refresh state and acceptance**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Create Counter · lock 1 KAS** | 1 KAS をロックして count 0 の最初の出力を作ります。 |
+| **Add 1** | 現在の Counter 出力を消費し、count が1多い後継を作ります。 |
+| **Test invalid +2 locally** | 増分2の候補をローカル Script VM で検証します。取引は送信しません。 |
+| **Refresh state and acceptance** | 現在の Counter、outpoint、履歴、承認表示を読み直します。 |
+
+### 表示項目の意味
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Count** | 現在の Counter 状態の値です。 |
+| **Locked value** | 現在の Counter 出力でロックされている KAS です。 |
+| **Outpoint** | 出力を特定する元の TXID と出力番号の組です。 |
+| **Covenant ID** | 契約の系譜を示す識別子です。同じ系譜の状態更新では出力の outpoint と区別します。 |
+| **Script address** | 現在の Counter の Script に対応する支出条件付きアドレスです。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

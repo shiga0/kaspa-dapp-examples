@@ -14,7 +14,26 @@
 
 初期状態から手順を追うときは、プール作成 → Quote → Swap。整数丸め前後の二つの準備金を確認します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Issue 10,000 KET**、**Initialize 1,000 KET / 10 KAS**、**Refresh**、**Direction**、**Trader or wallet for KAS return**、**KAS input (sompi)**、**KET input for a sell**、**Minimum output (KET or sompi)**、**Get Quote**、**Execute Swap**、**Return Selected Wallet KAS**、**Issuer KET to allocate to Bob**、**Allocate KET to Bob**、**Liquidity provider**、**KET lot to add**、**Add Liquidity**、**Shares to burn**、**Remove Liquidity**、**Invalid withdrawal**、**Test Invalid Withdrawal**、**Invalid KAS-to-KET swap**、**Test Invalid Swap**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Issue 10,000 KET** | この AMM 用のデモ KET を発行します。 |
+| **Initialize 1,000 KET / 10 KAS** | 1,000 KET と10 KAS を初期準備金としてプールを作ります。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Direction** | KAS→KET の買い、または KET→KAS の売りを選びます。 |
+| **Trader or wallet for KAS return** | 交換を行う参加者、または KAS を Faucet へ戻す役を選びます。 |
+| **KAS input (sompi)** | 買いに投入する KAS を sompi の整数で入力します。1 KAS は1億 sompi です。 |
+| **KET input for a sell** | 売りで消費する KET 出力を選びます。 |
+| **Minimum output (KET or sompi)** | 許容する最低受取額。買いは KET、売りは KAS の sompi で指定します。 |
+| **Get Quote** | 現在の準備金から想定受取額と交換後の準備金を見積もります。 |
+| **Execute Swap** | 画面で確認した条件で交換取引を提出します。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Invalid KAS-to-KET swap** | 数量の水増し、準備金や ID の変更、最低受取額違反などを選びます。 |
+| **Test Invalid Swap** | 不正な交換候補の拒否を確認します。 |
+
+流動性の追加や回収は [Advanced AMM](advanced-amm.md) の画面で操作します。
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

@@ -14,7 +14,32 @@
 
 初期状態から手順を追うときは、Registry と Treasury を準備し、Propose → Vote → Execute の条件を追う。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Initialize Governance**、**Deposit (sompi)**、**Initialize Treasury**、**Deposit**、**Title**、**Description**、**Recipient**、**Payment (sompi)**、**Execution delay (DAA scores)**、**Propose a full-balance payment and close Treasury**、**Member**、**Create Proposal**、**Proposal**、**Vote**、**Cast Vote**、**Execute as Non-member**、**Return Rejected Proposal Carrier**、**Retire Closed Registry (Alice + Bob)**、**Wallet**、**Return KAS to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Initialize Governance** | 登録した投票権限でガバナンスの初期出力を作ります。 |
+| **Deposit (sompi)** | Treasury に入れる元本を sompi で入力します。 |
+| **Initialize Treasury** | ガバナンスで制御される Treasury の初期出力を作ります。 |
+| **Deposit** | 既にある Treasury に Deposit (sompi) の金額を追加します。 |
+| **Title** | 提案の一覧で識別する題名を入力します。 |
+| **Description** | この請求や提案を識別するための説明を入力します。 |
+| **Recipient** | 提案で資金を送るアドレスを指定します。 |
+| **Payment (sompi)** | 提案に含める支払額を sompi で指定します。 |
+| **Execution delay (DAA scores)** | 投票結果が出てから実行できるまでの待機を DAA Score の差で指定します。 |
+| **Propose a full-balance payment and close Treasury** | Treasury の全残高を払って終了する案として提案します。 |
+| **Member** | 投票に使用する登録済みメンバーを選びます。 |
+| **Create Proposal** | 入力した条件で新しい提案を作ります。 |
+| **Proposal** | 投票や実行の対象となる提案を選びます。 |
+| **Vote** | 選んだメンバーが賛成または反対のどちらを投じるか指定します。 |
+| **Cast Vote** | 選んだメンバーと票の内容で投票更新を行います。 |
+| **Execute as Non-member** | 承認条件がそろった提案について、メンバー以外の実行者役で支払いを実行します。 |
+| **Return Rejected Proposal Carrier** | 否決済み提案出力の保有に使った KAS を回収します。 |
+| **Retire Closed Registry (Alice + Bob)** | 終了済みの登録状態を Alice と Bob の承認で片付けます。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return KAS to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

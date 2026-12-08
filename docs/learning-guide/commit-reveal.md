@@ -14,7 +14,28 @@
 
 初期状態から手順を追うときは、Commit → Reveal を追い、公開済みハッシュと開示時の照合を確認します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Reveal delay (DAA score units)**、**Message (one hexadecimal byte)**、**Private salt (32 bytes, hexadecimal)**、**Generate Salt**、**Calculate / Verify Commitment**、**Export Opening**、**Restore Opening**、**Forget Local Opening**、**Commit**、**Reveal and Close**、**Cancel and Recover Principal**、**Test**、**Submit Invalid Transaction**、**Wallet**、**Return to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Reveal delay (DAA score units)** | 開示の契約に使う DAA Score の待機条件を指定します。 |
+| **Message (one hexadecimal byte)** | コミットする1バイトの値を、16進数2桁で入力します。 |
+| **Private salt (32 bytes, hexadecimal)** | コミットする値を推測されにくくする32バイトの秘密乱数です。開示前は共有しません。 |
+| **Generate Salt** | 開示時に必要になるランダムな salt を生成します。 |
+| **Calculate / Verify Commitment** | 値と salt からコミットメントを計算し、必要に応じて既存の値と照合します。 |
+| **Export Opening** | 開示に必要なローカルデータを保存します。開示前の秘密が含まれるため共有しません。 |
+| **Restore Opening** | 自分が保存した開示データをブラウザに復元します。 |
+| **Forget Local Opening** | ブラウザに保存された開示データを消します。復元に使う控えがなければ開示できなくなります。 |
+| **Commit** | 計算したコミットメントを状態出力に記録します。 |
+| **Reveal and Close** | 値と salt を開示してコミットメントを検証し、契約を終了します。 |
+| **Cancel and Recover Principal** | 取消の時間・権限条件を満たした場合に元本を戻します。 |
+| **Test** | 試す改変や無効な操作の種類を選びます。 |
+| **Submit Invalid Transaction** | 選択した不正候補を検証用に提出して、拒否結果を調べます。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
+| **Private opening backup** | Export Opening の結果を確認し、再利用時に自分の開示データを貼り付ける欄です。開示前の値や salt を含むため共有しません。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

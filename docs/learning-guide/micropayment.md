@@ -14,7 +14,18 @@
 
 初期状態から手順を追うときは、測定結果で金額と手数料の割合を比べ、構築できたケースを確認します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Customer funding outpoint (optional for single preview)**、**Devnet recipient (optional, defaults to Creator)**、**Run Minimum Payment Experiment**、**Payment amount (KAS)**、**Preview Transaction**、**Sign and Send Micro Payment**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Customer funding outpoint (optional for single preview)** | 比較に使う顧客側の入力 UTXO です。単発プレビューなら未指定で入力選択を任せられます。 |
+| **Devnet recipient (optional, defaults to Creator)** | テストの受取先です。空欄のときは Creator のアドレスを使います。 |
+| **Run Minimum Payment Experiment** | 指定入力を使って複数の少額候補を構築し、手数料割合や構築の可否を比較します。 |
+| **Payment amount (KAS)** | 支払い候補の金額を KAS で指定します。 |
+| **Preview Transaction** | 署名前に入力、宛先、金額、手数料、釣銭を確認する取引候補を作ります。 |
+| **Sign and Send Micro Payment** | 確認した少額取引を署名して提出します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

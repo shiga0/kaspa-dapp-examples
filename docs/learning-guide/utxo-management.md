@@ -14,7 +14,29 @@
 
 初期状態から手順を追うときは、アドレスを照会し、一覧の TXID と出力番号、金額、Coinbase と成熟度を比較します。
 
-HTML の主な入力ラベルとボタンは **Devnet address**、**Check utxo management**、**Previous**、**Next**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Devnet address** | 残高や UTXO を調べたい公開アドレス（kaspadev:…）を入力します。 |
+| **Check utxo management** | 指定アドレスの未使用出力を取得して、outpoint、金額、成熟度を一覧にします。 |
+| **Previous** | UTXO 一覧を前のページに戻します。 |
+| **Next** | UTXO 一覧を次のページに進めます。 |
+| **Use input** | 対象 outpoint を入力候補として引き継ぎ、Transfer 画面へ移動します。送金はまだ行いません。 |
+
+### 表示項目の意味
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Total** | 照会結果の UTXO を合計した金額です。 |
+| **Spendable** | 通常の送金で使用できると判定された金額です。未成熟な採掘報酬や Covenant 付き出力は除かれます。 |
+| **UTXOs** | 照会で見つかった未使用出力数です。 |
+| **Virtual DAA score** | ノードが現在見ている仮想状態の DAA Score。時間条件や Coinbase 成熟度を比較する基準です。 |
+| **Outpoint** | 出力を特定する元の TXID と出力番号の組です。 |
+| **KAS** | 1件の出力の金額を KAS で表示します。 |
+| **DAA score** | その出力に記録されたブロックの DAA Score です。 |
+| **Status** | 利用可能なら Spendable、未成熟な Coinbase なら残り DAA、Covenant 付きならその ID を表示します。 |
+| **Action** | 自分の利用可能な出力を選んだ場合に Use input で Transfer へ移れます。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

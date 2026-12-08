@@ -14,7 +14,23 @@
 
 初期状態から手順を追うときは、発行後に所有者を変え、outpoint、ID、メタデータを比較します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Compile**、**Mint NFT**、**Verify NFT**、**Refresh**、**Asset**、**Recipient or wallet for KAS return**、**Transfer NFT**、**Return Selected Wallet KAS**、**Test Duplicate NFT**、**Test Unauthorized Transfer**、**Test Metadata Tampering**、**Test Changed Covenant ID**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Mint NFT** | 新しい NFT の初回出力を作ります。 |
+| **Verify NFT** | NFT の承認、所有者、メタデータのハッシュを照合します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Asset** | 譲渡や検証の対象 NFT を選びます。 |
+| **Recipient or wallet for KAS return** | NFT の譲渡先または回収対象のウォレットを選びます。 |
+| **Transfer NFT** | 選んだ NFT を指定の譲渡先へ移します。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Test Duplicate NFT** | 1つの NFT を複数の後継に複製する候補が拒否されるか確認します。 |
+| **Test Unauthorized Transfer** | 所有権を持たない署名者による譲渡を拒否するか確認します。 |
+| **Test Metadata Tampering** | メタデータハッシュを改変した移転を拒否するか確認します。 |
+| **Test Changed Covenant ID** | 異なる Covenant ID に置き換えた出力が拒否されるか確認します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

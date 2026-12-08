@@ -14,7 +14,25 @@
 
 初期状態から手順を追うときは、発行 → 譲渡 → 所有者と Validator が署名 → 引換を確認。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Create Event**、**Compile**、**Issue Ticket**、**Refresh**、**Ticket**、**Transfer recipient or wallet for KAS return**、**Transfer Ticket**、**Verify Ticket**、**Sign as Owner**、**Sign as Validator**、**Redeem Ticket**、**Return Selected Wallet KAS**、**Test Unauthorized Redemption**、**Test Double Redemption**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Create Event** | 引換対象となるイベントを準備します。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Issue Ticket** | イベントに対応する未使用チケットを発行します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Ticket** | 譲渡または引換の対象チケット出力を選びます。 |
+| **Transfer recipient or wallet for KAS return** | チケットの譲渡先、または KAS を返却する役を選びます。 |
+| **Transfer Ticket** | 未使用チケットの所有者を変更します。 |
+| **Verify Ticket** | チケットの現在出力と、移転・引換の承認を確認します。 |
+| **Sign as Owner** | チケット所有者として現在の引換案に署名します。 |
+| **Sign as Validator** | 引換を承認する Validator として署名します。 |
+| **Redeem Ticket** | 必要な署名を使ってチケットを引換済み状態に進めます。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Test Unauthorized Redemption** | 必要な署名や権限を欠く引換が拒否されるか確認します。 |
+| **Test Double Redemption** | 引換済みチケットの再引換が拒否されることを確認します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

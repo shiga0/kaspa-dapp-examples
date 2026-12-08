@@ -14,7 +14,26 @@
 
 初期状態から手順を追うときは、Plan → Alice と Bob の署名 → Execute。両方の資産の出力を確認します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Token**、**Deploy Token**、**Distribute Token**、**Exchange**、**Taker or wallet to return KAS**、**Create Swap**、**Preview Swap**、**Sign as Alice**、**Sign as Bob**、**Execute Swap**、**Verify Swap**、**Refresh**、**Return Selected Wallet KAS**、**Invalid swap**、**Test Invalid Swap**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Token** | 発行・分配するデモ資産を選びます。 |
+| **Deploy Token** | 指定資産の発行用 Covenant を準備します。 |
+| **Distribute Token** | 交換に必要なトークンをデモ参加者へ分配します。 |
+| **Exchange** | KET/KAS または KET/KEU の交換ペアを選びます。 |
+| **Taker or wallet to return KAS** | 交換に応じる役、または Faucet に KAS を戻すウォレットを選びます。 |
+| **Create Swap** | 参加者と交換ペアを使って双方の入出力を含む交換案を作ります。 |
+| **Preview Swap** | 作成済みの下書き欄へ移動して、入出力、対価、手数料を確認します。 |
+| **Sign as Alice** | Alice の鍵で現在の案に署名します。 |
+| **Sign as Bob / Sign as Carol** | 交換相手に選んだ Bob または Carol の鍵で下書きに署名します。 |
+| **Execute Swap** | 画面で確認した条件で交換取引を提出します。 |
+| **Verify Swap** | 交換取引の公開データと承認結果を照合します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Invalid swap** | 対価省略や出力改変などの交換テストを選択します。 |
+| **Test Invalid Swap** | 不正な交換候補の拒否を確認します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

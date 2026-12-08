@@ -14,7 +14,33 @@ Devnet 向けの取引と契約操作を再利用する開発用ワークスペ�
 
 初期状態から手順を追うときは、テンプレート選択 → Compile → Preview → Sign → Submit。承認後に Current を確認。
 
-HTML の主な入力ラベルとボタンは **Refresh**、**Starter CounterRelative Timelock**、**Initial count**、**Compile**、**Preview Genesis**、**Increment amount**、**Preview Increment**、**Preview Close**、**Sign Preview**、**Submit Signed Transaction**、**Discard Preview**、**Devnet rejection test Invalid signatureUnexpected successorCovenant ID substitutionPrincipal reduction**、**Run Rejection Test**、**Return Test KAS to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Starter** | 使用する契約テンプレートを Counter または Relative Timelock から選びます。 |
+| **Initial count** | 新しく作る Counter の初期値です。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Preview Genesis** | 最初のロック出力を作る取引の下書きを生成します。 |
+| **Increment amount** | Counter に渡す増分です。正常経路は1です。 |
+| **Preview Increment** | Counter の現在出力を消費して後継を作る取引を確認します。Counter テンプレートを選んだ場合の操作です。 |
+| **Preview Close** | 契約を閉じ、資金を戻す下書きを確認します。Relative Timelock では解除条件を満たす必要があります。 |
+| **Sign Preview** | 表示中の下書きの内容で署名します。 |
+| **Submit Signed Transaction** | 署名済みの下書きを Devnet ノードへ提出します。 |
+| **Discard Preview** | 作業中の下書きを破棄します。 |
+| **Devnet rejection test** | 不正署名、予期しない後継、Covenant ID 差し替え、元本減額から拒否テストを選びます。 |
+| **Run Rejection Test** | 選択した不正候補を検証し、拒否の理由を表示します。 |
+| **Return Test KAS to Faucet** | 対象ウォレットから回収可能なテスト KAS を Faucet へ戻します。 |
+| **Delay (DAA)** | Relative Timelock を選ぶと Initial count の代わりに現れます。解除に必要な DAA Score の差を指定します。 |
+
+### 表示項目の意味
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Node / RPC** | Devnet ID、ノード版、同期状態と DAA Score の表示です。 |
+| **REST / Indexer** | REST 側の索引がノードと照合できたかを表示します。 |
+| **Wallet / UTXOs** | 使用中の公開アドレス、利用可能な sompi、UTXO 件数を表示します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

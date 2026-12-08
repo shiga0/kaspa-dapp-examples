@@ -14,7 +14,19 @@ Merkle の所属証明、Preimage と Schnorr を組み合わせて支出を制�
 
 初期状態から手順を追うときは、セットアップ → ロック → Redeem または Recover。構造と検証結果を照合します。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Verify Proof Locally**、**Recovery delay (DAA units)**、**Generate Secret and Commit**、**Redeem to Fixed Recipient**、**Recover to Owner**、**Wallet**、**Return to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Verify Proof Locally** | 葉とハッシュ経路から Merkle root を再計算し、ローカルで照合します。 |
+| **Recovery delay (DAA units)** | 回収経路を使えるようになるまでの DAA Score の差を設定します。 |
+| **Generate Secret and Commit** | 秘密値を生成し、そのコミットメントを使うロック出力を作ります。 |
+| **Redeem to Fixed Recipient** | 必要な証明と署名を使い、契約に固定された受取先へ資金を移します。 |
+| **Recover to Owner** | 条件成立後に所有者の回収経路を使います。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

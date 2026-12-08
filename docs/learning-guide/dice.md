@@ -14,7 +14,23 @@
 
 初期状態から手順を追うときは、Commit → Open → Reveal → Resolve。中断時の返金手順も読む。
 
-HTML の主な入力ラベルとボタンは **Generate Participants**、**Refresh**、**Inactivity refund delay (DAA score units)**、**Create Round**、**Participant**、**Generate Share and Commit**、**Open Reveal**、**Reveal My Share**、**Finalize Result**、**Close and Recover Principal**、**Recover Incomplete Round**、**Wallet**、**Return to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Inactivity refund delay (DAA score units)** | 進行しないラウンドで元本を回収できるまでの DAA Score 差を指定します。 |
+| **Create Round** | 抽選・ダイス用の初期ラウンド出力を作ります。 |
+| **Participant** | 登録、コミット、開示などを行う参加者を選びます。 |
+| **Generate Share and Commit** | 参加者の乱数シェアを生成し、コミットメントをラウンドに記録します。 |
+| **Open Reveal** | 状態を、参加者が値を開示できる段階に進めます。 |
+| **Reveal My Share** | 先に固定した自分のシェアを開示して照合します。 |
+| **Finalize Result** | 開示済みの値から最終結果を確定します。 |
+| **Close and Recover Principal** | 終了条件を満たした状態を消費し、ロックしていた元本を回収します。 |
+| **Recover Incomplete Round** | 参加者が開示しない場合などに、待機条件を満たしたラウンドを回収します。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 

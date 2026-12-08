@@ -14,7 +14,21 @@
 
 初期状態から手順を追うときは、Create → 空きマスで着手を交互に実行 → 勝敗やタイムアウトの状態を確認。
 
-HTML の主な入力ラベルとボタンは **Generate Players**、**Refresh**、**Inactivity timeout (DAA score units)**、**Create Game**、**Player X approves cancellation**、**Player O approves cancellation**、**Cancel Game**、**Recover by Timeout**、**Close and Recover Principal**、**Wallet**、**Return to Faucet**。自分が操作する項目が画面に出ない場合は、先行ステップとセッションを確認してください。
+### 入力欄とボタンの意味
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Players** | X と O の開発ウォレットを作ります。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Inactivity timeout (DAA score units)** | 着手が進まないときの回収までの DAA Score 差を指定します。 |
+| **Create Game** | 空の盤面と最初の手番を持つ状態出力を作ります。 |
+| **Player X approves cancellation / Player O approves cancellation** | 合意取消にそれぞれのプレイヤーが同意するか指定します。 |
+| **Cancel Game** | 両者の合意があるゲームを取り消します。 |
+| **Recover by Timeout** | 放置時間の条件が成立したゲームを終了し、資金を回収します。 |
+| **Close and Recover Principal** | 終了条件を満たした状態を消費し、ロックしていた元本を回収します。 |
+| **Wallet** | 資金を返却する開発用ウォレットの役を選びます。 |
+| **Return to Faucet** | 選択した役の回収可能な KAS を Faucet に戻します。 |
+| **盤面の9マス** | 現在の手番で空いているマスを押すと着手します。占有済みのマス、終了後の盤面などは操作できません。 |
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 
