@@ -9,3 +9,5 @@
 - [アーキテクチャ](architecture-review.md) · [ソースコード](source-code-review.md)
 - [テストと CI](testing-review.md) · [テストファイル台帳](test-inventory.md) · [安全性と公開品質](security-review.md)
 - [改善バックログ](improvement-backlog.md) · [段階別の実装計画](implementation-plan.md)
+
+[Stage 1〜4 の実施記録](stages-1-4-results.md)

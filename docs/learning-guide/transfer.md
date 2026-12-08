@@ -47,66 +47,6 @@
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 
-## 08–12｜画面操作から実装へ
-
-~~~mermaid
-flowchart LR
-  UI["操作・表示"] --> API["Devnet HTTP API"] --> Logic["サンプルの処理・SDK"]
-  Logic --> Node["ノード：提出／照会"]
-  Node --> Index["Indexer REST：履歴・承認"]
-  Index --> Logic
-  Logic --> UI
-~~~
-
-[HTML と入力項目](../../examples/01-basics/transfer/index.html) → [画面 JavaScript](../../examples/01-basics/basics.js#L686) → [HTTP の入口](../../examples/01-basics/wallet/devnet.mjs)
-
-POST `/api/devnet/preview` に destination、amount、任意の input を渡します。応答の id を POST `/api/devnet/sign` と POST `/api/devnet/submit` に渡すため、署名ステップで宛先を再入力しません。GET `/api/devnet/acceptance?txid=…` で承認を照会します。下書きの期限切れ・入力変更は 409、SDK が標準の単一取引を作れなければ 422。
-
-[該当箇所](../../examples/01-basics/wallet/devnet.mjs#L285)
-
-~~~js
-result = await sdk.createTransactions({
-~~~
-
-preview は RPC、ノード情報、タイムアウト用 signal、wallet、入力 JSON を受け取ります。成熟・入力指定で絞り、受取・手数料・釣銭の収支を照合してから下書きを返します。updateDraft は下書き ID と未使用入力を再確認して署名または送信します。
-
-## 13–16｜取引・UTXO・契約
-
-Alice の100 KASを消費 → Bob 10 KASとAliceの釣銭89.997964 KAS。手数料0.002036 KAS。出力の金額・所有条件・必要なら Covenant ID を、現在 UTXO と検証記録で照合します。Fee、Mass、Script Size、Compute Budget、承認時間は同じ取引の実測がある項目だけを読み取ります。
-
-この手順に専用の Silverscript はありません。通常取引は既存の KAS 支出条件を使います。
-
-取引を作る場合は、[共通の取引フィールド表](foundations.md#鍵と取引)を横に置き、入力 outpoint・金額・支出先・釣銭を画面（または報告書）から同定します。Locktime、Sequence、取引 Version、署名対象、Mass と実行予算は、一覧表示の有無と実際に取引で使う値を分けてソースから確認します。
-
-## 17–21｜信頼境界、正常系・異常系、性能
-
-署名前に宛先と手数料を確認し、署名と送信それぞれで入力がまだ未使用か照合する。
-
-**検証区分 Verified**。異なる送信先へ10 KASを実送信し照合しました。署名を飛ばした場合や入力が消費済みの場合はアプリが拒否しました。
-
-テストソース　[devnet.test.mjs](../../examples/01-basics/tests/devnet.test.mjs)
-
-実際に行った試験、正常・異常系の入力と結果、どの層で拒否したかは[Phase 1 の検証記録](../phase-1-verification.md)を参照します。性能欄が記録にない場合は未計測です。実ノードを使った検証とアプリ・VM の検査は[検証レイヤー](verification.md)で読み分けます。
-
-## 22–23｜Rails と Ethereum で考える
-
-HTTP の入り口は Rails の Controller、処理の振り分けは Service に似ています。セッションや下書きはアプリ側にあります。取引の状態を変更できる権限は、アプリのログインとは別に、ノードが既存出力の支出条件と照合します。
-
-Ethereum の ETH 送金は Account の残高と nonce を更新します。Kaspa の送金では具体的な UTXO を消費し、必要に応じて釣銭出力を作ります。
-
-## 24–26｜実践課題と理解度確認
-
-1. **初級**　上の手順を再現し、最初に確認する入力、処理後に確認する表示を1つずつ書き出す。
-2. **中級**　ボタンの ID からイベントハンドラへ移り、HTTP 呼び出しの有無とレスポンスを描画する処理を特定する。
-3. **上級**　独立 worktree で、上に記した制約を1つ変更した場合にどの層のテストを追加するか考える。[環境](environment.md)
-4. **確認問題**　この画面で、本当に確認したい条件は何か。画面に成功が出たことから何を追加で調べるべきか。
-
-### 解答例
-
-署名前に宛先と手数料を確認し、署名と送信それぞれで入力がまだ未使用か照合する。追跡する状態の例は「Alice の100 KASを消費 → Bob 10 KASとAliceの釣銭89.997964 KAS。手数料0.002036 KAS」。取引がある場合は受理・承認・出力の有無を分けて確認し、照会や実験では応答がどの層の値か確認します。
-
-[次に読むサンプル](counter.md) · [書籍の関連章](../mastering-kaspa-map.md) · [性能・検証の読み方](verification.md) · [関連仕様](foundations.md)
-
 ## 実測取引を端から端まで読む
 
 | 順序 | 何が起きるか | どこで確認するか |
@@ -144,3 +84,73 @@ sequenceDiagram
 期限切れ、署名なし、入力が使われた場合はアプリが拒否します。送信先と金額を確認するのは署名前です。送信応答が途切れた場合は「送信失敗」と断定できないので、`submission-unknown` の TXID を先に調べます。
 
 [JavaScript のフォーム処理](../../examples/01-basics/basics.js#L735) · [転送と成熟の回帰ケース](../../examples/01-basics/tests/devnet.test.mjs) · [入出金・承認の観測記録](../phase-1-verification.md)
+
+## 画面からノードへ
+
+サービスが公開アドレスで支払いを受け取り、受け手自身が送信者の DB に依存せず着金を照会する最小例です。注文番号や商品の引渡しはアプリが別に管理します。取引は金額を残高から引く操作ではなく、出力全体を消費し、受取と釣銭を新しく作る操作です。
+
+~~~mermaid
+flowchart LR
+    HTML["Transfer フォーム"] --> JS["basics.js"]
+    JS --> A["Devnet API"]
+    A --> SDK["WASM SDK：作成・署名・提出"]
+    SDK --> N["Kaspa Node"]
+    A --> I["REST Indexer：承認候補"]
+    A --> N
+~~~
+
+| ファイル | 読む箇所 |
+|---|---|
+| [transfer/index.html](../../examples/01-basics/transfer/index.html) | 宛先、金額、プレビュー、署名、提出、承認フォーム |
+| [basics.js](../../examples/01-basics/basics.js) | initialize、showDraft、api、perform。フォーム入力を送り、要約と状況を表示 |
+| [wallet/devnet.mjs](../../examples/01-basics/wallet/devnet.mjs) | parseAmount、withUtxos、matchesOutputs、preview、updateDraft |
+| [server.mjs](../../examples/01-basics/node-connection/server.mjs) | 接続時にネットワークを確認する withNode |
+| [Scaffold Read Client](../../examples/scaffold/lib/client.mjs) | REST の所在と wRPC の承認ブロックを照合 |
+
+### 1. 下書きの構築
+
+[initialize](../../examples/01-basics/basics.js#L686) は Wallet セッションを取得して送金元を表示します。フォームから宛先、金額、任意の input を送ります。入力欄を編集するとプレビュー表示を消し、利用者がそのまま以前の下書きに署名しないようにします。
+
+[preview](../../examples/01-basics/wallet/devnet.mjs#L268) は小数8桁までの金額を BigInt の sompi に変換します。1 KAS は100,000,000 sompi です。wRPC で取得した出力を成熟度と Covenant ID で分類し、入力指定があれば outpoint でも絞ります。WASM SDK の createTransactions は利用可能な入力、指定先への出力、釣銭、手数料を決めます。アプリは単一の最終支払であること、入出力の収支、出力の金額と Script の一致を確認してから、下書きをサーバーに保存します。
+
+### 2. 署名と提出
+
+[updateDraft](../../examples/01-basics/wallet/devnet.mjs#L324) は下書き ID と2分の期限を確認し、署名前・提出前の両方で入力を取り直します。署名時はサーバーにある Devnet Wallet の鍵で SDK が署名します。Cookie はセッションを参照する値であり、チェーン上の署名ではありません。秘密鍵は JSON に返りません。
+
+提出の直前に TXID と submission-unknown を保持します。ノードから同じ ID の応答を確認した後に submitted になります。応答不明なら既知の TXID を先に照会します。別の入力でやり直すと同じ代金が二度支払われる可能性があります。
+
+### 3. 承認と画面更新
+
+[acceptance](../../examples/scaffold/lib/client.mjs#L20) は Devnet と Indexer の sink を確認します。REST の承認候補ブロックを wRPC でも取得し、chain block と照合できたとき accepted を返します。証跡が未反映なら not-yet-indexed、照会失敗なら indexer-unavailable です。Check acceptance は照会を再実行し、表示を更新します。
+
+| HTTP 経路（共通接頭辞 /api/devnet/） | Request | 正常 Response |
+|---|---|---|
+| GET wallet | 本文なし | セッションがなければ null。あれば address、expiresAt、draft、lastTransfer の公開情報 |
+| POST preview | destination: Devnet アドレス、amount: KAS 文字列、input: 任意の outpoint | id、to、amount、inputs、fee、change、signed: false。金額は sompi 文字列 |
+| POST sign | id: プレビュー ID | 下書きの要約、signed: true |
+| POST submit | id: 署名済み下書き ID | txid、state: submitted |
+| GET acceptance?txid=… | 64桁の小文字16進 TXID | txid、state。accepted のとき block と source |
+
+POST では HTTP の Origin と Wallet セッションを検査します。通常送金は SDK がアドレスに対応する Script Public Key を作り、ノードが既存出力、署名、収支などを検証します。この例では独自の Silverscript や状態を引き継ぐ Covenant を使いません。
+
+| 異常条件 | 判定箇所 |
+|---|---|
+| 金額精度、自己アドレス、宛先形式やネットワーク不正 | API 入力検査の400 |
+| 資金不足、期限切れ、未署名、入力消費済み | API の409 |
+| SDK が単一の標準支払を構築できない | API の422 |
+| 提出結果が確認できない | API の502。結果不明の TXID を照会する |
+| Indexer 未反映 | HTTP は成功しても state は not-yet-indexed。支払失敗とは判定しない |
+
+### Rails と比較する
+
+フォーム、HTTP の振り分け、preview と updateDraft は、Rails の View、Controller、Service に近い役割です。ただし下書きや Cookie を保存しただけで資金は移動しません。Rails が DB の残高カラムを更新する設計とは異なり、Kaspa では各ノードが公開取引の入力と署名を検証し、正規の UTXO を決めます。
+
+## 実践課題と理解度確認
+
+1. 実測例の100 KASを入力、10 KASを受取として、Fee が0.003 KASなら釣銭がいくらか求めます。新規の送金は不要です。
+2. なぜ sign の Request に宛先が含まれないか、preview の保存処理と照らして説明します。
+3. [ローカルテスト](../../examples/01-basics/tests/devnet.test.mjs)で、未署名の送信がどこで拒否されるか説明します。
+
+**確認**　署名済み、submitted、accepted はどう違いますか。提出応答が不明なら、何を調べますか。
+
+**解答例**　署名済みは取引に支出認可が付いた状態、submitted はノードの提出応答を受けた状態、accepted は REST の承認候補を wRPC と照合した状態です。応答が不明なら、TXID と入力の状態を調べます。課題1の釣銭は89.997 KASです。

@@ -1,16 +1,25 @@
 # 起動手順
 
-## この Mac で今すぐ開く
+## 1. Kaspa Dev Lab を準備する
 
-[稼働中の現行版のサンプル一覧（8860）](http://127.0.0.1:8860/)から画面を選びます。たとえば [Payment（8860）](http://127.0.0.1:8860/payment) を開けます。Docker Desktop では `kaspa-dapp-examples` グループに表示されます。README と操作ガイドもこのアプリと同じ 8860 へ案内します。サンプル、Scaffold、Speedrun の課題一覧は同じアプリにあります。通常は `kaspa-dev-lab` の5コンテナと、このアプリ1個で使えます。
+Docker の Compose v2 と、DApp 用とは別の [kaspa-dev-lab](https://github.com/shiga0/kaspa-dev-lab) を用意します。必要なのは Devnet v2.1.0 のノード、UTXO Index、Indexer と REST です。すでに稼働している場合は起動済みの環境をそのまま使います。初めて用意する場合は、Dev Lab の README で取得方法と起動前の設定を確認し、そのリポジトリで次を実行します。
 
-停止中の既存アプリを再開する場合は、リポジトリのルートで次を実行します。
+~~~sh
+docker compose version
+docker compose --profile rest up -d
+docker compose --profile rest ps
+curl -fsS http://127.0.0.1:8000/info/health
+~~~
 
-```sh
-APP_PORT=8860 docker compose -p kaspa-dapp-examples start node-connection
-```
+実際に送金を承認させるには、Devnet のブロックが進むことと、Faucet に利用可能なテスト KAS があることも必要です。Dev Lab の mining プロファイルを使う新規環境では、まず Dev Lab の説明に沿って専用の Devnet 採掘先を設定し、その後で起動します。
 
-## 新規環境でポート 8860 に起動する
+~~~sh
+docker compose --profile rest --profile mining up -d
+~~~
+
+新規 Faucet は残高0から始まります。入金と報酬成熟は[初回の資金供給](../examples/01-basics/faucet/README.md#初回の資金供給)を参照してください。稼働中の Dev Lab のマイナーや採掘先の変更は、既存環境の運用者と確認してください。
+
+## 2. アプリをポート 8860 に起動する
 
 必要なものは Docker Desktop と Compose v2、および稼働中の kaspa-dev-lab（Rusty Kaspa Devnet v2.1.0）です。コンテナ内で Node.js と WASM・Python SDK を使います。次の起動例はアプリを初めて起動するときのものです。稼働中のアプリに維持すべき一時セッションがある場合は、下のチェックリストに従ってください。
 
@@ -22,7 +31,7 @@ curl -fsS http://127.0.0.1:8860/api/node
 docker compose -p kaspa-dapp-examples logs node-connection
 ```
 
-ブラウザで [サンプル一覧（8860）](http://127.0.0.1:8860/) を開き、**Refresh** で再取得します。未同期のノードでも RPC が応答すれば接続成功として表示し、同期状態を別に示します。
+自分の環境で起動後に [サンプル一覧（8860）](http://127.0.0.1:8860/) を開き、Node Connection の **Refresh** で再取得します。未同期のノードでも RPC が応答すれば接続成功として表示し、同期状態を別に示します。
 
 | 変数 | 既定値 | 用途 |
 |---|---|---|
@@ -70,3 +79,14 @@ sh scripts/verification-app.sh ps
 例では [ポート 8861 のサンプル一覧](http://127.0.0.1:8861/) を専用ブラウザプロファイルで開きます。名前とポートは未使用のものを選びます。検証用アプリ、Scaffold、Speedrun の新規インスタンスは Docker Desktop の **kaspa-dapp-verification** グループに入ります。ノード、Indexer、REST は既存の kaspa-dev-lab を参照し、Faucet は既存のボリュームを共有します。
 
 資金回収と承認確認が済んだら、`docker stop kaspa-verify-demo` でその検証用アプリだけを停止します。停止で一時鍵は消えます。新規インスタンスの停止時にコンテナは自動削除されません。以前に作成済みのインスタンスのグループは作成時の設定のままです。
+
+<!-- Compatibility anchor for links to the prior startup heading. -->
+<a id="この-mac-で今すぐ開く"></a>
+
+## 起動済みのアプリを開く
+
+自分の環境で稼働中なら [サンプル一覧（8860）](http://127.0.0.1:8860/) を開きます。停止中の既存コンテナを再開する場合は、リポジトリのルートで次を実行します。
+
+~~~sh
+APP_PORT=8860 docker compose -p kaspa-dapp-examples start node-connection
+~~~

@@ -49,70 +49,6 @@ Compile がソースを評価し、バイト数・アドレス・bytecode を返
 
 資金を伴う続きの画面は、上の操作手順と公開検証記録を併用してください。[撮影範囲](screenshots.md)
 
-## 08–12｜画面操作から実装へ
-
-~~~mermaid
-flowchart LR
-  UI["操作・表示"] --> API["Devnet HTTP API"] --> Logic["サンプルの処理・SDK"]
-  Logic --> Node["ノード：提出／照会"]
-  Node --> Index["Indexer REST：履歴・承認"]
-  Index --> Logic
-  Logic --> UI
-~~~
-
-[HTML と入力項目](../../examples/01-basics/counter/index.html) → [画面 JavaScript](../../examples/01-basics/basics.js#L157) → [HTTP の入口](../../examples/01-basics/wallet/devnet.mjs) · [サンプルの処理](../../examples/01-basics/counter/counter.mjs#L43)
-
-GET `/api/devnet/counter/status` がソース・現在状態・履歴を、GET `/api/devnet/counter/compile` が Script のバイト数・アドレス・bytecode を返します。POST create は初期化、POST add と check は画面で表示した outpoint を送ります。古い outpoint は 409。
-
-~~~js
-export function createCounter(dependencies) {
-~~~
-
-createCounter の定義から、各操作の action とデータが振り分けられる箇所を追います。操作に応じて状態の読取り、ローカル試験、取引構築・送信が分かれます。入口の HTTP ステータスだけでは、どの種類の処理が起きたかは判断できません。
-
-## 13–16｜取引・UTXO・契約
-
-旧 count 0 の1 KAS出力 → count 1 の0.997751 KAS出力。同じ Covenant ID、更新手数料0.002249 KAS。出力の金額・所有条件・必要なら Covenant ID を、現在 UTXO と検証記録で照合します。Fee、Mass、Script Size、Compute Budget、承認時間は同じ取引の実測がある項目だけを読み取ります。
-
-契約ソースは [counter.sil](../../examples/01-basics/counter/counter.sil)。定義からコンストラクタ引数、状態のフィールド、支出経路の関数、入力や出力を比較する制約を順に読みます。
-
-~~~text
-require(amount == 1);
-~~~
-
-この比較は Script VM が実行します。条件を満たさない取引では、その支出経路が成立しません。
-
-取引を作る場合は、[共通の取引フィールド表](foundations.md#鍵と取引)を横に置き、入力 outpoint・金額・支出先・釣銭を画面（または報告書）から同定します。Locktime、Sequence、取引 Version、署名対象、Mass と実行予算は、一覧表示の有無と実際に取引で使う値を分けてソースから確認します。
-
-## 17–21｜信頼境界、正常系・異常系、性能
-
-from=1 と to=1 で正規の後継数を制約し、require(amount == 1) で任意の値の注入を拒否する。
-
-**検証区分 Verified**。実 Devnet で 0→1 を確認しました。+2 はローカル VM、古い outpoint は HTTP 409 で拒否しました。
-
-テストソース　[counter.test.mjs](../../examples/01-basics/tests/counter.test.mjs)
-
-実際に行った試験、正常・異常系の入力と結果、どの層で拒否したかは[Phase 2 の検証記録](../phase-2-counter-verification.md)を参照します。性能欄が記録にない場合は未計測です。実ノードを使った検証とアプリ・VM の検査は[検証レイヤー](verification.md)で読み分けます。
-
-## 22–23｜Rails と Ethereum で考える
-
-HTTP の入り口は Rails の Controller、処理の振り分けは Service に似ています。セッションや下書きはアプリ側にあります。取引の状態を変更できる権限は、アプリのログインとは別に、ノードが既存出力の支出条件と照合します。
-
-Ethereum では Solidity の関数呼び出しでコントラクトのストレージを更新する設計が一般的です。この例では支出する入力、生成する出力、支出条件を取引として含めます。競合を調べるときは共有の outpoint を特定します。
-
-## 24–26｜実践課題と理解度確認
-
-1. **初級**　上の手順を再現し、最初に確認する入力、処理後に確認する表示を1つずつ書き出す。
-2. **中級**　ボタンの ID からイベントハンドラへ移り、HTTP 呼び出しの有無とレスポンスを描画する処理を特定する。
-3. **上級**　独立 worktree で、上に記した制約を1つ変更した場合にどの層のテストを追加するか考える。[環境](environment.md)
-4. **確認問題**　この画面で、本当に確認したい条件は何か。画面に成功が出たことから何を追加で調べるべきか。
-
-### 解答例
-
-from=1 と to=1 で正規の後継数を制約し、require(amount == 1) で任意の値の注入を拒否する。追跡する状態の例は「旧 count 0 の1 KAS出力 → count 1 の0.997751 KAS出力。同じ Covenant ID、更新手数料0.002249 KAS」。取引がある場合は受理・承認・出力の有無を分けて確認し、照会や実験では応答がどの層の値か確認します。
-
-[次に読むサンプル](voting.md) · [書籍の関連章](../mastering-kaspa-map.md) · [性能・検証の読み方](verification.md) · [関連仕様](foundations.md)
-
 ## 実測の outpoint と Script を照合する
 
 | 観測対象 | Genesis | Add 1 |
@@ -141,3 +77,78 @@ flowchart LR
 5. REST が見つけた承認ブロック、wRPC の後継出力、画面の count と Covenant ID を照合します。ブラウザに表示された count だけで正規の状態とは判断できません。
 
 [コンパイラ呼び出し・Builder・承認照会](../../examples/01-basics/counter/counter.mjs) · [Counter 回帰テスト](../../examples/01-basics/tests/counter.test.mjs) · [Phase 2 の実ノード証跡](../phase-2-counter-verification.md)
+
+## 画面・契約・ノードの分担
+
+Counter は、複数の参加者が共有の番号や処理の版を前の状態から一つずつ進めたい場合の最小例です。後継が1段だけ進むことを契約で制約します。業務上の役割や特定の人だけに更新を許す規則は、このサンプルの契約に加えて設計する必要があります。
+
+~~~mermaid
+flowchart LR
+    UI["Counter の操作・履歴"] --> API["Devnet API：counter/*"]
+    API --> B["counter.mjs：現行状態と取引構築"]
+    B --> P["silverscript.py：Compiler / debug_call"]
+    P --> S["counter.sil：増分1・後継状態"]
+    B -->|"WASM SDK：署名・提出・UTXO 照会"| N["Devnet Node"]
+    API --> R["REST + wRPC：承認照会"]
+~~~
+
+| ファイル | 責務 |
+|---|---|
+| [counter/index.html](../../examples/01-basics/counter/index.html) と [basics.js](../../examples/01-basics/basics.js#L157) | Compile、Create、Add 1、Test invalid +2、Refresh。数値・操作可否・履歴を更新 |
+| [wallet/devnet.mjs](../../examples/01-basics/wallet/devnet.mjs#L621) | メソッド、Wallet、セッションの同時実行と action を確認 |
+| [counter/counter.mjs](../../examples/01-basics/counter/counter.mjs) | createCounter と createStateCovenant で Compiler、Builder、Node をつなぐ |
+| [counter/silverscript.py](../../examples/01-basics/counter/silverscript.py) と [counter.sil](../../examples/01-basics/counter/counter.sil) | バイトコードと解錠データを生成し、ローカル VM で遷移を評価 |
+| [Scaffold Read Client](../../examples/scaffold/lib/client.mjs) | REST の承認候補ブロックを wRPC と照合 |
+
+### 1. Compile と Genesis
+
+[createCounter](../../examples/01-basics/counter/counter.mjs#L43) が、初期状態 count 0、正常更新 +1、不正試験 +2 のモデルを共通実装に渡します。[compile](../../examples/01-basics/counter/counter.mjs#L57) は Python の子プロセスに JSON で count を渡し、Python SDK でバイトコードと add(1) の呼び出しデータを生成します。WASM SDK はバイトコードから P2SH の Script と対応する Devnet アドレスを作ります。Compile で UTXO は作りません。
+
+Create は Wallet の1 KASより大きい利用可能入力を選びます。[buildTx と fundTx](../../examples/01-basics/counter/counter.mjs#L75) は Version 1 の取引と、入力0が出力0を認可する Genesis group を使います。出力0には1 KASをロックし、出力1は Wallet への釣銭です。手数料はノードの見積と取引 Mass、compute budget の余裕を使って決めます。Genesis では通常入力を Wallet の鍵で署名します。
+
+### 2. Add 1 とノードの検証
+
+[run](../../examples/01-basics/counter/counter.mjs#L225) は画面から渡された outpoint がセッション履歴の末尾に一致し、承認済み・未使用かを確認します。[contractInput](../../examples/01-basics/counter/counter.mjs#L121) は wRPC から対象を取り直し、outpoint、Covenant ID、金額、Coinbase フラグを照合します。
+
+Silverscript の transition は1つの状態入力と1つの状態出力を扱います。add(1) では前の count に1を加えた状態を後継に要求します。更新時の解錠データは前状態の P2SH と add(1) の呼び出しです。通常の Wallet 署名を毎回追加する経路ではありません。出力0に同じ Covenant ID を結び、更新手数料はロック額から差し引きます。
+
+[submit](../../examples/01-basics/counter/counter.mjs#L156) はローカルで遷移を評価し、通った候補を finalize して TXID を保持したうえでノードへ提出します。ノードは参照入力が未使用か、支出 Script と契約が成立するか検証します。Test invalid +2 は add の引数を2にするのではなく、add(1) では認可できない count + 2 の後継をローカル VM に渡す試験です。取引を提出しません。
+
+### 3. Refresh で確認すること
+
+[acceptedState](../../examples/01-basics/counter/counter.mjs#L130) は履歴末尾の TXID を REST と wRPC で照合します。承認後、後継 count から Script とアドレスを再計算し、wRPC で取得した live UTXO の outpoint・Covenant ID・金額・Script と比べます。履歴はセッション内にあり、Refresh は全チェーンから Counter を探して復元する操作ではありません。
+
+[initializeCounter](../../examples/01-basics/basics.js#L157) は source、current、history から画面の数値やボタンを再描画します。履歴では消費した入力、後継と釣銭、費用、ローカル検査の結果が別々に表示されます。
+
+### HTTP の入出力
+
+接頭辞は /api/devnet/counter/ です。status と compile は GET、残りは同一オリジンの Wallet セッションからの POST です。
+
+| メソッドと経路 | Request | 正常 Response |
+|---|---|---|
+| GET status | 本文なし | source、history、current。current は count、outpoint、amount、covenantId、unspent、confirmation など |
+| GET compile | 本文なし | source、bytes、bytecode、address |
+| POST create | 空オブジェクト | txid、state、before: null、spent、inputAmount、fee、change、after |
+| POST add | outpoint: 表示中の状態入力 | 取引要約と before／after |
+| POST check | 空オブジェクト。セッション上の現在出力で検査 | valid、before、proposed。不正遷移試験では valid: false |
+
+| 状況 | 判定と結果 |
+|---|---|
+| Wallet や費用がない、古い出力、未承認・使用済み | API が409で更新を拒否 |
+| +2 の候補を試す | ローカル VM が false を返し、取引提出は行わない |
+| Mass 超過、ローカル検査失敗、ノードの明示拒否 | API が422を通知する |
+| 提出したか分からない | submission-unknown が履歴に残る場合がある。Refresh で TXID を照会する |
+
+### Rails と比較する
+
+Rails の count は1行を UPDATE し、DB のトランザクションや楽観ロックで競合を扱えます。Counter では2人が同じ outpoint を消費しようとすると、片方がその出力を使った後で他方は同じ入力を消費できません。履歴は View の材料であり、正規の状態はノードが確認する出力の支出条件と UTXO セットに依存します。
+
+## 実践課題と理解度確認
+
+1. 実測表の両方の TXID に出力番号 :0 を付け、変わる値と変わらない値を答えます。
+2. [ローカルテスト](../../examples/01-basics/tests/counter.test.mjs)で add(1) の正常候補と +2 の後継候補を比較します。
+3. 費用を Wallet の別入力で払うならどんな入力と釣銭が増えるか、[Scaffold Counter](scaffold.md)と比べます。新規送金は不要です。
+
+**確認**　履歴に count 1 が表示されただけで、正規の現在状態と断定できますか。
+
+**解答例**　履歴には提出候補も入ります。承認候補を REST と wRPC で照合し、現在の live UTXO が再計算した Script、Covenant ID、金額、outpoint と一致することを確認します。更新で outpoint は変わり、Covenant ID は維持されます。
