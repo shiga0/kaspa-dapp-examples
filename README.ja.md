@@ -2,7 +2,7 @@
 
 [English](README.md) · [画面とソースで学ぶ日本語ガイド](docs/learning-guide/README.md)
 
-Kaspa L1 の UTXO、Covenant、Silverscript を学ぶ開発者向けの非公式コミュニティプロジェクトです。ローカル Devnet で送金、状態遷移、契約の検証を試せます。
+Kaspa L1 の UTXO、Covenant、Silverscript を学ぶ教育・研究用の非公式コミュニティプロジェクトです。ローカル Devnet 専用です。送金や契約の検証にはテスト資金を使用し、本番資産は使用しないでください。外部セキュリティ監査は受けていません。
 
 > [この Mac で稼働中のアプリを開く](docs/getting-started.md#この-mac-で今すぐ開く)
 

@@ -8,3 +8,13 @@ node_modules/
 __pycache__/
 *.py[cod]
 faucet-state/
+.venv/
+venv/
+.pytest_cache/
+.playwright/
+playwright-report/
+test-results/
+browser-profile/
+chrome-profile/
+docker-data/
+pgdata/

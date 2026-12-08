@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · [Japanese usage guides](README.ja.md#各サンプルの使い方) · [Japanese learning guide with screenshots](docs/learning-guide/README.md)
 
-Learn how to build DApps on Kaspa L1 with UTXOs, covenants, and Silverscript. This unofficial community project is for developers learning local Devnet transactions, state transitions, and contract verification.
+Learn how to build DApps on Kaspa L1 with UTXOs, covenants, and Silverscript. This unofficial community project is for education and research on local Devnet only. Use test funds. The project is unsuitable for production assets and has received no external security audit.
 
 > [Open the app currently running on this Mac](docs/getting-started.md#この-mac-で今すぐ開く)
 
