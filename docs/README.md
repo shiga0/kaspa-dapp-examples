@@ -5,7 +5,7 @@
 | 分類 | 入口 | 用途 |
 |---|---|---|
 | Getting Started | [起動手順](getting-started.md) | Dev Lab の準備、初回起動、接続診断 |
-| Fundamentals | [Kaspa の基礎](learning-guide/foundations.md) · [用語集](learning-guide/glossary.md) | UTXO、署名、Covenant、承認 |
+| Fundamentals | [Kaspa の基礎](learning-guide/foundations.md) · [用語集](learning-guide/glossary.md) · [Silverscript](learning-guide/silverscript.md) · [Rust](learning-guide/rust-basics.md) | UTXO、署名、Covenant、承認、言語の基本 |
 | User Guide | [サンプルと操作手順](example-catalog.md) · [スクショの管理方針](screenshot-policy.md) | 実画面を開き、入力やボタンの条件を確認 |
 | Learning Guide | [学習ガイド](learning-guide/README.md) · [Transfer](learning-guide/transfer.md) · [Counter](learning-guide/counter.md) | 画面からソースと取引を辿る |
 | Developer Guide | [Scaffold](scaffold-kaspa/README.md) · [Speedrun](speedrun-kaspa/README.md) · [貢献手順](../CONTRIBUTING.md) | テンプレート、演習、検証手順 |

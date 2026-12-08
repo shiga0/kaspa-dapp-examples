@@ -11,6 +11,8 @@ Rails などで Web バックエンドを書いてきた開発者向けの日本
 3. [Kaspa 共通基礎](foundations.md)
 4. [検証と性能の読み方](verification.md)
 
+契約コードを読む前に [Silverscript の概要と基本構文](silverscript.md)へ進めます。ノードやコンパイラの実装を読みたいときは [Rust 入門](rust-basics.md)を参照してください。
+
 [学習ロードマップ](learning-roadmap.md) · [用語集](glossary.md) · [画面の棚卸しと撮影範囲](screenshots.md)
 
 ## Stage 2｜Basics
