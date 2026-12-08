@@ -75,6 +75,8 @@ curl -fsS http://127.0.0.1:8860/api/node
 
 ## 各サンプルの使い方
 
+表の「操作ガイド」を開くと、手順に加えて「画面・仕様・ボタン」から実画面のスクショ、実行条件、入力欄と各ボタンの意味を確認できます。📖 の項目は研究資料です。
+
 画面リンクはポート 8860 を使います。カテゴリ番号は一覧の分類です。目的の画面から始め、各ガイドの準備手順を確認してください。✅ は記載した範囲を検証済み、🟡 は部分実装、🔬 は実験、📖 は研究資料です。MVP は記載の課題やテンプレートに限定します。[検証記録](docs/release/verification-summary.md) · [操作ガイドの再検証](docs/usage-verification.md)
 
 [01. Basics](#01-basics) · [02. Payments](#02-payments) · [03. Assets](#03-assets) · [04. DeFi](#04-defi) · [05. Governance](#05-governance) · [06. Security](#06-security) · [07. Privacy](#07-privacy) · [08. Games](#08-games) · [09. Advanced Cryptography](#09-advanced-cryptography) · [10. Developer Tools](#10-developer-tools)

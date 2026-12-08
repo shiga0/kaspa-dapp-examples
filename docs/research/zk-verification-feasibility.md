@@ -1,5 +1,7 @@
 # ZK Voting と ZK Authentication の実現性
 
+ZK Authentication と ZK Voting は実現性の調査段階です。アプリ画面と操作ボタンは未実装です。現在の検証範囲とプロトコル候補を以下に記載します。
+
 ## Kaspa v2.1.0 で確認した境界
 
 v2.1.0 の Rusty Kaspa に `OpZkPrecompile` がある。タグ解析、タグごとの計算予算、証明検証、資源計測を備える。KIP-16 は汎用 BN254 Groth16 と RISC Zero 系の検証経路を記述する。現行ドキュメントには RISC Zero 経路の勧告がある。固定ノードを更新せずに検証する今回の環境では、投票・認証の採用対象にしない。汎用整数・ハッシュ・Schnorr 命令を任意の有限体演算・楕円曲線演算・ペアリング API と同一視しない。BN254 の検証は定義されたプリコンパイルの引数と検証鍵に従う。 [v2.1.0 Opcode](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/crypto/txscript/src/opcodes/mod.rs) · [KIP-16](https://github.com/kaspanet/kips/blob/master/kip-0016.md) · [Kaspa 公式参照](https://docs.kaspa.org/programmability/references)

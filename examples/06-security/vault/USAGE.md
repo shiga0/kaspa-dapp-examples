@@ -1,6 +1,6 @@
 # Vault の使い方
 
-- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/vault)
+[画面を開く（8860）](http://127.0.0.1:8860/vault) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/vault.md)
 
 ```mermaid
 flowchart LR
@@ -9,6 +9,8 @@ flowchart LR
     Pending -->|待機後 · Finalize Withdrawal| Withdrawn["指定先に出金"]
     Pending -->|Recovery · Emergency Recovery| Recovered["Cold Wallet に回収"]
 ```
+
+## 操作手順
 
 1. [起動手順](../../../docs/getting-started.md) に沿ってアプリを用意し、**Wallet** を作ります。Faucet から 10 KAS と手数料分を受け取ります。検証では 13 KAS を使いました。
 2. **Security → Vault** で **Generate Keys** を押します。Hot、Recovery の公開鍵と Cold アドレスを確認します。**Compile** はプレビュー、**Create Vault** は入力した DAA 待機期間を使う Vaulted／Pending のスクリプトを設定します。
@@ -19,3 +21,52 @@ flowchart LR
 7. **Refresh** で終端取引の承認を確認し、履歴の TXID、消費された UTXO、受取アドレスと手数料を読みます。**Return Funding Wallet Funds** と **Return Cold Funds** は、承認済みの終了後に一つずつ UTXO を Faucet へ戻します。各返却の承認を確認してから繰り返し、Funding／Cold の残高を確認します。
 
 途中でアプリを再起動したりウォレットが失効したりすると、開発鍵や履歴が失われます。出金・回収・余りの返却までセッションを維持してください。保護された出力と別に、手数料を払える資金元 UTXO が必要です。
+
+## 画面・仕様・ボタン
+
+![Vault の初期画面](../../../docs/learning-guide/images/vault/01-initial.png)
+
+### 仕様
+
+| 観点 | このサンプルの動作 |
+|---|---|
+| 入力条件 | 相対待機幅を1〜100,000 DAA 単位で指定します。Hot、Recovery、Cold の各鍵を準備して10 KASを預けます。 |
+| 実行できる状態 | 通常出金は Hot Key で Pending に移した後、待機条件が必要です。緊急回収は未使用の Pending と Recovery Key を使います。 |
+| 操作後の結果 | 通常宛先または固定の Cold Wallet に元本を移します。手数料は別入力から払います。 |
+| 主な拒否・エラー | Hot Key の即時支出、短縮した待機条件、別の回収先や減額は成立しません。確定と回収は同じ Pending を消費するため競合します。 |
+
+### 入力欄とボタン
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Withdrawal delay (DAA score units)** | 出金要求から通常出金までに必要な DAA Score の差を指定します。 |
+| **Generate Keys** | Hot、Recovery、Cold の独立した開発鍵を作成します。 |
+| **Compile** | 表示している契約をコンパイルし、支出条件に使う成果物を確認します。 |
+| **Create Vault** | 待機条件と鍵を使って Vault の設定を作ります。 |
+| **Deposit · 10 KAS** | 10 KAS を Vault の保管用出力へ入金します。 |
+| **Request Withdrawal** | Hot Key の承認で保管出力を Pending 出力へ移します。 |
+| **Finalize Withdrawal** | 指定の待機条件を満たした Pending 出力から通常の出金を行います。 |
+| **Emergency Recovery** | Recovery Key を使い、固定の Cold Wallet に資金を移します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Test Unauthorized Withdrawal** | 権限のない即時出金が拒否されることを確認します。 |
+| **Test Early Withdrawal** | 待機条件より早い通常出金を拒否するか確認します。 |
+| **Test Invalid Recovery** | 回収先や金額などが不正な回収候補を検証します。 |
+| **Return Cold Funds** | Cold Wallet が受け取った通常 KAS を Faucet に戻します。 |
+| **Return Funding Wallet Funds** | 元の資金提供ウォレットに残った通常 KAS を戻します。 |
+
+### 表示項目
+
+| 画面の表示 | 読み方 |
+|---|---|
+| **Vault state** | 保管中、出金待機中、出金または回収済みなどの現在段階です。 |
+| **Protected balance** | 保管または待機の契約出力に残っている元本です。 |
+| **Current virtual DAA** | ノードから取得した現在の DAA Score です。 |
+| **Remaining DAA units** | 解除や通常出金に必要な残りの DAA Score 差です。残り秒数ではありません。 |
+| **Current UTXO** | 画面が追跡している現在の状態出力の outpoint です。承認・使用済み表示も合わせて確認します。 |
+| **Covenant ID** | 契約の系譜を示す識別子です。同じ系譜の状態更新では出力の outpoint と区別します。 |
+| **Hot public key** | 通常出金を要求する Hot Key の公開鍵です。 |
+| **Recovery public key** | 緊急回収を承認する鍵の公開鍵です。 |
+| **Cold wallet address** | 緊急回収で資金を受け取る固定の公開アドレスです。 |
+| **Normal destination** | 待機条件が成立した後、通常出金で資金を受け取る固定先です。 |
+| **Funding wallet balance** | 入金や取引費用に使うウォレットの残高です。 |
+| **Cold wallet balance** | 緊急回収先のウォレットにある通常残高です。 |

@@ -1,5 +1,7 @@
 # Native Privacy の設計
 
+ZK Voting は研究段階です。現在のサンプルで操作できるコミットと開示の仕様、画面、ボタンは [Secret Voting](../../examples/07-privacy/secret-voting/USAGE.md#画面仕様ボタン) を参照してください。
+
 ## Commitment の正規形式
 
 SHA-256 の入力は固定長106バイト。ASCII 8 bytes のドメイン `KASPA-CR` または `KASPA-SV`、1 byte のバージョン `01`、32 bytes の Context／Proposal ID、32 bytes の x-only 公開鍵、1 byte のメッセージ、32 bytes の Salt を順に連結する。投票の選択肢は `00` と `01`。Salt はタブで `crypto.getRandomValues` により生成し、Web Crypto が SHA-256 を計算する。契約コンストラクタにバージョン付きドメインを埋め込み、Silverscript の `sha256` が開示を検証する。BLAKE3 も公式 Opcode に存在するが、SHA-256 は追加のブラウザ依存が不要。 [Kaspa v2.1.0 Opcode](https://github.com/kaspanet/rusty-kaspa/blob/v2.1.0/crypto/txscript/src/opcodes/mod.rs) · [Silverscript](https://docs.kaspa.org/programmability/silverscript) · [KIP-20](https://github.com/kaspanet/kips/blob/master/kip-0020.md)

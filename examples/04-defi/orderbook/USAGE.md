@@ -1,7 +1,8 @@
 # Native Orderbook の使い方
 
-- ポート 8860 のアプリ · [サンプルを開く](http://127.0.0.1:8860/orderbook)
-- このガイドの専用起動コマンドを実行した場合 · [サンプル（8802）](http://127.0.0.1:8802/orderbook)
+[画面を開く（8860）](http://127.0.0.1:8860/orderbook) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/orderbook.md)
+
+- 専用起動コマンドを実行した場合は [検証用画面（8802）](http://127.0.0.1:8802/orderbook) を開きます。
 
 ```mermaid
 flowchart LR
@@ -11,12 +12,14 @@ flowchart LR
     List -->|取消| Cancel["Seller に Token を返却"]
 ```
 
-通常は上の 8860 の画面で進めます。検証セッションを分ける場合だけ、次のコマンドで専用アプリを起動します。
+検証セッションを分ける場合は、次のコマンドで専用アプリを起動します。
 
 ```sh
 sh scripts/verification-app.sh build
 sh scripts/verification-app.sh start kaspa-orderbook-verification 8802
 ```
+
+## 操作手順
 
 1. サンプルと同じポートの **Wallet** で Issuer を作り、**DeFi → Native Orderbook → Generate Participants** を開きます。
 2. **Fund** リンクから Issuer と Alice に各5 KAS、Bob に50 KASと手数料を賄える額を順番に払い出します。複数回の部分約定では、追加担保も必要です。
@@ -34,3 +37,41 @@ sh scripts/verification-app.sh start kaspa-orderbook-verification 8802
 3. **Refresh** で承認を待ち、**Buy order** で選択して金額・費用を確認します。**Execute Match** で両注文を消費します。
 4. 売りが先に取消・部分約定された場合は **Cancel Buy Order** で買い手にロック全額を返します。返却費用0.1 KASは買い手の通常 UTXO で負担します。
 5. フィルターは現在のセッションにある注文を対象にします。履歴で承認状態と TXID を確認してください。
+
+## 画面・仕様・ボタン
+
+![Orderbook の初期画面](../../../docs/learning-guide/images/orderbook/01-initial.png)
+
+### 仕様
+
+| 観点 | このサンプルの動作 |
+|---|---|
+| 入力条件 | トークン・注文出力、参加者、数量、1 KET 当たりの指値を指定します。売値は1 sompi〜100 KASです。 |
+| 実行できる状態 | 売りには保有トークン、約定には未使用の注文と代金、取消には所有者の権限が必要です。固定 Buy は特定の売り出力を対象にします。 |
+| 操作後の結果 | 全量約定または一部約定を行い、部分約定で残余注文を生成します。固定 Buy の約定・取消も扱います。 |
+| 主な拒否・エラー | 価格範囲外は400。代金不足、古い出力、条件に合わない約定を拒否します。汎用の買い板と価格時間優先は提供していません。 |
+
+### 入力欄とボタン
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Generate Participants** | このサンプルの参加者役に使う開発用ウォレットを作ります。表示されたアドレスに資金を用意する工程は別です。 |
+| **Issue 1,000 KET** | 注文に使う1,000 KET を発行します。 |
+| **Refresh** | 現在の状態や履歴を読み直し、画面を更新します。 |
+| **Token or order UTXO** | 分配するトークン、または約定・取消する注文出力を選びます。 |
+| **Recipient, taker or wallet for KAS return** | 分配先、注文の買い手、または回収するウォレットを選びます。 |
+| **Limit price (KAS/KET)** | 1 KET 当たりの売値を KAS で入力します。 |
+| **Quantity to distribute or fill** | 分配または部分約定に使う KET 数量を指定します。 |
+| **Distribute KET** | 発行済み KET を選んだ参加者へ分配します。 |
+| **Place Sell Order** | トークンを売り注文の条件でロックします。 |
+| **Fill Sell Order** | 指定数量を購入します。部分約定なら残量の注文が後継として作られます。 |
+| **Cancel Order** | 売り手として未約定分を回収します。 |
+| **Verify Order** | 注文に関係する取引の承認と出力を確認します。 |
+| **Return Selected Wallet KAS** | 選んだ役の回収可能な KAS を Faucet へ戻します。 |
+| **Invalid transaction** | 不正な注文・約定候補の種類を選びます。 |
+| **Test Invalid Order** | 選択した候補が拒否される理由を確認します。 |
+| **Lock Buy Order** | 対象の売り注文を指定した買い注文に KAS をロックします。 |
+| **Execute Match** | 選択した売りと買いの出力を同じ取引で決済します。 |
+| **Cancel Buy Order** | 買い注文を取り消し、ロックしていた KAS を回収します。 |
+| **Buy order** | 約定・取消の対象とする買い注文を選びます。 |
+| **Filter live orders by outpoint or role** | 表示中の注文を outpoint または参加者名で絞り込みます。 |

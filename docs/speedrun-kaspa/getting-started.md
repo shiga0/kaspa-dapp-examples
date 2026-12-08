@@ -1,6 +1,8 @@
-# はじめての Speedrun Kaspa
+# Speedrun Kaspa の使い方
 
-[課題一覧（8860）](http://127.0.0.1:8860/speedrun) は普段使いアプリにあります。課題を読むだけなら追加起動は不要です。以下の手順で編集した Starter を実 Devnet で試すときだけ、専用の学習者ビルドを起動します。
+[画面を開く（8860）](http://127.0.0.1:8860/speedrun) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../learning-guide/speedrun.md)
+
+課題一覧は普段使いアプリで確認できます。編集した Starter を実 Devnet で試すときは、以下の手順で学習者用ビルドを起動します。
 
 ```mermaid
 flowchart LR
@@ -43,3 +45,23 @@ sh speedrun/devtool.sh status
 接続できない場合は出力の node エラーと indexed エラーを分けて読みます。Docker ホストからポート公開、ネットワーク名、ノード同期、Indexer と REST の稼働順を確認します。別のポートに既存アプリがあるときは、上書きせず新しいコンテナ名とポートを指定します。
 
 [Scaffold と Speedrun の分離範囲](../architecture/README.md#scaffold-と-speedrun-の分離範囲)
+
+## 画面・仕様・ボタン
+
+![Speedrun Kaspa の初期画面](../learning-guide/images/speedrun/01-initial.png)
+
+### 仕様
+
+| 観点 | このサンプルの動作 |
+|---|---|
+| 入力条件 | 実践する課題を選び、Check Current Session でブラウザセッションの証跡を確認します。 |
+| 実行できる状態 | Hello は接続確認、Transfer と Counter は各実践操作の証跡が必要です。Starter の実装とテスト判定は学習者用ビルドを使います。 |
+| 操作後の結果 | 課題の状態、公開 TXID・現在の証跡、案内を表示します。チェック自体は取引を提出しません。 |
+| 主な拒否・エラー | 異なるセッション、未承認や不足している証跡では条件を満たしません。実行課題は00〜02で、03以降は教材案です。 |
+
+### 入力欄とボタン
+
+| 画面の表示 | 入力する内容・操作の結果 |
+|---|---|
+| **Check Current Session** | 同じブラウザセッションの公開証跡を読み、Speedrun の各課題で達成した条件を照合します。 |
+| **Start learning** | その課題を「学習開始済み」としてブラウザに記録します。実践画面は Open practice workspace、Starter の手順は Starter instructions、完成例は Completed reference から開きます。Hints を展開するとヒントを確認できます。 |
