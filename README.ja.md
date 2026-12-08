@@ -1,6 +1,6 @@
 # Kaspa DApp Examples
 
-[English](README.md)
+[English](README.md) · [画面とソースで学ぶ日本語ガイド](docs/learning-guide/README.md)
 
 Kaspa L1 の UTXO、Covenant、Silverscript を学ぶ開発者向けの非公式コミュニティプロジェクトです。ローカル Devnet で送金、状態遷移、契約の検証を試せます。
 

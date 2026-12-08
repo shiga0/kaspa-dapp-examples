@@ -1,6 +1,6 @@
 # Kaspa DApp Examples
 
-[日本語](README.ja.md) · [Japanese usage guides](README.ja.md#各サンプルの使い方)
+[日本語](README.ja.md) · [Japanese usage guides](README.ja.md#各サンプルの使い方) · [Japanese learning guide with screenshots](docs/learning-guide/README.md)
 
 Learn how to build DApps on Kaspa L1 with UTXOs, covenants, and Silverscript. This unofficial community project is for developers learning local Devnet transactions, state transitions, and contract verification.
 
