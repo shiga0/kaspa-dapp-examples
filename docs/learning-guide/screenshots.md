@@ -32,3 +32,5 @@ python3 -m venv /tmp/kaspa-learn-capture
 ~~~
 
 macOS の標準位置と異なる場合は、Chrome 実行ファイルを `--chrome` で指定できます。スクリプトはルートをサーバーの静的マップから読み、Chrome DevTools Protocol で PNG を出力します。既存 Chrome プロファイルは参照せず、利用した専用プロファイルは撮影後に除去します。[撮影コード](scripts/capture.py)
+
+紹介、教材、レビューでの再利用と保存先は[スクリーンショットの管理方針](../screenshot-policy.md)を参照してください。

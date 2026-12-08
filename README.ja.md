@@ -4,7 +4,7 @@ Kaspa L1 の送金と Covenant を、ローカル Devnet の実画面・取引�
 
 [English](README.md) · [ドキュメント目次](docs/README.md)
 
-![動作中の Kaspa DApp Examples のサンプル一覧](docs/review/images/home-1280.png)
+![動作中の Kaspa DApp Examples のサンプル一覧](docs/learning-guide/images/home/01-initial.png)
 
 実際の Devnet アプリのトップ画面です。Wallet、Transfer、Counter から始め、条件付き支出、資産交換、開発用ワークスペースへ進めます。
 
@@ -12,11 +12,14 @@ Kaspa L1 の送金と Covenant を、ローカル Devnet の実画面・取引�
 
 Kaspa が取引の入力と出力をどう検証するかを、ブラウザの操作とコードを照合して学びます。Kaspa の非公式な教育・研究用プロジェクトで、ローカル Devnet 専用です。
 
-| 興味があること | 最初のサンプル |
-|---|---|
-| KAS の送金と承認 | [Transfer](docs/learning-guide/transfer.md)で入力 UTXO、釣銭、手数料を追う |
-| Covenant の状態変化 | [Counter](docs/learning-guide/counter.md)で古い出力の消費と新しい状態の生成を見る |
-| 複数人が承認する取引 | [Escrow](docs/learning-guide/escrow.md)で承認者と支出条件を比べる |
+## 代表的な DApp
+
+| [Transfer](docs/learning-guide/transfer.md) | [Counter](docs/learning-guide/counter.md) | [Escrow](docs/learning-guide/escrow.md) |
+|---|---|---|
+| [![Transfer](docs/learning-guide/images/transfer/01-initial.png)](docs/learning-guide/transfer.md) | [![Counter](docs/learning-guide/images/counter/01-initial.png)](docs/learning-guide/counter.md) | [![Escrow](docs/learning-guide/images/escrow/01-initial.png)](docs/learning-guide/escrow.md) |
+| 入力 UTXO、釣銭、手数料がどう決まるかを追います。 | 旧出力の消費と、同じ Covenant ID の次の状態を確認します。 | 複数当事者の承認と、出力先を拘束する支出条件を学びます。 |
+
+## 目的別ナビゲーション
 
 - **操作する**　[サンプル一覧](docs/example-catalog.md)から手順と画面を選びます。
 - **中身を学ぶ**　[学習ロードマップ](docs/learning-guide/learning-roadmap.md)から基礎とコードを順に追います。
@@ -33,9 +36,21 @@ flowchart LR
 
 DApp コンテナは UI、Wallet、取引構築を担当します。ノードへの提出と UTXO の取得は wRPC、履歴を使う承認確認は REST と wRPC の照合で行います。[構成と信頼境界](docs/learning-guide/architecture.md)
 
+## Technology Stack
+
+| 分類 | 使用技術 |
+|---|---|
+| 言語・ランタイム | JavaScript、HTML/CSS、Node.js 24.11.1、Python 3.13.11、Silverscript |
+| SDK | Kaspa WASM SDK 2.1.0 と Python SDK 2.1.0 |
+| アプリと通信 | ブラウザの標準 API、Node.js の HTTP サーバー、Borsh wRPC、Indexer REST |
+| インフラとデータ | Docker Compose、Kaspa Devnet ノード v2.1.0、Simply Kaspa Indexer、PostgreSQL 17 |
+| 検証 | Node.js のテストランナー、Python unittest、Script VM、Chrome DevTools Protocol、実 Devnet |
+
+[依存関係、固定設定、テストの根拠](docs/technology-stack.md) · [関連プロジェクトと関係図](docs/related-projects.md)
+
 ## クイックスタート
 
-1. Docker と Compose v2 を用意し、[Kaspa Dev Lab の起動手順](docs/getting-started.md#1-kaspa-dev-lab-を準備する)でノードと履歴サービスを起動します。すでに稼働中なら接続確認から進みます。
+1. Docker と Compose v2 を用意します。上流の kaspa-dev-lab は非公開のため、アクセス権か稼働中の互換 Devnet が必要です。[Kaspa Dev Lab の起動手順](docs/getting-started.md#1-kaspa-dev-lab-を準備する)でノードと履歴サービスを起動します。すでに稼働中なら接続確認から進みます。
 2. 初めて使う場合は、作業ディレクトリで次を実行します。すでに clone 済みであれば、リポジトリのルートから cp 以降を実行します。
 
    ~~~sh

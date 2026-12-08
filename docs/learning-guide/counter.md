@@ -152,3 +152,17 @@ Rails の count は1行を UPDATE し、DB のトランザクションや楽観�
 **確認**　履歴に count 1 が表示されただけで、正規の現在状態と断定できますか。
 
 **解答例**　履歴には提出候補も入ります。承認候補を REST と wRPC で照合し、現在の live UTXO が再計算した Script、Covenant ID、金額、outpoint と一致することを確認します。更新で outpoint は変わり、Covenant ID は維持されます。
+
+## 状態の意味をソースで確認する
+
+Covenant ID は状態の系譜を追う識別子、outpoint は取引の個別出力を指す参照です。count が変わるたびに出力は新しくなりますが、系譜は続きます。[実測値と UTXO の図](#実測の-outpoint-と-script-を照合する)で、この2つの値を別々の列として読んでください。
+
+[契約](../../examples/01-basics/counter/counter.sil)の add は「引数 amount が1であること」と「後継の count が previous.count + amount であること」を要求します。ブラウザの Add 1 を無効化する処理とは別に、ノードが出力の条件を検証できます。
+
+| どこで保持されるか | 何を確認するか |
+|---|---|
+| オフチェーン・アプリ | コンパイルの成果物、提出候補の履歴、表示される count。最後に記録した TXID は承認前でも残り得る |
+| ノードの処理・承認後のチェーン | 旧 Counter 出力の消費、後継出力の金額・Covenant ID・Script。アプリは count を使い Script を再計算して一致を確認する |
+| オフチェーン・Indexer | 取引の承認候補を返す。表示を更新する前に wRPC の承認ブロックと未使用の後継を照合する |
+
+**コードを変更する練習**　独立した作業領域で [Counter のテスト](../../examples/01-basics/tests/counter.test.mjs)を読み、ローカル評価に渡す候補を count + 1 と count + 2 で比較します。契約の require に手を入れず、後継側だけが変わることを確かめてください。ローカル VM の出力だけで、どの条件が崩れたか説明できます。

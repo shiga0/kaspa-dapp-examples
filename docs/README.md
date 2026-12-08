@@ -6,10 +6,10 @@
 |---|---|---|
 | Getting Started | [起動手順](getting-started.md) | Dev Lab の準備、初回起動、接続診断 |
 | Fundamentals | [Kaspa の基礎](learning-guide/foundations.md) · [用語集](learning-guide/glossary.md) | UTXO、署名、Covenant、承認 |
-| User Guide | [サンプルと操作手順](example-catalog.md) | 実画面を開き、入力やボタンの条件を確認 |
+| User Guide | [サンプルと操作手順](example-catalog.md) · [スクショの管理方針](screenshot-policy.md) | 実画面を開き、入力やボタンの条件を確認 |
 | Learning Guide | [学習ガイド](learning-guide/README.md) · [Transfer](learning-guide/transfer.md) · [Counter](learning-guide/counter.md) | 画面からソースと取引を辿る |
 | Developer Guide | [Scaffold](scaffold-kaspa/README.md) · [Speedrun](speedrun-kaspa/README.md) · [貢献手順](../CONTRIBUTING.md) | テンプレート、演習、検証手順 |
-| Architecture | [現行アーキテクチャ](architecture.md) · [構成図](architecture/README.md) | ブラウザ、コンテナ、ノード、REST |
+| Architecture | [現行アーキテクチャ](architecture.md) · [使用技術](technology-stack.md) · [関連プロジェクト](related-projects.md) | ブラウザ、コンテナ、ノード、REST |
 | Design Patterns | [設計パターン](design-patterns/README.md) | 共有できる設計とサンプル固有の制約 |
 | Security | [セキュリティ方針](../SECURITY.md) · [セキュリティモデル](security/README.md) | 運用境界、鍵、エラーと報告 |
 | Performance | [性能記録](performance/README.md) | Mass、手数料、再現条件 |

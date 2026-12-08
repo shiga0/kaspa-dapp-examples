@@ -34,3 +34,5 @@ NFT の [metadata.json](../../examples/03-assets/nft/assets/metadata.json) に�
 | SDK 内の上流依存・配布範囲 | このイメージのパッケージスキャンでは内蔵 crate の網羅的な判定をしていない | 固定 SDK の上流 SBOM、同梱通知と照合が必要。Node／CPython は既存報告の個別評価も参照 |
 
 検出行はパッケージとアドバイザリの組であり、独立した脆弱性の数や実際に到達可能な件数ではありません。Dev Lab のイメージ群と別アーキテクチャは今回の対象外です。[既存 SBOM](../release/audit/catalog-linux-arm64.cdx.json) · [既存の依存監査明細](../release/audit/dependency-findings.csv)
+
+[対応済み・未対応・承認待ちの一覧](public-quality-status.md)
