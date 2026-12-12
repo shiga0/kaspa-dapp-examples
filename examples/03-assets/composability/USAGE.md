@@ -14,6 +14,65 @@
 
 検証中はアプリを再起動しないでください。セッションを失うと一時鍵と履歴が使えなくなります。
 
+## KCT と KAS は1件の取引でどう交換されるか
+
+```mermaid
+flowchart LR
+    bob[("Bob の入力：100 KCT")]
+    carol[("Carol の支払い用入力：2.08 KAS")]
+    swap["Settle Atomic Swap：双方の入力を消費"]
+    token[("Carol の受取：100 KCT")]
+    payment[("Bob の受取：2 KAS")]
+    fee["KAS の差額：手数料0.08 KAS"]
+
+    bob --> swap
+    carol --> swap
+    swap -->|"同じ Asset ID を引き継ぐ"| token
+    swap --> payment
+    swap -.-> fee
+
+    classDef store fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    classDef process fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    class bob,carol,token,payment store;
+    class swap process;
+```
+
+同じ取引に KCT の移転と KAS の支払いが入ります。この形なら、どちらか一方の出力だけが成立することはありません。KCT 出力に付く **1 KAS** は後継にも引き継がれ、Carol の支払い用入力 **2.08 KAS** は、Bob への代金 **2 KAS** と手数料 **0.08 KAS** に充てられます。取得した KCT は同じ Asset ID のまま、後から通常の移転や結合にも使えます。[交換取引の入力・出力と手数料](../token/scripts/token.mjs#L66)
+
+## Settle Atomic Swap を押すと何が起きるか
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as Asset Composability 画面
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+    participant R as REST Indexer
+
+    U->>B: Bob の100 KCTと Carol の2.08 KASを選ぶ
+    U->>B: Settle Atomic Swap
+    B->>A: トークンと支払い用入力の Outpoint を送る
+    A->>N: トークンと支払い用入力が未使用か照会
+    alt 指定の入力を使え、所定の手数料で構築できる
+        A->>A: 出力を組み立て、Bob と Carol の入力に署名
+        A->>N: 双方の受取出力を含む取引を提出
+        N-->>A: 提出結果
+        A-->>B: 決済結果を返す
+        U->>B: Refresh
+        B->>A: 決済の承認と現在の出力を照会
+        A->>R: TXID の承認候補を照会
+        opt 承認候補がある
+            A->>N: wRPC で承認ブロックを照合
+        end
+        A-->>B: 承認状況と新しいトークン出力を表示
+    else 入力違い・使用済み・手数料不足
+        A-->>B: 決済できない理由を返す
+    end
+```
+
+**Settle Atomic Swap** は取引を提出する操作です。その後は **Refresh** で承認を確認し、Carol の新しい KCT 出力を選んで次の移転に進みます。[画面の操作処理](../../01-basics/basics.js#L914) · [交換条件の検査と提出](../token/scripts/token.mjs#L214)
+
 ## 画面・仕様・ボタン
 
 ![Asset Composability の初期画面](../../../docs/learning-guide/images/asset-composability/01-initial.png)
@@ -39,7 +98,7 @@
 | **Token input** | 移転・分割・結合に使う未使用のトークン出力を選びます。 |
 | **Second input for merge** | 結合に使う2件目の同じ系譜のトークン出力を選びます。 |
 | **Recipient** | トークンの移転先を選びます。資金返却操作では返却元の役にも使います。 |
-| **Quantity (KET)** | 移転または分割する数量を KET の整数で指定します。 |
+| **Quantity (KCT)** | 移転または分割する数量を KCT の整数で指定します。 |
 | **Transfer Token** | 選択したトークンを指定先に移します。 |
 | **Split Token** | 入力のトークンを指定数量と残りの出力へ分けます。 |
 | **Merge Token** | 選択した2つのトークン入力を一つにまとめます。 |

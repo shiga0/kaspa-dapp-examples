@@ -14,6 +14,55 @@
 
 Faucet から 100 KAS が着金し、以前の残高が 0 KAS なら、承認後の Total は 100 KAS です。内訳を確認したい場合は [UTXO Management](../utxo-management/USAGE.md) を開きます。
 
+## 残高はどこから来るか
+
+```mermaid
+flowchart LR
+    browser["ブラウザ：Devnet address と Check balance"]
+    subgraph app["DApp サーバー"]
+        api["Balance API"]
+        sum["UTXO の件数、Total、Spendable を集計"]
+        api --> sum
+    end
+    subgraph lab["ローカル Devnet"]
+        node["Kaspa ノード"]
+        index[("アドレス別 UTXO Index")]
+        node -->|"指定アドレスの未使用出力を検索"| index
+    end
+    browser -->|"HTTP：公開アドレスを指定"| api
+    api -->|"wRPC：未使用出力を照会"| node
+    sum -->|"集計結果を JSON で返す"| browser
+
+    classDef client fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px;
+    classDef service fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    classDef store fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    class browser client;
+    class api,sum,node service;
+    class index store;
+```
+
+アプリは、指定アドレスに現在いくつの未使用出力があり、それぞれにいくら入っているかをノードから取得します。公開アドレスでの読み取りなので、自分の Wallet や署名は不要です。[ブラウザの照会処理](../basics.js#L717) · [ノードからの取得と集計](../wallet/devnet.mjs#L243)
+
+## Total と Spendable はなぜ違うのか
+
+次は計算を読むための例です。指定アドレスに通常出力3 KASと、まだ使えない採掘報酬2 KASがあるとします。
+
+```mermaid
+flowchart LR
+    normal["通常出力：3 KAS"]
+    reward["未成熟の採掘報酬：2 KAS"]
+    total["Total：5 KAS"]
+    spendable["Spendable：3 KAS"]
+    count["UTXOs：2件"]
+    normal --> total
+    reward --> total
+    normal --> spendable
+    normal --> count
+    reward --> count
+```
+
+**Total** と **UTXOs** には両方が入ります。**Spendable** は、採掘報酬が十分に成熟したかと Covenant ID の有無で絞った合計です。この例では報酬が成熟すれば、出力が消費されていない限り次の照会で Spendable は5 KASになります。金額は未使用出力が持つ値の合計なので、Spendable から実際にいくら送れるかは Transfer のプレビューで手数料も含めて確認します。[支出可否の判定](../wallet/devnet.mjs#L89)
+
 ## 画面・仕様・ボタン
 
 ![Balance の初期画面](../../../docs/learning-guide/images/balance/01-initial.png)

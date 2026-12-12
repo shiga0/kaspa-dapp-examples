@@ -2,14 +2,6 @@
 
 [画面を開く（8860）](http://127.0.0.1:8860/vault) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/vault.md)
 
-```mermaid
-flowchart LR
-    Deposit["Deposit · 10 KAS"] --> Vaulted["Vaulted UTXO"]
-    Vaulted -->|Hot · Request Withdrawal| Pending["Pending UTXO"]
-    Pending -->|待機後 · Finalize Withdrawal| Withdrawn["指定先に出金"]
-    Pending -->|Recovery · Emergency Recovery| Recovered["Cold Wallet に回収"]
-```
-
 ## 操作手順
 
 1. [起動手順](../../../docs/getting-started.md) に沿ってアプリを用意し、**Wallet** を作ります。Faucet から 10 KAS と手数料分を受け取ります。検証では 13 KAS を使いました。
@@ -21,6 +13,53 @@ flowchart LR
 7. **Refresh** で終端取引の承認を確認し、履歴の TXID、消費された UTXO、受取アドレスと手数料を読みます。**Return Funding Wallet Funds** と **Return Cold Funds** は、承認済みの終了後に一つずつ UTXO を Faucet へ戻します。各返却の承認を確認してから繰り返し、Funding／Cold の残高を確認します。
 
 途中でアプリを再起動したりウォレットが失効したりすると、開発鍵や履歴が失われます。出金・回収・余りの返却までセッションを維持してください。保護された出力と別に、手数料を払える資金元 UTXO が必要です。
+
+## Hot Key と Recovery Key で何ができるか
+
+預けた10 KAS は、通常出金の要求で Vaulted から Pending の出力へ移ります。元本と Covenant ID は維持され、手数料は別の入力から支払います。通常出金と緊急回収は同じ Pending UTXO を使うため、片方が承認されるともう片方はその出力を使えません。
+
+```mermaid
+flowchart TB
+    deposit["入金：10 KAS"] --> vaulted["Vaulted UTXO"]
+    vaulted -->|Hot Key で出金要求| pending["Pending UTXO：元本 10 KAS"]
+    pending -->|待機後に通常出金| withdrawn["資金元ウォレット：10 KAS"]
+    pending -->|Recovery Key で緊急回収| recovered["固定の Cold Wallet：10 KAS"]
+    vaulted -->|Hot Key で直接送金を試す| rejected["Script が拒否"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef result fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef failure fill:#ffe4e6,stroke:#e11d48,color:#881337
+    class deposit input
+    class vaulted,pending state
+    class withdrawn,recovered result
+    class rejected failure
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Request Withdrawal
+    UI->>App: POST /api/devnet/vault/request
+    App->>Node: Hot Key で Pending 出力を作る取引を提出
+    Note over Learner,UI: Refresh で Pending の承認を確認
+    alt 待機後に通常出金
+        Learner->>UI: Finalize Withdrawal
+        UI->>App: POST /api/devnet/vault/finalize
+        App->>Node: 資金元ウォレットへの取引を提出
+    else Pending から緊急回収
+        Learner->>UI: Emergency Recovery
+        UI->>App: POST /api/devnet/vault/recover
+        App->>Node: Recovery Key で固定 Cold Wallet への取引を提出
+    end
+    UI->>App: GET /api/devnet/vault/status
+    App-->>UI: 承認状態と支出先を表示
+```
 
 ## 画面・仕様・ボタン
 

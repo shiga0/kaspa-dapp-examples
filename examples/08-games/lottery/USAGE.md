@@ -10,6 +10,60 @@
 4. **Finalize Result** の承認後に **Winning ticket** を確認します。**Close and Recover Principal** を押し、**Return to Faucet** でテスト残高を返します。
 5. 不参加や Salt 紛失で止まった場合は、最新状態の待機下限のあとに **Recover Incomplete Round** を使います。任意の段階で **Refresh** から承認を確認できます。
 
+## チケット登録から当選番号まで
+
+Alice・Bob・Carol は、それぞれチケット 1・2・3 を登録します。抽選結果は **1 ＋ Share の合計を 3 で割った余り**です。番号は学習用で、当選時の賞金はありません。
+
+```mermaid
+flowchart TB
+    local["Alice・Bob・Carol：チケット 1・2・3"] --> commit["受付を締め、3人が乱数をコミット"]
+    commit --> reveal["3人が Share と Salt を開示し照合"]
+    reveal --> roll["当選番号：1・2・3 のいずれか"]
+    roll --> result["終了取引で元本を Owner へ返却"]
+    reveal -->|開示が止まり待機条件を満たす| failure["当選を確定せず元本回収"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef outcome fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class local input
+    class commit,reveal,roll state
+    class result,failure outcome
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: ラウンドを作り、各参加者で Register Ticket
+    UI->>App: POST /api/devnet/lottery/register（参加者ごと）
+    App->>Node: チケット登録の更新取引を提出
+    Learner->>UI: Close Registration
+    UI->>App: POST /api/devnet/lottery/seal
+    App->>Node: 受付を締める取引を提出
+    loop 各参加者が1回ずつ
+        Learner->>UI: Generate Share and Commit
+        UI->>App: POST /api/devnet/lottery/commit
+        App->>Node: ダイジェストを記録する取引を提出
+    end
+    Learner->>UI: すべて承認後に Open Reveal
+    UI->>App: POST /api/devnet/lottery/open
+    App->>Node: 開示段階への移行を提出
+    Note over Learner,UI: 承認後、3人とも Reveal My Share
+    UI->>App: POST /api/devnet/lottery/reveal（各人の Share と Salt）
+    App->>Node: 開示内容を使う更新取引を提出
+    Learner->>UI: 開示承認後に Finalize Result
+    UI->>App: POST /api/devnet/lottery/resolve
+    App->>Node: 抽選結果を確定する取引を提出
+    UI->>App: GET /api/devnet/lottery/status
+    App-->>UI: 承認状態と Winning ticket
+```
+
+各取引の承認を **Refresh** で確認してから次へ進みます。開示しない参加者がいると結果を確定できないため、条件成立後に **Recover Incomplete Round** を使います。
+
 ## 画面・仕様・ボタン
 
 ![Lottery の初期画面](../../../docs/learning-guide/images/lottery/01-initial.png)

@@ -24,6 +24,58 @@ sh scripts/verification-app.sh start kaspa-nft-verification 8794
 
 一時鍵の有効期限は画面に表示されます。RPC エラー時は既存アプリとブラウザプロファイルを維持し、Refresh または取引履歴で送信結果を照会してから操作を再開してください。
 
+## 移転すると、何が変わって何が残るか
+
+```mermaid
+flowchart LR
+    old[("現在の NFT：所有者 Issuer、出力 A")]
+    send["Transfer NFT：Issuer が署名"]
+    next[("後継 NFT：所有者 Alice、出力 B")]
+    fixed["引き継ぐもの：Covenant ID・メタデータハッシュ・1 KAS"]
+    old -->|"出力 A を消費"| send
+    send -->|"後継を1つ作る"| next
+    next --- fixed
+
+    classDef output fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    classDef action fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    class old,next output;
+    class send action;
+```
+
+所有者と **Outpoint** は変わり、**Asset ID（Covenant ID）** は同じです。契約は元の所有者の署名を要求し、同じ ID・メタデータハッシュ・1 KAS を持つ後継を1つだけ許可します。一方、同じ画像と JSON で再発行すると、別の初回出力と別の Asset ID を持つ NFT ができます。[移転を制約する契約](contracts/singleton.sil)
+
+## Transfer NFT と Verify NFT はそれぞれ何をするか
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as NFT 画面
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+    participant R as REST Indexer
+
+    U->>B: Asset と Recipient を選び Transfer NFT
+    B->>A: Asset ID・現在の Outpoint・受取役を渡す
+    A->>R: 現在の NFT の承認候補を照会
+    A->>N: 承認ブロック・未使用出力・手数料用入力を確認
+    alt 承認済みの現在出力を使え、費用を賄える
+        A->>A: 後継出力を構築し、現在の所有者の鍵で署名
+        A->>N: 移転取引を提出
+        A-->>B: 提出結果を返す
+    else 出力が未承認・使用済み、または費用が足りない
+        A-->>B: 移転を進められない理由を返す
+    end
+    U->>B: Verify NFT
+    B->>A: 発行と移転の証跡を照会
+    A->>R: 関連する承認候補を取得
+    A->>N: 承認ブロックや現在の未使用出力を照合
+    A-->>B: 発行・現在出力・履歴の検証結果を返す
+    B->>B: JSON と画像のハッシュも照合して表示
+```
+
+**Verify NFT** では取引を送らず、発行から現在までのつながりと、画面に表示する JSON や画像の一致を確認します。移転がまだ承認されていなければ、**Refresh** で待機状況を確認してから照合します。[画面の照合処理](../../01-basics/basics.js#L1020) · [NFT の履歴と現在出力の検証](scripts/nft.mjs#L108)
+
 ## 画面・仕様・ボタン
 
 ![Native NFT の初期画面](../../../docs/learning-guide/images/nft/01-initial.png)

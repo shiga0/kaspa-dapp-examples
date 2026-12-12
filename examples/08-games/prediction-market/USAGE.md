@@ -10,6 +10,56 @@
 4. `5000000` などの Round 2 価格を選び、**Publish as Two Mock Publishers** を押します。承認後に **Resolve With Oracle** を押します。0.05 以上で YES が確定します。
 5. **Recover Principal**、**Close Oracle** の順に行い、その後 **Return to Faucet** で資金を返します。未確定の Market は最新 UTXO の待機下限後に回収できます。各操作後は必要に応じて **Refresh** で承認を確認してください。
 
+## 登録した予測と Oracle の判定
+
+このサンプルは賭け金なしで、Round 2 の模擬 KAS/USD 価格が **0.05 USD 以上か**を判定します。参加者の予測は Market に、模擬の報告価格は専用 Feed に記録されます。
+
+```mermaid
+flowchart TB
+    local["Alice と Bob：予測を1件ずつ登録"] --> commit["Market UTXO：Round 2 の前に受付を締める"]
+    feed["正規 Feed UTXO：Round 2 の報告価格"] --> reveal["同じ取引で Market と Feed を更新"]
+    commit --> reveal
+    reveal -->|0.05 USD 以上| result["結果は YES"]
+    reveal -->|0.05 USD 未満| failure["結果は NO"]
+    reveal --> roll["後継 Feed：報告価格・ラウンドを維持"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef outcome fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class local,feed input
+    class commit,reveal,roll state
+    class result,failure outcome
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: 両方の予測を登録して Close Registration
+    UI->>App: POST /api/devnet/prediction-market/seal
+    App->>Node: 市場の受付を締める取引を提出
+    Learner->>UI: Round 2 の価格を入れ Publish as Two Mock Publishers
+    UI->>App: POST /api/devnet/prediction-market/feedpublish
+    App->>Node: 模擬発行者2人が承認した更新取引を提出
+    Note over Learner,UI: Refresh で Round 2 の承認を確認
+    Learner->>UI: Resolve With Oracle
+    UI->>App: POST /api/devnet/prediction-market/resolve
+    App->>Node: 現在の Market と Feed UTXO を照会
+    alt 正規の Round 2 が利用できる
+        App->>Node: 両出力を使い、結果を記録する取引を提出
+        UI->>App: GET /api/devnet/prediction-market/status
+        App-->>UI: 承認状態と YES または NO の結果
+    else 対象の Feed を使えない
+        App-->>UI: 結果確定に失敗
+    end
+```
+
+結果の承認後は **Recover Principal** で Market の元本を回収し、**Close Oracle** で Feed の資金を回収します。予測が当たった参加者への支払いはありません。
+
 ## 画面・仕様・ボタン
 
 ![Prediction Market の初期画面](../../../docs/learning-guide/images/prediction-market/01-initial.png)

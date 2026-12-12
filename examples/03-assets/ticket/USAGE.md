@@ -22,6 +22,60 @@ sh scripts/verification-app.sh start kaspa-ticket-verification 8798
 
 検証ではブラウザを別プロセスとして維持します。自動検証は専用のローカル Chrome の DevTools ポートと公開ジャーナルを指定します。ジャーナルを復旧する場合、同じアプリとブラウザを使用してください。TXID が未記録の払い出し・送信を見つけた場合は、先に公開履歴と UTXO で照合し、再送の可否を決めます。ログやジャーナルには秘密鍵を含めません。
 
+## 発行・譲渡・引換でチケットはどう変わるか
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Unused：最初の所有者" as Issued
+    state "Unused：新しい所有者" as Transferred
+    state "Used：引換済み" as Used
+    [*] --> Issued: Issue Ticket が承認
+    Issued --> Transferred: 所有者の署名で Transfer Ticket
+    Transferred --> Transferred: 未使用のまま別の所有者へ譲渡
+    Issued --> Used: 所有者と Validator の署名で Redeem Ticket
+    Transferred --> Used: 所有者と Validator の署名で Redeem Ticket
+```
+
+譲渡も引換も、現在のチケット出力を消費して新しい出力を1つ作ります。譲渡では**所有者**が変わり、引換では同じ所有者のまま **Unused → Used** に変わります。どちらも **Covenant ID・イベント ID・メタデータ・出力の1 KAS** を引き継ぎます。Used の出力からは譲渡や再引換に進めません。[状態と署名を検査する契約](contracts/ticket.sil)
+
+## 署名を集めて Used を確認するまで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as Ticket 画面
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+    participant R as REST Indexer
+
+    U->>B: 未使用チケットを選び Sign as Owner
+    B->>A: 現在のチケット出力を指定
+    A->>N: チケット出力と手数料用入力を確認
+    A->>A: 引換案を作り、所有者の署名を保存
+    U->>B: Sign as Validator
+    B->>A: Validator の署名を要求
+    A->>A: 引換案に対応する Validator の署名を保存
+    U->>B: Redeem Ticket
+    B->>A: 引換取引を要求
+    alt 同じ取引に対する2つの有効な署名がそろう
+        A->>N: 署名付き引換取引を提出
+        A-->>B: 提出結果を返す
+        U->>B: Refresh
+        B->>A: TXID の承認と現在の出力を照会
+        A->>R: 承認候補を照会
+        opt 承認候補がある
+            A->>N: 承認ブロックと後継出力を照合
+        end
+        A-->>B: 承認された後継を Used と表示
+    else 署名が足りない、または同じ引換案に対応していない
+        A-->>B: エラーを返す
+    end
+```
+
+**Sign as Owner** と **Sign as Validator** は、この画面で役を切り替えて署名を集める操作です。どちらの署名も同じチケット出力と手数料入力を使う引換案に対応している必要があります。署名を集める段階では引換取引を送らず、**Redeem Ticket** で提出します。[画面の操作処理](../../01-basics/basics.js#L1202) · [署名を集めて提出する処理](scripts/ticket.mjs#L267)
+
 ## 画面・仕様・ボタン
 
 ![Native Ticket の初期画面](../../../docs/learning-guide/images/ticket/01-initial.png)

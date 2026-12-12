@@ -16,6 +16,52 @@
 
 一時鍵と履歴はセッション内だけで保持されます。アプリ再起動やウォレットの期限切れで失われるため、ロックしたテスト KAS の支出が承認されるまで同じセッションを維持してください。
 
+## 同じ取引案に異なる2人が署名
+
+10 KAS のロック UTXO を使う例です。1人目の署名を集めた時点では資金はロックされたままです。署名を集めたあとで宛先や金額を変更する場合は、新しい取引案に署名し直します。
+
+```mermaid
+flowchart TB
+    locked["Multisig UTXO：10 KAS"] --> draft["送金案：入力・宛先・金額・手数料"]
+    alice["Alice の署名"] --> draft
+    bob["Bob の署名"] --> draft
+    draft --> condition{"同じ案に登録済みの異なる2人が署名？"}
+    condition -->|はい| result["ロック UTXO を消費し受取出力を作成"]
+    condition -->|いいえ| rejected["提出条件を満たさない"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef result fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef failure fill:#ffe4e6,stroke:#e11d48,color:#881337
+    class alice,bob input
+    class locked,draft state
+    class result result
+    class rejected failure
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: 受取先を入力し Create Transaction
+    UI->>App: POST /api/devnet/multisig/propose
+    App-->>UI: 確認する送金案
+    loop Alice と Bob がそれぞれ署名
+        Learner->>UI: Sign as Alice または Sign as Bob
+        UI->>App: POST /api/devnet/multisig/sign
+        App-->>UI: 同じ案の署名状態を更新
+    end
+    Learner->>UI: Submit Transaction
+    UI->>App: POST /api/devnet/multisig/submit
+    App->>Node: 登録順に署名を組み立てた支出取引を提出
+    UI->>App: GET /api/devnet/multisig/status
+    App-->>UI: 承認状態と出力を表示
+```
+
 ## 画面・仕様・ボタン
 
 ![Multisig の初期画面](../../../docs/learning-guide/images/multisig/01-initial.png)

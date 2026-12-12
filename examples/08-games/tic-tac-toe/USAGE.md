@@ -12,6 +12,53 @@
 
 署名者は同じ開発セッションで操作します。アプリ再起動やセッション失効より先に返却を済ませてください。DAA は実時間に換算できません。待機下限を過ぎても一手が成立するため、Timeout と Move は競合します。
 
+## 一手ごとに盤面が更新される仕組み
+
+盤面と次の手番は、1つの状態 UTXO（未使用の取引出力）に記録されます。一手を置くたびに直前の出力が消費され、新しい盤面の出力が作られます。
+
+```mermaid
+flowchart TB
+    local["初期盤面：空の 3×3、X の手番"] --> commit["空きマスに X を置く"]
+    commit --> reveal["新しい盤面 UTXO：次は O"]
+    reveal -->|空きマスに O を置く| roll["新しい盤面 UTXO：次は X、または試合終了"]
+    roll -->|試合続行| commit
+    roll -->|勝利または引き分け| result["終了取引で元本回収"]
+    reveal -->|待機下限を経過して回収が先に成立| failure["最新の盤面を消費して Timeout 回収"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef outcome fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class local input
+    class commit,reveal,roll state
+    class result,failure outcome
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Create Game
+    UI->>App: POST /api/devnet/tic-tac-toe/create
+    App->>Node: 初期盤面の取引を提出
+    Note over Learner,UI: Refresh で承認と X の手番を確認
+    Learner->>UI: 盤面の空きマスをクリック
+    UI->>App: POST /api/devnet/tic-tac-toe/move（現在の outpoint とマス）
+    App->>Node: 盤面 UTXO を照会
+    alt その盤面が使用済み
+        App-->>UI: 更新を拒否し、現在の状態の確認を促す
+    else 合法な一手
+        App->>Node: 現在の手番で署名し、後継の盤面取引を提出
+        UI->>App: GET /api/devnet/tic-tac-toe/status
+        App-->>UI: 承認後の盤面・手番・勝敗
+    end
+```
+
+**Refresh** で、今回の一手が承認されたことを確認してから次の手を置きます。タイムアウト回収も同じ盤面を使うため、一手と競合します。
+
 ## 画面・仕様・ボタン
 
 ![Tic-Tac-Toe の初期画面](../../../docs/learning-guide/images/tic-tac-toe/01-initial.png)

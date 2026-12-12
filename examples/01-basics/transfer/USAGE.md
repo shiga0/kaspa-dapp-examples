@@ -2,16 +2,6 @@
 
 [画面を開く（8860）](http://127.0.0.1:8860/transfer) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/transfer.md)
 
-```mermaid
-flowchart LR
-    Input["Alice の入力 UTXO"] --> Preview["Preview transfer"]
-    Preview --> Sign["Sign"]
-    Sign --> Send["Broadcast on Devnet"]
-    Send --> Accepted["Check acceptance"]
-    Accepted --> Bob["Bob の受取 UTXO"]
-    Accepted --> Change["Alice の釣り銭 UTXO"]
-```
-
 ## 操作手順
 
 1. [Wallet](../wallet/USAGE.md) で Alice と Bob を別のブラウザセッションで作ります。Alice に [Faucet](../faucet/USAGE.md) から入金し、承認を確認します。
@@ -21,6 +11,69 @@ flowchart LR
 5. **Check acceptance** で承認を確認します。続いて [Balance](../balance/USAGE.md) と [UTXO Management](../utxo-management/USAGE.md) で Alice の釣り銭と Bob の受取を確認します。
 
 プレビューや署名が成功しても着金はまだ確認できていません。送信応答が不明な場合は、同じ支払いをもう一度作る前に取引 ID を照会してください。金額を変更した場合や入力が他の取引で消費された場合は、プレビューからやり直します。
+
+## ボタンを押すたびに何が起きるか
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as ブラウザ
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+    participant R as REST Indexer
+
+    U->>B: Preview transfer
+    B->>A: 宛先と金額を渡す
+    A->>N: 使える UTXO を照会
+    A-->>B: 下書きの入力・金額・手数料・釣り銭を表示
+    U->>B: Sign
+    B->>A: 下書き ID を渡す
+    A->>N: 入力がまだ使えるか再確認
+    A->>A: ウォレットの鍵で署名
+    A-->>B: 署名済みの下書きを返す
+    U->>B: Broadcast on Devnet
+    B->>A: 署名済みの下書きを指定
+    A->>N: 入力を再確認し、取引を提出
+    alt ノードの応答で TXID が一致
+        A-->>B: submitted と TXID
+    else 提出したか確認できない
+        A-->>B: 結果不明。控えた TXID を照会
+    end
+    U->>B: Check acceptance
+    B->>A: TXID の承認を照会
+    A->>R: 承認候補のブロックを調べる
+    opt REST が承認候補を返した
+        A->>N: wRPC で承認ブロックを照合
+    end
+    A-->>B: 承認状況を表示
+```
+
+**Preview** は内容確認、**Sign** は支出の承認、**Broadcast** は取引の提出です。着金を確認するときは **Check acceptance** で承認を照会し、続けて受取先の出力を確認します。[署名と提出](../wallet/devnet.mjs#L324) · [REST と wRPC の照合](../../scaffold/lib/client.mjs#L20)
+
+## 入力の 100 KAS はどこへ行くか
+
+既存の Devnet 検証では、Alice が1つの入力から Bob に10 KASを送りました。取引が承認されると、元の入力は使用済みになり、受取分と釣り銭が別々の出力になります。
+
+```mermaid
+flowchart LR
+    input[("Alice の旧 UTXO：100 KAS")]
+    tx["送金取引"]
+    payment[("出力 0：Bob の受取 10 KAS")]
+    change[("出力 1：Alice の釣り銭 89.997964 KAS")]
+    fee["入出力の差：手数料 0.002036 KAS"]
+    input -->|"旧出力を丸ごと消費"| tx
+    tx --> payment
+    tx --> change
+    tx -.-> fee
+
+    classDef output fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    classDef processing fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    class input,payment,change output;
+    class tx processing;
+```
+
+受取と釣り銭は同じ送金 TXID を持ち、出力番号で区別します。手数料は入力の合計から出力の合計を引いた差額です。[実測の TXID と検証記録](../../../docs/phase-1-verification.md)
 
 ## コードを読む順番
 

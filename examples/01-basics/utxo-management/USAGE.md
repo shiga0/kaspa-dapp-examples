@@ -13,6 +13,49 @@ UTXO は未使用の取引出力です。残高を構成する出力を一つず
 
 **Coinbase · … DAA remaining** は未成熟の採掘報酬、**Covenant** は制約付きの出力です。指定した入力一つで金額と手数料を賄えない場合は、金額を減らすか、トップページから Transfer を開き直して自動選択を使います。
 
+## 同じ TXID の出力をどう見分けるか
+
+1件の取引から、受取分と釣り銭のように複数の出力ができます。次は仕組みを説明するための例です。同じ取引から生まれた出力でも、番号まで含めると区別できます。
+
+```mermaid
+flowchart LR
+    tx["送金取引：TXID = abc…"]
+    payment[("abc…:0：Bob の受取分")]
+    change[("abc…:1：Alice の釣り銭")]
+    tx -->|"出力番号 0"| payment
+    tx -->|"出力番号 1"| change
+    classDef item fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    class payment,change item;
+```
+
+**Outpoint** は **TXID と出力番号の組**です。Alice のアドレスを照会すると、釣り銭が未使用なら `abc…:1` が一覧に出ます。残高の合計からは、この出力を個別に指定できません。
+
+## Use input を押すと何が起きるか
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant L as UTXO Management
+    participant T as Transfer
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+    U->>L: 自分の Spendable な行で Use input
+    L->>T: outpoint を URL の input に渡す
+    T-->>U: Selected input を表示
+    U->>T: 宛先と金額を入力して Preview transfer
+    T->>A: 宛先・金額・選んだ outpoint を渡す
+    A->>N: 送信元の現在の UTXO を再照会
+    N-->>A: 現在の未使用出力
+    alt 選んだ出力が利用可能で金額と手数料を賄える
+        A-->>T: 下書きを返す
+    else すでに使用済み、または金額が足りない
+        A-->>T: 下書きを作れない理由を返す
+    end
+```
+
+**Use input** は、下書きに使う候補を Transfer に渡します。押しただけでは出力を予約したり消費したりしません。一覧を表示した後に別の取引で出力が使われることがあるため、プレビュー時にノードへ再照会します。[一覧とリンクの生成](../basics.js#L61) · [Transfer への引き継ぎ](../basics.js#L729) · [入力を選ぶ処理](../wallet/devnet.mjs#L268)
+
 ## 画面・仕様・ボタン
 
 ![UTXO Management の初期画面](../../../docs/learning-guide/images/utxo-management/01-initial.png)

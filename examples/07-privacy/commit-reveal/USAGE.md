@@ -13,6 +13,54 @@
 
 開示情報はタブの sessionStorage に保存します。タブを閉じる前に必要ならバックアップし、第三者へ渡さないでください。バックアップでアプリの署名鍵や失効したウォレットセッションを復元することはできません。拒否試験の開示操作では、失敗取引の内容も Devnet ノードに送信されます。廃棄前提のテスト票で試してください。
 
+## 開示の前後で何が公開されるか
+
+ブラウザは1バイトのメッセージと32バイトの salt に、用途の識別子、セッションの文脈、Owner の公開鍵を組み合わせてコミットメント（SHA-256 のダイジェスト）を作ります。salt は、公開されたダイジェストから短いメッセージを推測されにくくするための乱数です。
+
+```mermaid
+flowchart TB
+    private["ブラウザのタブ内：メッセージと salt"] --> hash["SHA-256 でコミットメントを計算"]
+    hash --> commit["公開 UTXO：コミットメントと元本 3 KAS"]
+    private -->|開示時に提示| check{"入力から計算した値がコミットメントと一致？"}
+    commit --> check
+    check -->|一致し、待機条件も成立| reveal["メッセージと salt が公開され、Owner が 3 KAS を回収"]
+    check -->|不一致| denied["開示取引を拒否"]
+    classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef chain fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef failure fill:#ffe4e6,stroke:#e11d48,color:#881337
+    class private,hash local
+    class commit,reveal chain
+    class denied failure
+```
+
+## Commit から開示・承認確認まで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Generate Salt を押し Commit
+    UI->>UI: ダイジェストを計算し、開示情報をタブに保存
+    UI->>App: POST /api/devnet/commit-reveal/create（ダイジェストと待機幅）
+    App->>Node: コミットメントを持つ出力を作る取引を提出
+    Note over Learner,UI: Refresh で承認と残り DAA を確認
+    Learner->>UI: Reveal and Close
+    UI->>App: POST /api/devnet/commit-reveal/reveal（メッセージと salt）
+    alt 開示情報とコミットメントが一致しない
+        App-->>UI: 提出前に不一致を通知
+    else 開示条件を満たす
+        App->>Node: 開示情報を含む支出取引を提出
+        Node-->>App: 提出結果
+        UI->>App: GET /api/devnet/commit-reveal/status
+        App-->>UI: 承認状態と回収取引を表示
+    end
+```
+
+**Refresh** で開示取引の承認と、履歴の回収出力を確認します。開示情報を失った場合は、条件が成立してから **Cancel and Recover Principal** を使います。
+
 ## 画面・仕様・ボタン
 
 ![Commit-Reveal の初期画面](../../../docs/learning-guide/images/commit-reveal/01-initial.png)

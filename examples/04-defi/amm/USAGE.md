@@ -11,6 +11,26 @@ sh scripts/verification-app.sh build
 sh scripts/verification-app.sh start kaspa-amm-verification 8804
 ```
 
+## 交換でプールの残高はどう変わるか
+
+Native AMM の初期プールで、Bob が **1 KAS（100,000,000 sompi）** を KET に交換する例です。プール UTXO は、現在の準備金を保持する未使用の取引出力です。
+
+```mermaid
+flowchart TB
+    pool["交換前のプール UTXO<br/>1,000 KET / 10 KAS"] --> swap["同じ取引でプールを更新し、Bob に支払う"]
+    bob["Bob の KAS 入力<br/>交換に投入する額は 1 KAS"] --> swap
+    swap --> next["新しいプール UTXO<br/>910 KET / 11 KAS"]
+    swap --> received["Bob の受取出力<br/>90 KET"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef action fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class pool,bob input
+    class swap action
+    class next,received output
+```
+
+この例の受取量は `1,000 × 1 ÷ (10 + 1)` を整数に切り捨てた **90 KET** です。入力した **最低受取額 89 KET** を満たします。図は準備金と交換量を示しています。ネットワーク手数料、KET 出力に付く KAS 担保、お釣りは取引履歴で確認できます。
+
 ## 操作手順
 
 1. Native AMM と同じポートの **Wallet** で Issuer を作成し、**Generate Participants** を押します。
@@ -22,12 +42,37 @@ sh scripts/verification-app.sh start kaspa-amm-verification 8804
 
 プールの流動性と Token UTXO 上の担保は契約内に残ります。検証は少額で行い、正規の返却対象は各ウォレットの通常 KAS です。
 
+## 見積もりから承認確認まで
+
 ```mermaid
-flowchart LR
-    Swap["交換要求と最小受取額"] --> Pool["現在の Pool UTXO を消費"]
-    Pool --> Receives["利用者の受取出力"]
-    Pool --> Successor["更新後の Reserve · 後継 Pool UTXO"]
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: 交換方向・投入額・最低受取額を指定し Get Quote
+    UI->>App: POST /api/devnet/amm/quote
+    App->>Node: 現在のプール UTXO を照会
+    App-->>UI: 想定受取額と交換後の準備金
+    Learner->>UI: Execute Swap
+    UI->>App: POST /api/devnet/amm/swap
+    App->>Node: 使用するプール UTXO を再確認
+    alt プールが更新済み、または最低受取額を満たさない
+        App-->>UI: 提出前に交換を拒否
+        Note over Learner,UI: Refresh して最新の条件で見積もり直す
+    else 交換条件を満たす
+        App->>Node: 受取出力と後継プールを含む取引を提出
+        Node-->>App: 提出結果
+        App-->>UI: 送信結果を返す
+        Learner->>UI: Refresh
+        UI->>App: GET /api/devnet/amm/status
+        App->>Node: 現在の UTXO を照会
+        App-->>UI: 承認状態とプールの準備金を表示
+    end
 ```
+
+見積もり後に入力欄を変更すると、**Get Quote** が再度必要になります。送信後は、履歴の承認状態と新しい **Pool UTXO** を確認します。Advanced AMM も同じ操作で、API は `/api/devnet/advancedamm/` を使います。Advanced AMM の見積もりには **0.3% の交換手数料** が反映されます。
 
 ## Advanced AMM で流動性を追加・回収する
 

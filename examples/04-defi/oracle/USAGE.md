@@ -2,6 +2,36 @@
 
 [画面を開く（8860）](http://127.0.0.1:8860/oracle) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/oracle.md)
 
+## 価格報告と支払いはどこでつながるか
+
+このサンプルの Oracle は、模擬の KAS/USD 価格とラウンドを Feed UTXO（未使用の取引出力）に記録します。決済コントラクトは、その Feed の系列・価格・ラウンドを検証してから支払います。
+
+```mermaid
+flowchart TB
+    subgraph offchain["オフチェーンの報告"]
+        reports["A・B・C が同じラウンドの模擬価格に署名"]
+        reports --> median["API が署名を照合し、中央値を画面に表示"]
+    end
+    subgraph onchain["Devnet 上の価格公開と決済"]
+        price["画面で公開価格を入力し、3 人中 2 人が更新を承認"]
+        price --> feed["正規 Feed UTXO：Round 2 / 0.039 USD"]
+        feed --> check{"正規 Feed で価格が 0.04 USD 以下、かつ Round 2 以上？"}
+        locked["条件付き支払い UTXO：1 KAS"] --> check
+        check -->|成立| paid["Consumer に 1 KAS<br/>Feed は同じ価格・ラウンドで新しい出力へ"]
+        check -->|不成立| blocked["支払い経路では資金を動かせない"]
+    end
+    classDef report fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef failure fill:#ffe4e6,stroke:#e11d48,color:#881337
+    class reports,median report
+    class feed,locked,paid output
+    class check decision
+    class blocked failure
+```
+
+中央値の表示と価格の公開は独立した操作です。例えば、レポート集計で **0.051 USD** が表示されても、手順の **Publish Price** で Feed に記録するのは入力した **0.039 USD** です。価格欄には USD の値を1億倍した整数を入力します（0.039 USD → `3900000`）。
+
 ## 操作手順
 
 1. 既存のローカル Devnet とアプリを起動し、Wallet で一時ウォレットを作ります。DeFi の **Native Oracle** を開き、**Generate Participants** を押します。
@@ -16,6 +46,39 @@
 取引ごとに TXID と承認を確認してから次に進みます。アプリ再起動で一時鍵が失われます。価格は模擬データで、Consumer の最低ラウンドは観測時刻の期限上限に相当しません。
 
 価格更新の結果が HTTP 502 などで不明な場合は、**Refresh** で現在のラウンドと outpoint、履歴の TXID を照合します。更新を自動で再送せず、試験を終了する場合は未決済の支払いを Refund してから Feed を閉じます。
+
+## 価格の公開から条件付き決済まで
+
+Feed の初期化と支払いのロックが承認されたところからの流れです。
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: 3900000 と承認者 2 人を選び Publish Price
+    UI->>App: POST /api/devnet/oracle/publish
+    App->>Node: 現在の Feed を消費する価格更新取引を提出
+    Node-->>App: 提出結果
+    Learner->>UI: Refresh
+    UI->>App: GET /api/devnet/oracle/status
+    App-->>UI: 承認済みの Round 2 と現在の Feed UTXO
+    Learner->>UI: 支払いを選び Execute Conditional Payment
+    UI->>App: POST /api/devnet/oracle/pay
+    alt 価格上限または最低ラウンドを満たさない
+        App-->>UI: 条件未成立のため提出前に拒否
+    else 条件成立
+        App->>Node: Feed と支払い UTXO を使う決済取引を提出
+        Node-->>App: Script の検証と提出結果
+        Learner->>UI: Refresh
+        UI->>App: GET /api/devnet/oracle/status
+        App-->>UI: 承認状態と決済後の出力を表示
+    end
+```
+
+承認後は **Transaction Inspector** の出力で、Consumer への **1 KAS** と、Feed の **新しい outpoint** を確認します。Feed の価格とラウンドが決済前後で同じなら、価格更新と、その価格を使った決済を区別できます。
 
 ## 画面・仕様・ボタン
 

@@ -13,6 +13,63 @@
 
 未開示の票には投票結果を見てから開示を控える選択肢があります。Commit 期限の上限や、実時間換算による投票期限はありません。
 
+## コミット段階と開示段階の違い
+
+Alice と Carol が YES、Bob が NO の例です。コミット中の画面では人数だけが進み、開示が承認されるたびに合計へ票が加わります。
+
+```mermaid
+flowchart TB
+    private["各投票者のタブ内：票と salt"] --> commit["Commit：3人分のダイジェストを登録<br/>集計は YES 0 / NO 0"]
+    commit -->|3人がコミット済み| reveal["Reveal：票と salt を公開し登録値と照合"]
+    private -->|開示に使う| reveal
+    reveal -->|全員の開示が承認| final["Finalize Result：YES 2 / NO 1"]
+    commit -->|未コミットのまま返金待機条件を満たす| refund["Owner が元本を回収。結果の確定なし"]
+    reveal -->|未開示のまま返金待機条件を満たす| refund
+    classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef phase fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef result fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class private local
+    class commit,reveal phase
+    class final,refund result
+```
+
+各コミットメントは投票者に紐付きます。開示後は、公開された票と投票者を対応付けられます。
+
+## コミットから結果確定まで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    loop Alice・Bob・Carol が1人ずつコミット
+        Learner->>UI: Voter・Ballot を選び Commit Ballot
+        UI->>UI: 票と salt をタブに保存しダイジェストを計算
+        UI->>App: POST /api/devnet/secret-voting/commit
+        App->>Node: ダイジェストを登録する取引を提出
+        Note over Learner,UI: 各取引の承認を Refresh で確認
+    end
+    Learner->>UI: Open Reveal Phase
+    UI->>App: POST /api/devnet/secret-voting/open
+    App->>Node: 開示段階へ進める取引を提出
+    Note over Learner,UI: 開示段階への移行が承認されるまで待つ
+    loop 3人が1人ずつ開示
+        Learner->>UI: Reveal Ballot
+        UI->>App: POST /api/devnet/secret-voting/reveal（票と salt）
+        App->>Node: 開示取引を提出し登録値と照合
+        Note over Learner,UI: 承認後の集計を Refresh で確認
+    end
+    Learner->>UI: Finalize Result
+    UI->>App: POST /api/devnet/secret-voting/finalize
+    App->>Node: 結果を確定する取引を提出
+    UI->>App: GET /api/devnet/secret-voting/status
+    App-->>UI: 承認状態と集計結果を表示
+```
+
+票や salt がコミットメントと一致しない場合は、開示取引が拒否されます。
+
 ## 画面・仕様・ボタン
 
 ![Secret Voting の初期画面](../../../docs/learning-guide/images/secret-voting/01-initial.png)

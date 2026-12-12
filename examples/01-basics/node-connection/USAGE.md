@@ -11,6 +11,64 @@ Node Connection は、アプリから既存の Kaspa ノードに情報を取り
 3. **Connected** が表示され、**Network** が `devnet`、**Node version** が既存ノードの `2.1.0` と一致することを確認します。
 4. 後続サンプルを使う場合は **UTXO index** が **Enabled** であることも確認します。
 
+## どこに接続しているか
+
+```mermaid
+flowchart LR
+    browser["ブラウザ：Node Connection"]
+    subgraph compose["DApp コンテナ"]
+        api["Node.js：GET /api/node"]
+    end
+    subgraph lab["既存の kaspa-dev-lab"]
+        node["Kaspa ノード：ノード情報と DAG 情報"]
+    end
+    browser -->|"HTTP：表示する情報を要求"| api
+    api -->|"wRPC：ノードに照会"| node
+
+    classDef client fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px;
+    classDef service fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    class browser client;
+    class api,node service;
+```
+
+ブラウザの接続先は DApp の HTTP サーバーです。Kaspa ノードへの wRPC 接続はサーバーが担当します。照会先はアプリの起動設定で決まります。[接続設定](../../../docs/getting-started.md)
+
+## Refresh を押すと何が起きるか
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as ブラウザ
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+
+    U->>B: Refresh
+    B->>B: Connecting… を表示し、ボタンを一時無効化
+    B->>A: GET /api/node
+    A->>N: wRPC 接続と getServerInfo
+    alt 接続でき、ネットワークが設定と一致
+        N-->>A: バージョン・同期状態・UTXO Index の有無
+        A->>N: getBlockDagInfo
+        alt DAG 情報を取得できた
+            N-->>A: DAA Score・ブロック情報
+            A-->>B: ノード情報の JSON
+            B->>B: Connected と詳細を表示
+        else DAG 情報を取得できない
+            A-->>B: HTTP 502 と理由
+            B->>B: Connection failed を表示
+        end
+    else 接続失敗・タイムアウト・ネットワーク不一致
+        A-->>B: HTTP 502 と理由
+        B->>B: Connection failed を表示
+    end
+    B->>B: Refresh を再び有効化
+```
+
+最初に画面を開いたときも同じ照会が走ります。取得中は前回の詳細を隠し、取得に成功したときに今回の値を表示します。[ブラウザの表示処理](browser.js) · [ノードへの照会](server.mjs#L102)
+
+**Connected** は、設定先からノード情報と DAG 情報を取得できたことを示します。**Synced** はノードが報告する同期状態、**UTXO index: Enabled** はアドレスごとの未使用出力を照会する索引の有無です。Connected が出ていても、残りの2項目は別に確認してください。
+
 ## 表示の読み方
 
 | 項目 | 見るポイント |
@@ -20,7 +78,7 @@ Node Connection は、アプリから既存の Kaspa ノードに情報を取り
 | DAG block count / header count | ノードが把握するブロックとヘッダーの件数です。 |
 | Sink hash / DAG tip hashes | DAG の選択ブロックと先端のハッシュです。 |
 
-接続エラーが出た場合は、既存ノードが起動しているか、アプリが設定する wRPC のポート、エンコード方式、ネットワークが一致するかを確認します。接続できても送金の承認が進まない場合は、別途 Miner と REST Indexer の稼働を確認します。
+**Connection failed** が出た場合は、既存ノードの稼働状態と、アプリの wRPC ポート、エンコード方式、ネットワーク設定を確認します。この画面では Miner や REST Indexer を直接検査していません。ブロックが進まない場合は Miner を、送金後の承認表示が遅れている場合は REST Indexer を確認します。
 
 ## 画面・仕様・ボタン
 

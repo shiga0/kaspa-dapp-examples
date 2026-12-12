@@ -2,13 +2,6 @@
 
 [画面を開く（8860）](http://127.0.0.1:8860/payment) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/payment.md)
 
-```mermaid
-flowchart LR
-    Invoice["Create Invoice"] --> Preview["Preview Transaction"]
-    Preview --> Pay["Sign and Pay Invoice"]
-    Pay --> Accepted["Refresh · 承認と入金額を照合"]
-```
-
 ## 操作手順
 
 1. **Wallet** で Devnet ウォレットを作成し、**Payments → Payment** を開きます。
@@ -19,6 +12,72 @@ flowchart LR
 6. 外部の Devnet Wallet から専用アドレスへ送った場合は **Verify an on-chain output** を開き、その TXID と出力番号を指定します。履歴の再照会は新たな送信を行いません。
 
 一時鍵はセッション終了で失われます。検証用残高の回収手順は [検証記録](../../../docs/phase-20-payment-suite-verification.md)を参照してください。
+
+## 請求を作ってから支払いを照合するまで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant P as Payment 画面と API
+    participant W as 外部 Devnet Wallet
+    participant N as Kaspa ノード
+    participant R as REST Indexer
+
+    U->>P: Create Invoice（説明・金額・期限）
+    P-->>U: 請求 ID、専用受取アドレス、QR
+    alt アプリ内の Customer で支払う
+        U->>P: Preview Transaction
+        P-->>U: 宛先、実支払額、手数料、入出力
+        U->>P: Sign and Pay Invoice
+        P->>N: 署名済みの取引を提出
+        U->>P: Refresh で承認状況を確認
+    else 外部 Wallet で支払う
+        U->>W: 専用アドレスを使って支払う
+        W->>N: 署名済みの取引を提出
+        U->>P: Verify Output（対象の請求・TXID・出力番号）
+    end
+    P->>R: 承認と対象出力を照会
+    opt 承認の証跡がある
+        P->>N: wRPC でブロックと出力を照合
+    end
+    P-->>U: 照合結果と請求の状態を表示
+```
+
+請求 ID と QR は、アプリが用意した支払いの案内です。着金を確認するには、実際の取引の **TXID と出力番号**から、請求の専用アドレスに届いた出力を特定します。同じ TXID に複数の出力がある場合も、釣り銭と受取分を区別できます。[支払出力の照合](suite.mjs#L45)
+
+## 照合後にどの状態が表示されるか
+
+```mermaid
+flowchart TB
+    receipt["請求に関連付いた支払いを確認"]
+    accepted{"承認時刻を確認できた？"}
+    pending["Pending：承認待ち"]
+    expiry{"承認時刻は期限前？"}
+    late["Late Payment：期限後に承認"]
+    compare{"支払い額と請求額を比較"}
+    under["Underpaid：不足"]
+    paid["Paid：金額一致"]
+    over["Overpaid：超過"]
+
+    receipt --> accepted
+    accepted -->|いいえ| pending
+    accepted -->|はい| expiry
+    expiry -->|いいえ| late
+    expiry -->|はい| compare
+    compare -->|少ない| under
+    compare -->|同額| paid
+    compare -->|多い| over
+
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px;
+    classDef success fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    classDef attention fill:#ffe4e6,stroke:#e11d48,color:#881337;
+    class accepted,expiry,compare decision;
+    class paid success;
+    class pending,late,under,over attention;
+```
+
+この図は、照合対象の支払いが請求に関連付いた場合です。支払いの記録がなければ **Unpaid**、期限に達していれば **Expired** です。期限を過ぎて承認された取引は、金額が一致しても **Late Payment** になります。期限や金額による分類はアプリが行います。[請求状態の判定](suite.mjs#L11)
 
 ## コードを読む順番
 

@@ -24,6 +24,74 @@ sh scripts/verification-app.sh start kaspa-token-verification 8792
 
 Transfer の数量が入力より小さい場合は、受取人宛てと元の所有者のお釣りの2出力になります。Split の両出力は元の所有者が保持します。
 
+## KET の総量を保ったまま、出力はどう変わるか
+
+操作手順の例では、初期発行した1,000 KETを Alice に移し、うち400 KETを Bob に送ります。図の **Split Token → Merge Token** では、Bob の400 KETの持ち方だけが変わります。
+
+```mermaid
+flowchart LR
+    mint[("Initial Mint：Issuer 1,000 KET")]
+    alice[("Alice：1,000 KET")]
+    send["Transfer Token：Bob に400 KET"]
+    change[("Alice の残り：600 KET")]
+    bob[("Bob：400 KET")]
+    split["Split Token"]
+    first[("Bob：100 KET")]
+    second[("Bob：300 KET")]
+    merge["Merge Token"]
+    joined[("Bob：400 KET")]
+
+    mint -->|"全量を移転"| alice
+    alice --> send
+    send --> change
+    send --> bob
+    bob --> split
+    split --> first
+    split --> second
+    first --> merge
+    second --> merge
+    merge --> joined
+
+    classDef output fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    classDef action fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    class mint,alice,change,bob,first,second,joined output;
+    class send,split,merge action;
+```
+
+分割で作った100と300 KETは、同じ400 KETを分けた結果です。結合ではその2出力を消費して、400 KETの新しい出力を作ります。**Outpoint は取引ごとに変わり、Covenant ID と KET の総量は維持されます。** 図は KET の数量を示しており、取引手数料や出力に付く KAS は別です。[数量と支出先を検査する契約](contracts/fixed-supply.sil)
+
+## Transfer Token を押すと何が起きるか
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as Token 画面
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+    participant R as REST Indexer
+
+    U->>B: Token input・Recipient・Quantity を選び Transfer Token
+    B->>A: outpoint・受取役・数量を渡す
+    A->>N: 使用するトークン出力と手数料用の KAS 入力を照会
+    alt 入力と数量が有効で手数料を賄える
+        A->>A: 受取分と残りを組み立て、所有者の鍵で署名
+        A->>N: 署名済み取引を提出し、契約条件を検証
+        A-->>B: 提出結果を返す
+        U->>B: Refresh
+        B->>A: TXID と現在のトークン出力を照会
+        A->>R: 承認候補を取得
+        opt 承認候補がある
+            A->>N: wRPC で承認ブロックを照合
+        end
+        A-->>B: 承認状況と現在の出力を表示
+    else 使用済みの入力・範囲外の数量・費用不足
+        A-->>B: 移転できない理由を返す
+    end
+```
+
+**Transfer Token** は構築・署名・提出まで進める操作です。次の移転や分割に使う前に **Refresh** を押し、取引の承認と新しい出力を確認します。[画面の操作処理](../../01-basics/basics.js#L914) · [入力と数量の検査](scripts/token.mjs#L203)
+
 ## 画面・仕様・ボタン
 
 ![Native Token の初期画面](../../../docs/learning-guide/images/token/01-initial.png)

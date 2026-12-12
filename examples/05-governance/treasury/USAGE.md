@@ -2,6 +2,29 @@
 
 [画面を開く（8860）](http://127.0.0.1:8860/treasury) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/treasury.md)
 
+## 2 KAS の支払いで何が動くか
+
+Treasury に **10 KAS** を入れた状態で、指定した受取先へ **2 KAS** を支払う例です。Treasury の資金と Proposal の投票状態は、それぞれ別の UTXO（未使用の取引出力）に保持されます。
+
+```mermaid
+flowchart TB
+    proposal["支払提案：受取先・2 KAS・待機 DAA を固定"]
+    proposal -->|Alice と Bob がそれぞれ YES| approved["承認済みの Proposal UTXO"]
+    approved -->|待機 DAA が経過| execute["1 件の支払取引で両方の UTXO を消費"]
+    treasury["現在の Treasury UTXO：10 KAS"] --> execute
+    execute --> payment["指定された受取先：2 KAS"]
+    execute --> next["後継 Treasury UTXO：8 KAS"]
+    execute --> refund["Founder：Proposal の carrier 3 KAS を回収"]
+    classDef proposal fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef treasury fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class proposal,approved proposal
+    class treasury treasury
+    class payment,next,refund output
+```
+
+Proposal の **carrier** は、その提案出力を保持するためにロックした KAS です。実行者はネットワーク手数料を通常の KAS 入力から負担します。承認済みの提案でも実行時に現在の Treasury 残高を照合します。全残高を支払って閉じる提案では、実行時の残高が提案額と一致すると支払いが成立し、後継の Treasury は作られません。
+
 ## 操作手順
 
 1. Wallet で一時ウォレットを作り、Governance の **DAO Treasury** で **Generate Participants** を実行します。10 KASを入れ、2 KAS追加し、支払提案と全額終了を試す場合は Founder に25 KAS、Executor に5 KASを用意します。
@@ -13,6 +36,43 @@
 7. Treasury が閉じ、実行待ちの Proposal が解決したら **Retire Closed Registry** で3 KASを返します。**Return KAS to Faucet** で各役割の通常 KAS を返却します。
 
 Registry と Proposal は各3 KASの carrier を使います。取引ごとに承認と UTXO を確認し、回収が終わるまで一時鍵を保持してください。複数 Proposal の承認は残高の予約を意味しません。
+
+## 提案から支払いの承認確認まで
+
+Registry と Treasury の初期化が承認されたところからの流れです。
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: 受取先・金額・待機 DAA を指定して Create Proposal
+    UI->>App: POST /api/devnet/treasury/propose
+    App->>Node: 支払条件を持つ提案出力を作る取引を提出
+    loop Alice と Bob が 1 票ずつ
+        Learner->>UI: メンバーと YES を選び Cast Vote
+        UI->>App: POST /api/devnet/treasury/vote
+        App->>Node: 投票を反映した後継の提案出力を提出
+        Note over Learner,UI: Refresh で各投票の承認を確認
+    end
+    Learner->>UI: Execute as Non-member
+    UI->>App: POST /api/devnet/treasury/execute
+    App->>Node: 提案と Treasury の UTXO、DAA Score を照会
+    alt 待機 DAA が未経過、または残高が支払条件を満たさない
+        App-->>UI: 支払いの提出前に拒否
+    else 実行条件を満たす
+        App->>Node: 受取先への支払いを含む取引を提出
+        Node-->>App: 提出結果
+        App-->>UI: TXID
+        Learner->>UI: Refresh
+        UI->>App: GET /api/devnet/treasury/status
+        App-->>UI: 承認状態、現在の Treasury、取引履歴
+    end
+```
+
+DAA の待機は承認済みの提案出力を起点とします。**Approved** の表示と、待機条件を満たして実行できる状態を画面でそれぞれ確認してください。
 
 ## 画面・仕様・ボタン
 

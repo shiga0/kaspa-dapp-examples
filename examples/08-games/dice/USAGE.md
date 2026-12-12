@@ -2,15 +2,6 @@
 
 [画面を開く（8860）](http://127.0.0.1:8860/dice) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/dice.md)
 
-```mermaid
-flowchart LR
-    Create["Create Round"] --> Commit["Alice と Bob が Commit"]
-    Commit --> Reveal["双方が Reveal"]
-    Reveal --> Result["Finalize Result · 1〜6"]
-    Result --> Recover["Close and Recover Principal"]
-    Reveal -.->|開示が止まり待機条件を満たす| Refund["Recover Incomplete Round"]
-```
-
 ## 操作手順
 
 1. Wallet で開発用ウォレットを作り、**Games → Dice** を開きます。**Generate Participants** 後、Owner と Executor を Faucet で入金します。
@@ -18,6 +9,58 @@ flowchart LR
 3. 承認後に **Open Reveal** を押し、Alice と Bob をそれぞれ選んで **Reveal My Share** を押します。
 4. **Finalize Result** を押し、1〜6 の結果を確認します。**Close and Recover Principal** で元本を回収し、**Return to Faucet** で残高を返します。
 5. 開示が止まった場合は、最新 UTXO の待機下限が経過したら **Recover Incomplete Round** で元本を回収できます。閉じる前に取引の承認を確認してください。
+
+## 2人の乱数から出目が決まるまで
+
+Alice と Bob がそれぞれ 0〜5 の乱数（Share）を用意します。例えば Share が 2 と 5 なら、和の 7 を 6 で割った余りは 1 なので、出目は **2** になります。出目に賞金は付かず、元本は Owner に戻ります。
+
+```mermaid
+flowchart TB
+    local["各プレイヤーのタブ内：Share と Salt"] --> commit["公開するのはコミットメント"]
+    commit --> reveal["2人が Share と Salt を開示し照合"]
+    reveal -->|両方一致| roll["出目：1 ＋ 合計を 6 で割った余り"]
+    roll --> result["終了取引で元本を Owner へ返却"]
+    reveal -->|開示が止まり待機条件を満たす| failure["結果を出さずに元本回収"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef outcome fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class local input
+    class commit,reveal,roll state
+    class result,failure outcome
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Create Round
+    UI->>App: POST /api/devnet/dice/create
+    App->>Node: 初期ラウンドの取引を提出
+    loop Alice と Bob が1回ずつ
+        Learner->>UI: Generate Share and Commit
+        UI->>UI: Share と Salt をタブに保存
+        UI->>App: POST /api/devnet/dice/commit
+        App->>Node: ダイジェストを記録する取引を提出
+    end
+    Learner->>UI: Open Reveal
+    UI->>App: POST /api/devnet/dice/open
+    App->>Node: 開示段階への移行を提出
+    Note over Learner,UI: 承認後、2人とも同じタブで Reveal My Share
+    UI->>App: POST /api/devnet/dice/reveal（各人の Share と Salt）
+    App->>Node: 開示内容を使う更新取引を提出
+    Learner->>UI: 両方の開示承認後に Finalize Result
+    UI->>App: POST /api/devnet/dice/resolve
+    App->>Node: 結果を確定する取引を提出
+    UI->>App: GET /api/devnet/dice/status
+    App-->>UI: 承認状態と出目
+```
+
+各取引の承認を **Refresh** で確認してから次へ進みます。開示しない参加者がいると結果を確定できないため、条件成立後に **Recover Incomplete Round** を使います。
 
 ## 画面・仕様・ボタン
 

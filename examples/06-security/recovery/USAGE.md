@@ -10,13 +10,6 @@
 4. 金額 `1000000000` sompi（10 KAS）で **Create Wallet** を押します。**Refresh** で承認を確認します。追加で入金する場合は金額を指定して **Deposit** を使います。
 5. 送付先ロールと金額を選んで **Pay as Current Owner** を押します。例えば `100000000` sompi は 1 KAS です。支払い後は少なくとも 1 KAS を Covenant に残します。手数料は Executor の別入力から支払われます。
 
-```mermaid
-flowchart LR
-    Active["現在の Owner · Active"] -->|Guardian 2人と候補鍵で認可| Pending["Pending"]
-    Pending -->|待機後に Finalize| New["新しい Owner · Active"]
-    Pending -->|Cancel| Active
-```
-
 ## 鍵の回復
 
 1. **Replacement owner** と **Guardian pair** を選んで **Prepare Recovery** を押します。表示される TXID、現在の状態入力、候補者、後継出力、手数料を確認します。準備し直すと署名を集め直します。
@@ -30,6 +23,56 @@ flowchart LR
 Active に戻った段階で **Close to Current Owner** を押し、承認を確認します。**Return to Faucet** を使い、残高のある各ロールから返却します。残高が複数の UTXO に分かれているロールは、承認を待って繰り返します。ウォレットと鍵は一時セッションに保持されます。返却と残高確認をアプリ再起動やセッション失効の前に済ませてください。
 
 異常系を試す場合は **Devnet rejection and competition tests** を開き、シナリオを選択します。競合試験は実際に状態を更新し、先に受理された取引が承認される場合があります。**Refresh** で最新 outpoint を確認してから次の操作を行います。
+
+## 所有者の鍵を交代する流れ
+
+Guardian 2人の承認と候補鍵の保有証明で回復を開始します。Pending 中も旧 Owner と元本が維持されます。確定と取消が同じ Pending UTXO を使うため、先に成立した操作によって次の状態が決まります。
+
+```mermaid
+flowchart TB
+    owner["Active：現在の Owner"] -->|Guardian 2人と候補鍵で認可| pending["Pending：旧 Owner のまま待機"]
+    pending -->|待機後に Executor が確定| replacement["Active：新しい Owner<br/>nonce を更新"]
+    pending -->|現在の Owner が取消| canceled["Active：現在の Owner を維持"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef result fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class owner input
+    class pending state
+    class replacement,canceled result
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: 候補者と Guardian の組を選び Prepare Recovery
+    UI->>App: POST /api/devnet/recovery/prepare
+    App-->>UI: 確認する回復案
+    loop 選んだ Guardian 2人
+        Learner->>UI: Approve as …
+        UI->>App: POST /api/devnet/recovery/approve
+    end
+    Learner->>UI: Submit Recovery Request
+    UI->>App: POST /api/devnet/recovery/submit
+    App->>Node: Pending 出力を作る取引を提出
+    Note over Learner,UI: Refresh で Pending の承認と残り DAA を確認
+    alt 待機後に回復を確定
+        Learner->>UI: Finalize as Executor
+        UI->>App: POST /api/devnet/recovery/finalize
+        App->>Node: Owner を交代する取引を提出
+    else 現在の Owner が取消
+        Learner->>UI: Cancel as Current Owner
+        UI->>App: POST /api/devnet/recovery/cancel
+        App->>Node: 現在の Owner に戻す状態更新を提出
+    end
+    UI->>App: GET /api/devnet/recovery/status
+    App-->>UI: 承認状態・Owner・nonce を表示
+```
 
 ## 画面・仕様・ボタン
 

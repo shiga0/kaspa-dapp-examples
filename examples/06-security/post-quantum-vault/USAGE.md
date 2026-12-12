@@ -14,6 +14,55 @@
 
 表示される時間はサーバー内で測った単発の処理時間です。ネットワークの承認速度や処理能力は反映しません。Faucet、KAS ロック、支出の操作は不要です。
 
+## 署名と検証で使うデータ
+
+このラボでは、サーバー内で公開メッセージに署名し、公開鍵で照合します。最初は署名時と同じ入力で検証し、そのあと1文字変えて結果を比較できます。
+
+```mermaid
+flowchart TB
+    message["元の公開メッセージ"] --> signer["実験用秘密鍵で署名"]
+    signer --> signature["署名"]
+    signature --> verify{"現在の入力を公開鍵で検証"}
+    key["対応する公開鍵"] --> verify
+    current["現在の公開メッセージ入力"] --> verify
+    verify -->|署名と一致| valid["検証成功"]
+    verify -->|入力や署名が改変された| rejected["検証失敗"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef result fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef failure fill:#ffe4e6,stroke:#e11d48,color:#881337
+    class message,key,current input
+    class signer,signature state
+    class valid result
+    class rejected failure
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Crypto as サーバー内の署名実装
+    Learner->>UI: 方式を選んで Generate Key
+    UI->>App: POST /api/devnet/pq-lab/generate
+    App->>Crypto: 選んだ方式で実験用鍵を生成
+    Learner->>UI: 公開メッセージを入力し Sign Message
+    UI->>App: POST /api/devnet/pq-lab/sign
+    App->>Crypto: メッセージに署名
+    App-->>UI: 署名結果・サイズ・処理時間
+    Learner->>UI: Verify Signature
+    UI->>App: POST /api/devnet/pq-lab/verify
+    App->>Crypto: 現在の入力と最後の署名を照合
+    alt 元の入力のまま
+        App-->>UI: 検証成功
+    else 署名後に入力を変更
+        App-->>UI: 検証失敗
+    end
+```
+
 ## 画面・仕様・ボタン
 
 ![Post-Quantum Lab の初期画面](../../../docs/learning-guide/images/post-quantum-vault/01-initial.png)

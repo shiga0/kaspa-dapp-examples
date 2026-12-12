@@ -11,6 +11,54 @@
 | **Unlock** が無効 | ロックが承認され、現在の DAA が目標値を超えるまで待ちます。 |
 | 回収を送信した直後 | **Refresh** で回収取引が承認されるまで待ち、Balance で着金を確認します。 |
 
+## DAA 条件と所有者署名
+
+作成時の DAA Score に指定した待機幅を足して目標値を決めます。解除には、現在の DAA Score が目標値を超えていることと、所有者の有効な署名が必要です。
+
+```mermaid
+flowchart TB
+    wallet["所有者の KAS 入力"] -->|Create Timelock| locked["ロック UTXO：金額と目標 DAA"]
+    locked --> condition{"目標 DAA を超え、所有者署名が有効？"}
+    condition -->|はい| result["所有者の受取出力：手数料差引後の KAS"]
+    condition -->|いいえ| rejected["解除できない"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef result fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef failure fill:#ffe4e6,stroke:#e11d48,color:#881337
+    class wallet input
+    class locked state
+    class result result
+    class rejected failure
+```
+
+## 操作のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: 金額と待機 DAA を入力し Create Timelock
+    UI->>App: POST /api/devnet/timelock/create
+    App->>Node: 現在の DAA を取得しロック取引を提出
+    Note over Learner,UI: Refresh で承認と目標 DAA を確認
+    alt 条件成立前の拒否を試す
+        Learner->>UI: Test Early Unlock
+        UI->>App: POST /api/devnet/timelock/test
+        App->>App: ローカルで Script を検証
+        App->>Node: 早期解除候補を提出
+        App-->>UI: ローカル検証とノードの拒否結果を表示
+    else 目標 DAA を超えた
+        Learner->>UI: Unlock
+        UI->>App: POST /api/devnet/timelock/unlock
+        App->>Node: 所有者署名を付けた回収取引を提出
+        UI->>App: GET /api/devnet/timelock/status
+        App-->>UI: 回収取引の承認状態を表示
+    end
+```
+
 ## 画面・仕様・ボタン
 
 ![Timelock の初期画面](../../../docs/learning-guide/images/timelock/01-initial.png)

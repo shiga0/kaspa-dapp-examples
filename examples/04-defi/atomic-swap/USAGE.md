@@ -11,13 +11,34 @@ sh scripts/verification-app.sh build
 sh scripts/verification-app.sh start kaspa-swap-verification 8800
 ```
 
+## 1 件の取引で何が動くか
+
+**100 KET for 50 KAS** を Bob と実行した場合です。図の UTXO は、次の取引で入力として使える未使用の出力です。
+
 ```mermaid
-flowchart LR
-    Alice["Alice の KET"] --> Tx["双方が同じ取引に署名"]
-    Bob["Bob の KAS または KEU"] --> Tx
-    Tx --> OutA["Alice に KAS または KEU"]
-    Tx --> OutB["Bob に KET"]
+flowchart TB
+    subgraph before["交換前の UTXO"]
+        ketIn["Alice：100 KET のトークン UTXO"]
+        kasIn["Bob：代金と手数料を賄う KAS UTXO"]
+    end
+    ketIn --> tx["Alice と Bob が署名した 1 件の取引"]
+    kasIn --> tx
+    tx --> check{"Devnet の検証を通過？"}
+    check -->|承認| ketOut["Bob：100 KET の新しいトークン UTXO"]
+    check -->|承認| kasOut["Alice：50 KAS の新しい UTXO"]
+    check -->|承認かつお釣りあり| change["Bob：手数料を差し引いたお釣り"]
+    check -->|拒否| rejected["この取引による資産移動は発生しない"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef failure fill:#ffe4e6,stroke:#e11d48,color:#881337
+    class ketIn,kasIn input
+    class ketOut,kasOut,change output
+    class check decision
+    class rejected failure
 ```
+
+両方の受取先を同じ取引に入れるので、交換は一緒に成立します。**100 KET for 200 KEU** では、Bob の 200 KEU の UTXO も入力に加え、Alice に 200 KEU を引き渡します。この場合も Bob の KAS 入力で手数料を賄います。
 
 ## 操作手順
 
@@ -29,6 +50,43 @@ flowchart LR
 6. 終了時は役を選び、**Return Selected Wallet KAS** で通常 KAS を1 UTXOずつ Faucet へ戻します。Token 出力の1 KASは保持されます。
 
 検証ランナーと Chrome は別プロセスです。再開時は同じブラウザ、アプリ、公開ジャーナルを使います。不明な TXID の送信や Faucet 払い出しは公開履歴で照合してから再開します。
+
+## 下書きから承認確認まで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Create Swap
+    UI->>App: POST /api/swap/plan
+    App->>Node: 使用できる UTXO と手数料の見積もりを取得
+    App-->>UI: 交換案の TXID・入力・出力・手数料
+    Learner->>UI: Preview Swap
+    UI->>UI: 下書き欄へ移動
+    Learner->>UI: Sign as Alice
+    UI->>App: POST /api/swap/sigalice
+    Learner->>UI: Sign as Bob（KET/KAS では Carol も選択可）
+    UI->>App: POST /api/swap/signbob
+    Note over UI,App: 同じ下書きに対する署名を集める
+    Learner->>UI: Execute Swap
+    UI->>App: POST /api/swap/execute
+    alt 入力が変わった、または署名が不足
+        App-->>UI: 提出前に拒否
+    else 同じ下書きに双方の署名あり
+        App->>Node: 署名を付けて取引を提出
+        Node-->>App: 提出結果
+        App-->>UI: 送信結果を表示
+        Learner->>UI: Verify Swap
+        UI->>App: GET /api/swap/verify
+        Note over App,Node: 承認状態と現在の UTXO を照合
+        App-->>UI: 履歴と UTXO を更新
+    end
+```
+
+**Preview Swap** で Alice への対価、相手への KET、手数料を確認します。**Verify Swap** では履歴が承認済みになったことと、元のトークン UTXO が消費され、受取側に新しい UTXO が表示されることを確認します。
 
 ## 画面・仕様・ボタン
 

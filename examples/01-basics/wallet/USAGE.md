@@ -11,6 +11,63 @@ Wallet で、このブラウザのセッション用の Devnet アドレスを�
 3. **Request Devnet test KAS** を押します。[Faucet](../faucet/USAGE.md) が開き、いま作ったアドレスが宛先に入ります。
 4. 入金の承認を確認して Wallet に戻り、**Check test funds** を押します。**spendable** が増えたら、その金額を後続サンプルで使えます。
 
+## アドレス・Cookie・秘密鍵はどこにあるか
+
+```mermaid
+flowchart LR
+    browser["ブラウザ：公開アドレスを表示"]
+    cookie[("ブラウザ：セッション Cookie")]
+    subgraph app["DApp サーバー"]
+        api["Wallet API"]
+        session[("メモリ：セッションと一時秘密鍵")]
+        api -->|"Cookie を手掛かりに照会"| session
+    end
+    node["Kaspa Devnet ノード"]
+    browser -->|"HTTP：作成・再表示"| api
+    api -->|"公開アドレスと期限を返す"| browser
+    api -->|"作成時に Set-Cookie"| cookie
+    cookie -->|"次回の同一サイトのリクエスト"| api
+    api -->|"wRPC：作成前に接続を確認"| node
+
+    classDef client fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px;
+    classDef service fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    classDef store fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    class browser client;
+    class api,node service;
+    class cookie,session store;
+```
+
+公開アドレスは受取先として共有できます。Cookie は同じ一時ウォレットを開くためにアプリが使います。あとで支出に署名する秘密鍵はサーバーのメモリに置き、ブラウザには返しません。
+
+## Generate wallet を押すと何が起きるか
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as ブラウザ
+    participant A as Wallet API
+    participant N as Kaspa Devnet ノード
+    U->>B: Wallet を開く
+    B->>A: GET /api/devnet/wallet
+    alt 有効なセッションがある
+        A-->>B: 既存の公開アドレスと期限
+    else セッションがない
+        A-->>B: null
+        U->>B: Generate wallet
+        B->>A: POST /api/devnet/wallet
+        A->>N: Devnet への接続を確認
+        alt 接続を確認できた
+            A->>A: 鍵を生成し、セッションに保存
+            A-->>B: HTTP 201、公開アドレスと期限、Set-Cookie
+        else ノードに接続できない
+            A-->>B: エラーを返す
+        end
+    end
+```
+
+作成時に行うのは鍵の生成とアドレスの表示です。テスト KAS を受け取るには Faucet へ進み、着金は **Check test funds** で確認します。[画面の表示処理](../basics.js#L45) · [Wallet API](devnet.mjs#L683)
+
 ## 送金先用に二つ目のウォレットを作る
 
 通常ウィンドウで Alice、プライベートウィンドウか別のブラウザプロファイルで Bob を作り、それぞれの公開アドレスを控えます。送金時は Alice の通常ウィンドウに戻り、宛先に Bob のアドレスを使います。同じプロファイルの別タブは同じウォレットを共有します。

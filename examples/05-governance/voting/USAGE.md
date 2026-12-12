@@ -4,12 +4,25 @@
 
 Simple Voting は、賛成・反対を Covenant UTXO の状態として更新する学習用サンプルです。同じ人が繰り返し投票できます。
 
+## 1票で集計の UTXO はどう変わるか
+
+**Vote Yes → Vote No → Vote Yes** の順に投票した例です。各矢印で、いまの集計を持つ UTXO（未使用の取引出力）を消費し、選んだ側だけが1増えた出力を作ります。
+
 ```mermaid
-flowchart LR
-    Create["Create Voting"] --> Start["初期 UTXO · YES 0 / NO 0"]
-    Start -->|Vote Yes| Yes["後継 UTXO · YES 1 / NO 0"]
-    Start -->|Vote No| No["後継 UTXO · YES 0 / NO 1"]
+flowchart TB
+    wallet["ウォレットの資金 UTXO"] -->|Create Voting| start["初期出力<br/>YES 0 / NO 0 · 1 KAS をロック"]
+    start -->|Vote Yes が承認| first["後継出力 1<br/>YES 1 / NO 0"]
+    first -->|Vote No が承認| second["後継出力 2<br/>YES 1 / NO 1"]
+    second -->|Vote Yes が承認| third["後継出力 3<br/>YES 2 / NO 1"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef history fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef current fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class wallet input
+    class start,first,second history
+    class third current
 ```
+
+画面の **Current UTXO** は新しい出力に変わり、同じ集計の系譜を示す **Covenant ID** は引き継がれます。1 回の投票で賛成と反対を両方増やす取引は、Silverscript のルールで拒否されます。
 
 この画面には投票状態のロック額を回収する操作がありません。作成する場合は Devnet のテスト資金を使ってください。
 
@@ -27,6 +40,38 @@ flowchart LR
 3. もう一度 **Vote Yes** を押し、承認を確認すると **YES 2 / NO 1** になります。
 4. **Voting history and transaction inspector** で毎回の取引 ID、消費された入力、新しい出力、手数料を確認します。**Current UTXO** は更新ごとに変わり、**Covenant ID** は同じです。
 5. **Test Invalid Vote** は両方の票を増やす案がローカルで拒否されることを確認します。チェーン上の票数は変わりません。
+
+## 投票ボタンから承認確認まで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Vote Yes
+    UI->>App: POST /api/devnet/voting/vote（choice と現在の outpoint）
+    App->>Node: 現在の集計出力が使用できるか照会
+    alt 出力が古い、または使用済み
+        App-->>UI: 投票を拒否
+        Note over Learner,UI: Refresh で集計出力の状態を確認
+    else 現在の集計出力を使える
+        App->>Node: YES を1増やす後継出力を含む取引を提出
+        Node-->>App: 提出結果
+        App-->>UI: 送信結果
+        UI->>App: GET /api/devnet/voting/status
+        App-->>UI: 承認状態と追跡中の出力
+        alt 承認済みで後継出力を使用できる
+            UI-->>Learner: 新しい票数を表示し、次の投票を有効化
+        else 承認待ち
+            UI-->>Learner: 承認待ちを表示
+            Note over Learner,UI: 時間をおいて Refresh し、承認を確認
+        end
+    end
+```
+
+**Vote No** も同じ API を使い、選択に応じて NO が1増えます。**Refresh** は同じ状態照会を行います。
 
 | ボタンを押せない場合 | 次の操作 |
 |---|---|

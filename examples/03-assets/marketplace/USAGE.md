@@ -11,14 +11,6 @@ sh scripts/verification-app.sh build
 sh scripts/verification-app.sh start kaspa-marketplace-verification 8796
 ```
 
-```mermaid
-flowchart LR
-    Seller["Seller の NFT"] -->|Create Listing| Listed["出品 UTXO"]
-    Listed -->|Buy NFT| Buyer["Buyer に NFT"]
-    Listed -->|購入と同じ取引| Payment["Seller に代金"]
-    Listed -->|Cancel Listing| Seller
-```
-
 ## 操作手順
 
 1. サンプルと同じポートの **Wallet** で Issuer を作ります。**Assets → NFT Marketplace → Generate Participants** で Seller、Buyer、Buyer2 を生成します。
@@ -29,6 +21,66 @@ flowchart LR
 6. 検証後に役を選び **Return Selected Wallet KAS** で通常 KAS を1 UTXOずつ返します。承認を待ち、残高がゼロになるまで繰り返します。NFT 自体は各1 KASを保持します。
 
 Phase 10 の既存 NFT はこの販売機能に移行できません。セッションを終了する前に売却または取消、通常 KAS の返却を完了してください。
+
+## 購入と取消で NFT はどこへ行くか
+
+操作手順と同じ **100 KAS** の出品を例にします。
+
+```mermaid
+flowchart LR
+    owned[("Seller の NFT")]
+    listing[("出品 UTXO：価格100 KAS")]
+    funds[("Buyer の KAS 入力")]
+    buy["Buy NFT：出品と買い手の入力を消費"]
+    buyer[("出力0：Buyer に NFT")]
+    pay[("出力1：Seller に100 KAS")]
+    returned[("出力：Seller に NFT が戻る")]
+
+    owned -->|"Create Listing：所有者が署名"| listing
+    listing --> buy
+    funds -->|"代金と費用"| buy
+    buy --> buyer
+    buy --> pay
+    listing -->|"Cancel Listing：Seller が署名"| returned
+    classDef output fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px;
+    classDef action fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px;
+    class owned,listing,funds,buyer,pay,returned output;
+    class buy action;
+```
+
+購入時は **買い手への NFT と売り手への代金が1件の取引で成立**します。契約が代金の金額と支払先を検査するため、代金を省いた購入候補では支出できません。購入と取消は同じ出品出力を消費するため、片方が承認された時点で、同じ出品に対するもう片方の操作は成立しません。[購入・取消の支出条件](contracts/listing.sil#L40)
+
+## Buy NFT を押してから Sold を確認するまで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 利用者
+    participant B as Marketplace 画面
+    participant A as DApp サーバー
+    participant N as Kaspa ノード
+    participant R as REST Indexer
+
+    U->>B: 出品と購入者を選び Buy NFT
+    B->>A: 出品 Outpoint と買い手を渡す
+    A->>N: 出品が未使用か、買い手の資金が足りるか確認
+    alt 出品と資金を使える
+        A->>A: NFT と代金の出力を組み立て、買い手の入力に署名
+        A->>N: 購入取引を提出
+        A-->>B: 提出結果を返す
+        U->>B: Refresh
+        B->>A: 購入の TXID と現在の NFT を照会
+        A->>R: 承認候補を照会
+        opt 承認候補がある
+            A->>N: wRPC で承認ブロックと現在の出力を照合
+        end
+        A-->>B: 承認状況と現在の所有者を表示
+    else 先に購入・取消された、または資金が足りない
+        A-->>B: 購入できない理由を返す
+    end
+```
+
+**Verify Listing** は出品側の証跡を照合する操作です。**Buy NFT** を押したあとは **Refresh** で購入取引の承認を確認し、履歴で同じ TXID の NFT 出力0と代金出力1を比べます。[画面の操作処理](../../01-basics/basics.js#L1111) · [購入の取引構築](scripts/marketplace.mjs#L209)
 
 ## 画面・仕様・ボタン
 

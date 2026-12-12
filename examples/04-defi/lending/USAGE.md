@@ -2,6 +2,35 @@
 
 [画面を開く（8860）](http://127.0.0.1:8860/lending) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/lending.md)
 
+## 借入と返済で何が動くか
+
+**元本100単位、固定利息10単位、担保10 KAS** の例です。トークンのロットは、指定数量のデモ資産を持つ1つの UTXO（未使用の取引出力）です。図では追加担保を入れない場合を示し、手数料やトークン出力に付く KAS は省いています。
+
+```mermaid
+flowchart TB
+    offer["融資オファー UTXO<br/>Lender の元本100単位"]
+    kas["Borrower の担保<br/>10 KAS"]
+    offer --> accept["融資を引き受ける取引"]
+    kas --> accept
+    accept --> principal["Borrower が受け取る100単位"]
+    accept --> loan["融資 UTXO<br/>担保10 KAS・債務110単位・DAA 期限"]
+    principal --> merge["Merge Lots"]
+    interest["事前に用意した利息分10単位"] --> merge
+    merge --> repayment["返済用の110単位ロット"]
+    repayment --> repay["返済と担保回収を行う1件の取引"]
+    loan --> repay
+    repay --> lender["Lender が110単位を受け取る"]
+    repay --> borrower["Borrower が担保10 KASを回収"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class offer,kas,interest input
+    class loan,repayment state
+    class principal,lender,borrower output
+```
+
+返済では、貸し手への110単位の支払いと借り手への担保返却が同じ取引で成立します。期限経過後に貸し手が担保を請求する経路も、同じ融資 UTXO を使います。どちらかの支出が承認されると、もう一方はその出力を使えません。Oracle を使う担保認証は、担保率の確認に使います。
+
 ## 操作手順
 
 1. 既存 Devnet を起動し、Wallet から一時ウォレットを作ります。DeFi の **Native Lending** を開き、**Generate Participants** を押します。
@@ -15,6 +44,40 @@
 9. 全 Loan の返済または期限後処分を終えてから、残る Token ロットを **Retire Selected Demo Lot and Recover Carrier** で焼却します。Oracle も閉じ、役割を選んで **Return KAS to Faucet** を繰り返し、通常 KAS を返します。
 
 KAS 入力は単独で希望金額と手数料を賄える必要があります。未承認送信や結果不明の操作は履歴から照合してください。鍵を保持するため、返却が終わるまでアプリとブラウザセッションを維持します。
+
+## オファー作成から返済確認まで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Create Loan Offer
+    UI->>App: POST /api/devnet/lending/offer
+    App->>Node: 融資オファーを作る取引を提出
+    Note over Learner,UI: Refresh でオファーの承認を確認
+    Learner->>UI: Accept Loan and Lock Collateral
+    UI->>App: POST /api/devnet/lending/accept
+    App->>Node: 元本を渡し担保をロックする取引を提出
+    Note over Learner,UI: 承認後、Merge Lots で110単位の返済用ロットを作る
+    Learner->>UI: 承認済みロットと融資を選び Repay and Recover Collateral
+    UI->>App: POST /api/devnet/lending/repay
+    App->>Node: 融資 UTXO と返済ロットの状態を照会
+    alt 融資が使用済み、または返済ロットの数量・資産が違う
+        App-->>UI: 返済を拒否
+    else 返済条件を満たす
+        App->>Node: 返済と担保返却を含む取引を提出
+        Node-->>App: 提出結果
+        App-->>UI: TXID
+        Learner->>UI: Refresh
+        UI->>App: GET /api/devnet/lending/status
+        App-->>UI: 承認状態と現在の出力を表示
+    end
+```
+
+承認後は **Active loan** から対象の融資が消えたことと、取引履歴で貸し手への返済出力と借り手への担保返却出力を確認します。
 
 ## 画面・仕様・ボタン
 

@@ -4,20 +4,34 @@
 
 - 専用起動コマンドを実行した場合は [検証用画面（8802）](http://127.0.0.1:8802/orderbook) を開きます。
 
-```mermaid
-flowchart LR
-    Token["Seller の Token UTXO"] --> List["出品 UTXO"]
-    List -->|全量約定| Full["Buyer の Token ＋ Seller の代金"]
-    List -->|部分約定| Partial["決済出力 ＋ 残注文 UTXO"]
-    List -->|取消| Cancel["Seller に Token を返却"]
-```
-
 検証セッションを分ける場合は、次のコマンドで専用アプリを起動します。
 
 ```sh
 sh scripts/verification-app.sh build
 sh scripts/verification-app.sh start kaspa-orderbook-verification 8802
 ```
+
+## 部分約定で何が変わるか
+
+Alice が **100 KET を 1 KET あたり 0.5 KAS** で出品し、Bob が **30 KET** を買う例です。注文 UTXO は、売り条件付きで KET を保管する取引出力です。
+
+```mermaid
+flowchart TB
+    token["Alice：100 KET のトークン UTXO"] -->|Place Sell Order| order["売り注文 UTXO：100 KET × 0.5 KAS"]
+    order --> fill["30 KET の部分約定"]
+    payment["Bob：代金や費用に使う KAS 入力"] --> fill
+    fill --> buyer["Bob：30 KET の受取 UTXO"]
+    fill --> seller["Alice：代金 15 KAS の受取 UTXO"]
+    fill --> next["後継の売り注文 UTXO：70 KET × 0.5 KAS"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef order fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class token,payment input
+    class order,next order
+    class buyer,seller output
+```
+
+約定すると元の100 KETの注文は消費されます。続けて買うときは、板から **新しい outpoint**（TXID と出力番号で特定する出力）を選びます。全量を買う場合は後継注文が作られず、**Cancel Order** を使う場合は未約定の KET が売り手に戻ります。図では代金と注文残量に絞り、担保、手数料、お釣りの内訳は画面で確認します。
 
 ## 操作手順
 
@@ -29,6 +43,38 @@ sh scripts/verification-app.sh start kaspa-orderbook-verification 8802
 6. **Test Invalid Order** で過少支払いなどを検査します。終了前に未約定注文を取り消し、各役の通常 KAS を **Return Selected Wallet KAS** で順に返却します。
 
 検証ランナーは Chrome と独立しています。再開時は同じプロファイル、アプリ、公開ジャーナルを使います。送信結果が不明な操作は公開情報と照合してから再開してください。
+
+## 出品から約定確認まで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Alice の 100 KET と指値 0.5 を選び Place Sell Order
+    UI->>App: POST /api/orderbook/place
+    App->>Node: 売り注文を作る取引を提出
+    Learner->>UI: Verify Order
+    UI->>App: GET /api/orderbook/verify
+    Note over App,Node: 承認状態と現在の注文 UTXO を照合
+    App-->>UI: 使用できる注文を板に表示
+    Learner->>UI: 注文・Bob・数量 30 を選び Fill Sell Order
+    UI->>App: POST /api/orderbook/fill
+    App->>Node: 選んだ注文 UTXO と買い手の資金を照会
+    alt 注文が使用済み、または資金不足
+        App-->>UI: 約定できない理由を表示
+    else 注文と資金を確認
+        App->>Node: 代金・受取トークン・残注文を含む取引を提出
+        Node-->>App: 提出結果
+        App-->>UI: 提出結果を返す
+        Learner->>UI: Verify Order
+        UI->>App: GET /api/orderbook/verify
+        Note over App,Node: 承認と新旧の注文 UTXO を照合
+        App-->>UI: 承認状態と 70 KET の後継注文を表示
+    end
+```
 
 ## 売りを指定した買い注文
 

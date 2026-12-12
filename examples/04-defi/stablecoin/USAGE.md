@@ -2,6 +2,33 @@
 
 [Native Stablecoin を開く（8860）](http://127.0.0.1:8860/stablecoin) · [Stablecoin Oracle を開く（8860）](http://127.0.0.1:8860/stablecoin-oracle) · [画面・仕様・ボタン](#画面仕様ボタン)
 
+## 発行・焼却で担保と債務はどう変わるか
+
+Alice が **5 KAS（500,000,000 sompi）** を担保に **300単位（3 KUSD-LAB）** を発行する例です。模擬価格が 0.90 USD/KAS のとき、担保評価額は 4.50 USD で、発行時の担保率は 150% です。
+
+```mermaid
+flowchart TB
+    feed["承認済みの専用 Oracle Feed<br/>模擬価格 0.90 USD/KAS"] --> mint["Lock Collateral and Mint"]
+    auth["ゼロ供給の発行権限 UTXO"] --> mint
+    kas["Alice の担保 5 KAS"] --> mint
+    mint --> token["Alice のトークン出力：300単位"]
+    mint --> pos["ポジション出力：担保 5 KAS・債務300単位"]
+    mint --> next["発行権限の後継出力：発行累計300単位"]
+    token -->|先に100単位に分けて焼却| partial["部分返済"]
+    pos --> partial
+    partial --> rest["後継ポジション：担保 5 KAS・債務200単位"]
+    rest --> full["残り200単位を焼却して完済"]
+    full --> refund["Alice に担保 5 KAS を全額返却"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef state fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class feed,auth,kas input
+    class pos,next,rest state
+    class token,refund output
+```
+
+UTXO は次の取引で使える未使用の出力です。部分返済では債務だけが減り、担保全額が後継ポジションに残ります。流通量（発行累計から焼却累計を引いた値）も焼却した数量だけ減ります。図は Alice の例に絞り、Bob の発行分、トークン出力に付く KAS、ネットワーク手数料を省いています。
+
 ## 操作手順
 
 1. Wallet で一時ウォレットを作り、**Native Stablecoin** で **Generate Participants** を押します。Issuer に16 KAS、Alice に17 KAS、Bob に10 KAS を用意すれば、2ポジションと分割・返済の例を試せます。
@@ -12,6 +39,43 @@
 6. すべての Position を返済した後、**Close Zero-Supply Authority** を押します。Stablecoin Oracle の **Close Feed** も実行して元本を回収します。各役割の **Return KAS to Faucet** を通常残高がゼロになるまで実行します。
 
 発行・分割には Token carrier 用の追加3 KASとネットワーク手数料が必要です。通常 KAS が一つの入力で不足する場合は Faucet の金額を調整してください。Oracle の価格は模擬であり、期限上限を Script が検証する構成ではありません。すべての回収が終わるまで一時鍵のあるセッションを維持してください。
+
+## 発行から返済の承認確認まで
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as 操作者
+    participant UI as ブラウザ
+    participant App as サンプル API
+    participant Node as Devnet ノード
+    Learner->>UI: Stablecoin Oracle で Initialize Feed
+    UI->>App: POST /api/devnet/stableoracle/initialize
+    App->>Node: 価格 Feed の初期化取引を提出
+    Note over Learner,UI: 承認後、Native Stablecoin に戻る
+    Learner->>UI: Initialize Zero-Supply Authority
+    UI->>App: POST /api/devnet/stablecoin/genesis
+    App->>Node: 発行権限の初期化取引を提出
+    Note over Learner,UI: 承認を確認してから発行に進む
+    Learner->>UI: Alice・5 KAS・300単位を指定して Lock Collateral and Mint
+    UI->>App: POST /api/devnet/stablecoin/mint
+    App->>Node: 使用できる発行権限と専用 Feed を照会
+    alt Feed を認証できない、または担保率が不足
+        App-->>UI: 提出前に発行を拒否
+    else 発行条件を満たす
+        App->>Node: 担保をロックしトークンを発行する取引を提出
+        Note over Learner,UI: Refresh で承認と新しいポジションを確認
+        Learner->>UI: ポジションとトークンを選び Burn Selected Lot and Repay
+        UI->>App: POST /api/devnet/stablecoin/repay
+        App->>Node: 選択ロットを焼却し債務を減らす取引を提出
+        Node-->>App: 提出結果
+        Learner->>UI: Refresh
+        UI->>App: GET /api/devnet/stablecoin/status
+        App-->>UI: 履歴の承認状態と現在の供給量・ポジションを表示
+    end
+```
+
+返済には、ポジション所有者が持つ同じ Asset ID のトークン出力を選びます。部分返済後は **Active position** に残債と全額の担保が残ることを、完済後は取引履歴で担保が所有者に戻ったことを確認します。
 
 ## 画面・仕様・ボタン
 
