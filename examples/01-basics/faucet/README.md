@@ -1,6 +1,6 @@
 # Devnet Faucet
 
-[画面を開く（8860）](http://127.0.0.1:8860/faucet) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/faucet.md)
+[画面を開く（8787）](http://127.0.0.1:8787/faucet) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/faucet.md)
 
 配布額の既定値は100 KAS、上限は1,000 KASです。環境変数 KASPA_FAUCET_DEFAULT_KAS と KASPA_FAUCET_MAX_KAS で変更できます。[利用者の入金手順](USAGE.md#ウォレットに入金する)
 

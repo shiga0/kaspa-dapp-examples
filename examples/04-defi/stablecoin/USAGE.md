@@ -1,6 +1,6 @@
 # Native Stablecoin の使い方
 
-[Native Stablecoin を開く（8860）](http://127.0.0.1:8860/stablecoin) · [Stablecoin Oracle を開く（8860）](http://127.0.0.1:8860/stablecoin-oracle) · [画面・仕様・ボタン](#画面仕様ボタン)
+[Native Stablecoin を開く（8787）](http://127.0.0.1:8787/stablecoin) · [Stablecoin Oracle を開く（8787）](http://127.0.0.1:8787/stablecoin-oracle) · [画面・仕様・ボタン](#画面仕様ボタン)
 
 ## 発行・焼却で担保と債務はどう変わるか
 

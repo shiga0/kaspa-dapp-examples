@@ -1,6 +1,6 @@
 # Node Connection の使い方
 
-[画面を開く（8860）](http://127.0.0.1:8860/node-connection) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/node-connection.md)
+[画面を開く（8787）](http://127.0.0.1:8787/node-connection) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/node-connection.md)
 
 Node Connection は、アプリから既存の Kaspa ノードに情報を取りにいけるか確かめる画面です。ウォレットやテスト KAS は不要です。
 

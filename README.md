@@ -29,7 +29,7 @@ See how Kaspa validates transaction inputs and outputs by comparing what happens
 
 ~~~mermaid
 flowchart LR
-    Browser["Browser"] -->|"localhost:8860"| App["DApp Examples"]
+    Browser["Browser"] -->|"localhost:8787"| App["DApp Examples"]
     App -->|"Borsh wRPC"| Node["Kaspa Devnet node"]
     App -->|"REST"| Indexer["Dev Lab history and acceptance lookups"]
 ~~~
@@ -57,11 +57,11 @@ The DApp container serves the UI, Wallet, and transaction builder. It submits tr
    git clone https://github.com/shiga0/kaspa-dapp-examples.git
    cd kaspa-dapp-examples
    cp -n .env.example .env
-   APP_PORT=8860 docker compose -p kaspa-dapp-examples up --build -d
-   curl -fsS http://127.0.0.1:8860/api/node
+   docker compose -p kaspa-dapp-examples up --build -d
+   curl -fsS http://127.0.0.1:8787/api/node
    ~~~
 
-3. Check that the response reports `devnet`, a synced node, and an enabled UTXO index. After starting the app locally, open the [catalog on port 8860](http://127.0.0.1:8860/) and follow [Wallet](examples/01-basics/wallet/USAGE.md) → [Faucet](examples/01-basics/faucet/USAGE.md) → [Transfer](examples/01-basics/transfer/USAGE.md).
+3. Check that the response reports `devnet`, a synced node, and an enabled UTXO index. After starting the app locally, open the [catalog on port 8787](http://127.0.0.1:8787/) and follow [Wallet](examples/01-basics/wallet/USAGE.md) → [Faucet](examples/01-basics/faucet/USAGE.md) → [Transfer](examples/01-basics/transfer/USAGE.md).
 
 Use the running instance if it contains funded temporary wallets. Rebuilding may replace the container and discard those keys. [Startup and troubleshooting](docs/getting-started.md)
 

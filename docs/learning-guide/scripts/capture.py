@@ -14,7 +14,7 @@ from websockets.asyncio.client import connect
 
 GUIDE = Path(__file__).resolve().parents[1]
 SERVER = GUIDE.parents[1] / "examples/01-basics/node-connection/server.mjs"
-ORIGIN = "http://127.0.0.1:8860"
+ORIGIN = "http://127.0.0.1:8787"
 
 
 def get_json(url):
@@ -100,7 +100,7 @@ def main():
     options = parser.parse_args()
     node = get_json(ORIGIN + "/api/node")
     if node.get("network") != "devnet":
-        raise SystemExit("Connected Devnet node required on port 8860")
+        raise SystemExit(f"Connected Devnet node required at {ORIGIN}")
     with tempfile.TemporaryDirectory(prefix="kaspa-guide-") as profile:
         browser = subprocess.Popen(
             [options.chrome, "--headless", "--disable-background-networking",

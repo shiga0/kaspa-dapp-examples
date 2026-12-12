@@ -1,6 +1,6 @@
 # Cryptography Lab
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/cryptography) · [サンプルの説明](../../examples/09-cryptography/hash/README.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/cryptography) · [サンプルの説明](../../examples/09-cryptography/hash/README.md)
 
 ## 仕様
 

@@ -1,6 +1,6 @@
 # Atomic Swap
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/atomic-swap) · [画面操作の完全な手順](../../examples/04-defi/atomic-swap/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/atomic-swap) · [画面操作の完全な手順](../../examples/04-defi/atomic-swap/USAGE.md)
 
 ## 仕様
 

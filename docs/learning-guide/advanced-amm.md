@@ -1,6 +1,6 @@
 # Advanced Native AMM
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/advanced-amm) · [画面操作の完全な手順](../../examples/04-defi/amm/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/advanced-amm) · [画面操作の完全な手順](../../examples/04-defi/amm/USAGE.md)
 
 ## 仕様
 

@@ -1,6 +1,6 @@
 # Hash Lab
 
-[画面を開く（8860）](http://127.0.0.1:8860/cryptography) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/cryptography.md)
+[画面を開く（8787）](http://127.0.0.1:8787/cryptography) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/cryptography.md)
 
 ハッシュと Lamport 署名をブラウザで試せます。SHA-256 のドメインを指定した場合は、バージョン、ドメインの長さ、ドメイン、入力の順に UTF-8 のバイト列を組み合わせます。Script VM では SHA-256 と BLAKE3 のテストベクターを確認しています。[検証記録](../../../docs/phase-31-cryptography-verification.md)
 

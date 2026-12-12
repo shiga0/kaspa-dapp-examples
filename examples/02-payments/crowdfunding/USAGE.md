@@ -1,6 +1,6 @@
 # Crowdfunding の使い方
 
-[画面を開く（8860）](http://127.0.0.1:8860/crowdfunding) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/crowdfunding.md)
+[画面を開く（8787）](http://127.0.0.1:8787/crowdfunding) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/crowdfunding.md)
 
 - 専用起動コマンドを実行した場合は [検証用画面（8790）](http://127.0.0.1:8790/crowdfunding) を開きます。
 

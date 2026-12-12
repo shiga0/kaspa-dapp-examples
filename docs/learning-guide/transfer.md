@@ -1,6 +1,6 @@
 # Transfer
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/transfer) · [画面操作の完全な手順](../../examples/01-basics/transfer/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/transfer) · [画面操作の完全な手順](../../examples/01-basics/transfer/USAGE.md)
 
 ## 仕様
 

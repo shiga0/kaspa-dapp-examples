@@ -1,6 +1,6 @@
 # Wallet
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/wallet) · [画面操作の完全な手順](../../examples/01-basics/wallet/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/wallet) · [画面操作の完全な手順](../../examples/01-basics/wallet/USAGE.md)
 
 ## 仕様
 

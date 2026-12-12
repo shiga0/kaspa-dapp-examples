@@ -1,6 +1,6 @@
 # Native Stablecoin
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/stablecoin) · [画面操作の完全な手順](../../examples/04-defi/stablecoin/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/stablecoin) · [画面操作の完全な手順](../../examples/04-defi/stablecoin/USAGE.md)
 
 ## 仕様
 

@@ -1,6 +1,6 @@
 # Voting の使い方
 
-[画面を開く（8860）](http://127.0.0.1:8860/voting) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/voting.md)
+[画面を開く（8787）](http://127.0.0.1:8787/voting) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/voting.md)
 
 Simple Voting は、賛成・反対を Covenant UTXO の状態として更新する学習用サンプルです。同じ人が繰り返し投票できます。
 

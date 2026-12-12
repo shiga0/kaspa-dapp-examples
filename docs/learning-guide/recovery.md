@@ -1,6 +1,6 @@
 # Social Recovery
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/recovery) · [画面操作の完全な手順](../../examples/06-security/recovery/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/recovery) · [画面操作の完全な手順](../../examples/06-security/recovery/USAGE.md)
 
 ## 仕様
 

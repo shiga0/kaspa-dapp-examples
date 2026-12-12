@@ -29,7 +29,7 @@ Kaspa が取引の入力と出力をどう検証するかを、ブラウザの�
 
 ~~~mermaid
 flowchart LR
-    Browser["ブラウザ"] -->|"localhost:8860"| App["DApp Examples"]
+    Browser["ブラウザ"] -->|"localhost:8787"| App["DApp Examples"]
     App -->|"Borsh wRPC"| Node["Kaspa Devnet ノード"]
     App -->|"REST"| Indexer["Dev Lab の履歴・承認照会"]
 ~~~
@@ -57,11 +57,11 @@ DApp コンテナは UI、Wallet、取引構築を担当します。ノードへ
    git clone https://github.com/shiga0/kaspa-dapp-examples.git
    cd kaspa-dapp-examples
    cp -n .env.example .env
-   APP_PORT=8860 docker compose -p kaspa-dapp-examples up --build -d
-   curl -fsS http://127.0.0.1:8860/api/node
+   docker compose -p kaspa-dapp-examples up --build -d
+   curl -fsS http://127.0.0.1:8787/api/node
    ~~~
 
-3. 応答のネットワークが `devnet` で、同期と UTXO Index が有効であることを確認します。自分の環境で起動後に [サンプル一覧（8860）](http://127.0.0.1:8860/) を開き、[Wallet](examples/01-basics/wallet/USAGE.md) → [Faucet](examples/01-basics/faucet/USAGE.md) → [Transfer](examples/01-basics/transfer/USAGE.md) の順に進みます。
+3. 応答のネットワークが `devnet` で、同期と UTXO Index が有効であることを確認します。自分の環境で起動後に [サンプル一覧（8787）](http://127.0.0.1:8787/) を開き、[Wallet](examples/01-basics/wallet/USAGE.md) → [Faucet](examples/01-basics/faucet/USAGE.md) → [Transfer](examples/01-basics/transfer/USAGE.md) の順に進みます。
 
 既存アプリに資金入りの一時ウォレットがある場合は、そのアプリを使ってください。再ビルドでコンテナが置き換わると一時鍵を失います。[既存アプリの確認と起動の詳細](docs/getting-started.md)
 

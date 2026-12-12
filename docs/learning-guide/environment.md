@@ -1,11 +1,11 @@
 # Stage 1｜環境と実験の始め方
 
-稼働中の環境なら [サンプル一覧](http://127.0.0.1:8860/) を開きます。Docker Desktop では Dev Lab の5コンテナと日常用アプリ1コンテナです。Scaffold と Speedrun のブラウザ画面にも同じアプリから移動できます。
+稼働中の環境なら [サンプル一覧](http://127.0.0.1:8787/) を開きます。Docker Desktop では Dev Lab の5コンテナと日常用アプリ1コンテナです。Scaffold と Speedrun のブラウザ画面にも同じアプリから移動できます。
 
 ~~~sh
 docker compose -p kaspa-dapp-examples ps
 docker ps --filter label=com.docker.compose.project=kaspa-dev-lab
-curl -fsS http://127.0.0.1:8860/api/node
+curl -fsS http://127.0.0.1:8787/api/node
 ~~~
 
 応答が Devnet、v2.1.0 であることと、同期・UTXO Index が有効であることを確認します。初回ビルドと既存アプリ再開のコマンドは[起動手順](../getting-started.md)を参照してください。既存セッションに資金がある状態での再ビルド・再起動は避けます。

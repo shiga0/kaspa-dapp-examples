@@ -19,23 +19,23 @@ docker compose --profile rest --profile mining up -d
 
 新規 Faucet は残高0から始まります。入金と報酬成熟は[初回の資金供給](../examples/01-basics/faucet/README.md#初回の資金供給)を参照してください。稼働中の Dev Lab のマイナーや採掘先の変更は、既存環境の運用者と確認してください。
 
-## 2. アプリをポート 8860 に起動する
+## 2. アプリをポート 8787 に起動する
 
 必要なものは Docker Desktop と Compose v2、および稼働中の kaspa-dev-lab（Rusty Kaspa Devnet v2.1.0）です。コンテナ内で Node.js と WASM・Python SDK を使います。次の起動例はアプリを初めて起動するときのものです。稼働中のアプリに維持すべき一時セッションがある場合は、下のチェックリストに従ってください。
 
 ```sh
 cp -n .env.example .env
 docker compose config --quiet
-APP_PORT=8860 docker compose -p kaspa-dapp-examples up --build -d
-curl -fsS http://127.0.0.1:8860/api/node
+docker compose -p kaspa-dapp-examples up --build -d
+curl -fsS http://127.0.0.1:8787/api/node
 docker compose -p kaspa-dapp-examples logs node-connection
 ```
 
-自分の環境で起動後に [サンプル一覧（8860）](http://127.0.0.1:8860/) を開き、Node Connection の **Refresh** で再取得します。未同期のノードでも RPC が応答すれば接続成功として表示し、同期状態を別に示します。
+自分の環境で起動後に [サンプル一覧（8787）](http://127.0.0.1:8787/) を開き、Node Connection の **Refresh** で再取得します。未同期のノードでも RPC が応答すれば接続成功として表示し、同期状態を別に示します。
 
 | 変数 | 既定値 | 用途 |
 |---|---|---|
-| `APP_PORT` | `8787` | Compose の既定値。README とこのガイドの起動コマンドでは `8860` を明示 |
+| `APP_PORT` | `8787` | ブラウザからアクセスするポート。変更した場合は URL も合わせて変更 |
 | `KASPA_RPC_HOST` | `host.docker.internal` | コンテナから見たノードのホスト名または IPv4 |
 | `KASPA_RPC_PORT` | `17310` | 既存ノードの wRPC ポート |
 | `KASPA_RPC_ENCODING` | `borsh` | `borsh` または `json` |
@@ -68,7 +68,7 @@ REST の接続先は `KASPA_REST_URL` で指定します。 `/info/health` の d
 
 ## 検証用アプリの起動と停止
 
-普段は [サンプル一覧（8860）](http://127.0.0.1:8860/) から全 DApp を使えます。別セッションで検証するときだけ、リポジトリのルートで次を実行します。
+普段は [サンプル一覧（8787）](http://127.0.0.1:8787/) から全 DApp を使えます。別セッションで検証するときだけ、リポジトリのルートで次を実行します。
 
 ```sh
 sh scripts/verification-app.sh build
@@ -85,8 +85,8 @@ sh scripts/verification-app.sh ps
 
 ## 起動済みのアプリを開く
 
-自分の環境で稼働中なら [サンプル一覧（8860）](http://127.0.0.1:8860/) を開きます。停止中の既存コンテナを再開する場合は、リポジトリのルートで次を実行します。
+自分の環境で稼働中なら [サンプル一覧（8787）](http://127.0.0.1:8787/) を開きます。停止中の既存コンテナを再開する場合は、リポジトリのルートで次を実行します。
 
 ~~~sh
-APP_PORT=8860 docker compose -p kaspa-dapp-examples start node-connection
+docker compose -p kaspa-dapp-examples start node-connection
 ~~~

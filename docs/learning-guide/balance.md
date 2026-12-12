@@ -1,6 +1,6 @@
 # Balance
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/balance) · [画面操作の完全な手順](../../examples/01-basics/balance/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/balance) · [画面操作の完全な手順](../../examples/01-basics/balance/USAGE.md)
 
 ## 仕様
 

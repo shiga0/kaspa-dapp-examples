@@ -1,6 +1,6 @@
 # Native AMM の使い方
 
-[Native AMM を開く（8860）](http://127.0.0.1:8860/amm) · [Advanced Native AMM を開く（8860）](http://127.0.0.1:8860/advanced-amm) · [画面・仕様・ボタン](#画面仕様ボタン)
+[Native AMM を開く（8787）](http://127.0.0.1:8787/amm) · [Advanced Native AMM を開く（8787）](http://127.0.0.1:8787/advanced-amm) · [画面・仕様・ボタン](#画面仕様ボタン)
 
 - 専用起動コマンドを実行した場合は [検証用画面（8804）](http://127.0.0.1:8804/amm) を開きます。
 

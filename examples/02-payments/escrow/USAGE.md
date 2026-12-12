@@ -1,6 +1,6 @@
 # Escrow の使い方
 
-[画面を開く（8860）](http://127.0.0.1:8860/escrow) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/escrow.md)
+[画面を開く（8787）](http://127.0.0.1:8787/escrow) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/escrow.md)
 
 起動が必要な場合は [起動手順](../../../docs/getting-started.md) を参照してください。
 

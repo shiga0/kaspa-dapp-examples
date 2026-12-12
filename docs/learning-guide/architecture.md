@@ -18,7 +18,7 @@ flowchart LR
 
 ~~~mermaid
 flowchart LR
-  Browser["ブラウザ"] -->|"HTTP 8860"| App["Node.js アプリ"]
+  Browser["ブラウザ"] -->|"HTTP 8787"| App["Node.js アプリ"]
   subgraph Lab["kaspa-dev-lab"]
     Miner["CPU Miner"] -->|採掘| Node["Kaspa Node v2.1.0"]
     Indexer["Simply Kaspa Indexer"] -->|ブロック照会| Node

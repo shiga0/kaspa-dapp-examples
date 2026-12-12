@@ -1,6 +1,6 @@
 # Commit-Reveal の使い方
 
-[画面を開く（8860）](http://127.0.0.1:8860/commit-reveal) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/commit-reveal.md)
+[画面を開く（8787）](http://127.0.0.1:8787/commit-reveal) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../../../docs/learning-guide/commit-reveal.md)
 
 ## 操作手順
 

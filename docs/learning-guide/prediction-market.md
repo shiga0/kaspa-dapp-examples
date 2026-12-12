@@ -1,6 +1,6 @@
 # Prediction Market
 
-[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8860/prediction-market) · [画面操作の完全な手順](../../examples/08-games/prediction-market/USAGE.md)
+[学習ガイド一覧](README.md) · [ブラウザで開く](http://127.0.0.1:8787/prediction-market) · [画面操作の完全な手順](../../examples/08-games/prediction-market/USAGE.md)
 
 ## 仕様
 

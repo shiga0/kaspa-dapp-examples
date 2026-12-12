@@ -1,6 +1,6 @@
 # Speedrun Kaspa の使い方
 
-[画面を開く（8860）](http://127.0.0.1:8860/speedrun) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../learning-guide/speedrun.md)
+[画面を開く（8787）](http://127.0.0.1:8787/speedrun) · [画面・仕様・ボタン](#画面仕様ボタン) · [学習ガイド](../learning-guide/speedrun.md)
 
 課題一覧は普段使いアプリで確認できます。編集した Starter を実 Devnet で試すときは、以下の手順で学習者用ビルドを起動します。
 
